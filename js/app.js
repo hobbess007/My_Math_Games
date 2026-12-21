@@ -61,6 +61,7 @@ function startGame(g, level, opt = {}){
   };
   $('stage').className = 'theme-' + g.id;
   decorate($('stage'), g.id);
+  Music.play(g.id);
   current.cleanup = g.start($('stage'), ctx);
   window.__ctx = ctx; // lets automated tests peek at answers
   if (!Store.get('seenHelp', {})[g.id]){ const s = Store.get('seenHelp', {}); s[g.id] = 1; Store.set('seenHelp', s); showHelp(); }
@@ -79,7 +80,7 @@ function showResult(g, level, stars, msg){
 function goHome(){
   stopGame(); current = null;
   $('result').hidden = true; $('game').hidden = true; $('home').hidden = false;
-  renderHome();
+  renderHome(); Music.play('menu');
 }
 
 function showHelp(){
@@ -145,6 +146,9 @@ function openSettings(){
     el('h3', null, 'Snake speed'), radios('snakeSpeed', [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']]),
     el('h3', null, 'Race Car questions per race'), radios('raceLength', [[10, '10'], [20, '20']]),
     el('h3', null, 'Sound'), el('div', { class: 'opts' }, check('sound', 'Sound effects'), check('voice', 'Spoken praise')),
+    el('h3', null, 'Music'), el('div', { class: 'opts' },
+      el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Settings.get('music'), onchange: e => { Settings.set('music', e.target.checked); Music.refresh(); paintMusicBtns(); } }), 'Play music'),
+      el('label', { class: 'chk' }, 'Volume', el('input', { type: 'range', min: 0, max: 1, step: .05, value: Settings.get('musicVolume'), style: { width: '180px' }, oninput: e => { Settings.set('musicVolume', +e.target.value); Music.setVolume(); } }))),
     el('h3', null, 'Voice'), voicePicker(),
     el('h3', null, 'Stars'),
     el('div', { class: 'opts' }, el('button', { class: 'ghost', onclick: e => {
@@ -158,6 +162,12 @@ function openSettings(){
 
 /* ---------- wiring ---------- */
 $('gearBtn').onclick = openGate;
+function paintMusicBtns(){ for (const id of ['musicBtn', 'musicBtn2']) $(id).textContent = Settings.get('music') ? '🎵' : '🔇'; }
+function toggleMusic(){ Settings.set('music', !Settings.get('music')); Music.refresh(); paintMusicBtns(); }
+$('musicBtn').onclick = $('musicBtn2').onclick = toggleMusic;
+paintMusicBtns();
+// tablets only allow sound after a tap, so start the menu song on the first one
+document.addEventListener('pointerdown', () => { if (!Music.current()) Music.play(current ? current.game.id : 'menu'); }, { once: true, capture: true });
 $('gateCancel').onclick = () => $('gate').hidden = true;
 $('setClose').onclick = () => { $('settings').hidden = true; renderHome(); };
 $('lpCancel').onclick = () => $('levelPick').hidden = true;

@@ -48,6 +48,8 @@ const DEFAULTS = {
   snakeSpeed: 'slow',
   raceLength: 10,
   sound: true,
+  music: true,
+  musicVolume: 0.5,
   voice: true,
 };
 const Settings = {
@@ -116,6 +118,7 @@ function say(text){
     const v = bestVoice();
     if (v){ u.voice = v; u.lang = v.lang; }
     u.rate = 0.92; u.pitch = 1.05;
+    if (window.Music){ Music.duck(true); u.onend = u.onerror = () => Music.duck(false); setTimeout(() => Music.duck(false), 4000); }
     speechSynthesis.speak(u);
   } catch (e) {}
 }

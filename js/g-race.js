@@ -137,6 +137,7 @@ MMG.games.push({
       if (right){ correct++; cheer(pick(['good', 'good', 'great'])); }
       else { toast(`${prob.text} = ${prob.ans}`, 'try', 1600); Sound.play('bad'); }
       const t = k / Q;
+      Music.setRate(1 + .25 * t * t);
       cars.forEach((c, i) => {
         const before = c.pos;
         if (c.you) c.pos = correct / Q;
