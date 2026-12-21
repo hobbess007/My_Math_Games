@@ -1,0 +1,99 @@
+/* Look and feel for each game. Decorations sit behind the play area and ignore taps. */
+#stage .play{z-index:1}
+.decor{position:absolute;pointer-events:none;z-index:0}
+
+/* ---------- menu tiles ---------- */
+.tile.t-snake{background:linear-gradient(160deg,#d7f5c8,#9fdc8a)}
+.tile.t-honeycomb{background:radial-gradient(circle at 30% 20%,#fff1b8,#ffc93c)}
+.tile.t-stitch{background:#fde4ee;background-image:radial-gradient(#e8b4c8 1.2px,transparent 1.4px);background-size:9px 9px}
+.tile.t-crossword{background:#fff;background-image:linear-gradient(90deg,transparent 22px,#ff8a8a 22px 24px,transparent 24px),repeating-linear-gradient(transparent 0 21px,#b9d3ff 21px 23px)}
+.tile.t-pyramid{background:linear-gradient(#bfe6ff 0 45%,#f3d08a 45%)}
+.tile.t-kenken{background:linear-gradient(135deg,#e3d4ff,#b9a3f0)}
+.tile.t-target{background:radial-gradient(circle,#fff 0 12%,#ff5a5a 12% 24%,#fff 24% 36%,#5aa0ff 36% 48%,#fff 48% 60%,#ffe08a 60%)}
+.tile.t-target span:not(.ic){background:rgba(255,255,255,.85);border-radius:10px;padding:0 6px}
+.tile.t-balance{background:linear-gradient(160deg,#d3f3ee,#9fd8cf)}
+.tile.t-numberline{background:radial-gradient(circle at 50% 40%,#fbedc6,#e6c98a)}
+.tile.t-race{background:#ffb3b3;background-image:repeating-linear-gradient(90deg,#222 0 12px,#fff 12px 24px);background-size:100% 12px;background-repeat:no-repeat;background-position:bottom}
+.tile.t-match{background:radial-gradient(circle,#4caf50,#2e7d32);color:#fff}
+.tile.t-match .st{color:#ffe08a}
+
+/* ---------- Math Snake: jungle ---------- */
+#stage.theme-snake{background:linear-gradient(#2f7d3a,#1f5e2b)}
+.theme-snake .prompt{background:#fffbe6}
+.theme-snake .side button{background:#eaf7df}
+
+/* ---------- Honeycomb: honey and bees ---------- */
+#stage.theme-honeycomb{background:radial-gradient(circle at 50% 60%,#fff3c4,#ffd36b)}
+.drips{top:0;left:0;width:100%;height:46px}
+.bee{width:54px;height:40px;animation:beeA 16s ease-in-out infinite}
+.bee svg{width:100%;height:100%}
+.bee .wings{animation:buzz .12s linear infinite alternate;transform-origin:30px 20px}
+.bee:nth-child(3){animation-name:beeB;animation-duration:19s}
+.bee:nth-child(4){animation-name:beeC;animation-duration:22s}
+.bee:nth-child(5){animation-name:beeD;animation-duration:17s}
+@keyframes beeA{0%{left:2%;top:70%;transform:scaleX(1)}25%{left:40%;top:82%}49%{left:88%;top:60%;transform:scaleX(1)}50%{transform:scaleX(-1)}75%{left:50%;top:76%}99%{left:2%;top:70%;transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes beeB{0%{left:90%;top:20%;transform:scaleX(-1)}30%{left:55%;top:12%}49%{left:4%;top:30%;transform:scaleX(-1)}50%{transform:scaleX(1)}80%{left:40%;top:10%}99%{left:90%;top:20%;transform:scaleX(1)}100%{transform:scaleX(-1)}}
+@keyframes beeC{0%{left:6%;top:12%}49%{left:30%;top:88%;transform:scaleX(1)}50%{transform:scaleX(-1)}100%{left:6%;top:12%;transform:scaleX(-1)}}
+@keyframes beeD{0%{left:94%;top:86%;transform:scaleX(-1)}49%{left:70%;top:8%;transform:scaleX(-1)}50%{transform:scaleX(1)}100%{left:94%;top:86%;transform:scaleX(1)}}
+@keyframes buzz{to{transform:scaleY(.55)}}
+
+/* ---------- Cross Stitch: linen, wooden hoop frame, needle ---------- */
+#stage.theme-stitch{background:#efe6d6;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.07) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(150,120,80,.07) 0 2px,transparent 2px 5px)}
+.theme-stitch .stitchGrid{border:12px solid #c4935a;border-radius:22px;box-shadow:0 0 0 4px #9a6b3a,0 8px 0 4px rgba(80,50,20,.25)}
+.theme-stitch .cell{background-color:#fff;background-image:radial-gradient(rgba(120,100,80,.25) 1px,transparent 1.3px);background-size:6px 6px}
+
+/* ---------- Crossword: notebook paper ---------- */
+#stage.theme-crossword{background:#fffef8;background-image:linear-gradient(90deg,transparent 56px,#ff9a9a 56px 59px,transparent 59px),repeating-linear-gradient(transparent 0 38px,#bcd4ff 38px 40px)}
+
+/* ---------- Addition Pyramid: desert ---------- */
+#stage.theme-pyramid{background:linear-gradient(#9fd8ff 0%,#d8f0ff 55%,#f6dfa4 55%,#eac57a 100%)}
+.theme-pyramid .cell.given{background:#e9c27a;color:#4e3510;box-shadow:inset 0 0 0 3px #b98a3e,inset 0 -6px 0 rgba(120,80,20,.18)}
+.theme-pyramid .cell.blank{background:#fff7e3;box-shadow:inset 0 0 0 3px #d9b06a}
+.theme-pyramid .cell.sel{box-shadow:inset 0 0 0 5px #2b7de9}
+.theme-pyramid .cell.bad{box-shadow:inset 0 0 0 4px var(--red)}
+.theme-pyramid .cell.ok{background:#dff5e7;box-shadow:inset 0 0 0 3px var(--green)}
+
+/* ---------- Mini KenKen: wooden puzzle box with jewel cages ---------- */
+#stage.theme-kenken{background:#6d4426;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 6px,transparent 6px 22px),linear-gradient(#7a4d2b,#5a3519)}
+.theme-kenken .prompt{background:#fff8ec}
+.theme-kenken .kkGrid{box-shadow:0 0 0 10px #b5834f,0 0 0 14px #8a5a30,0 10px 0 14px rgba(0,0,0,.3)}
+
+/* ---------- Target Number: archery range ---------- */
+#stage.theme-target{background:linear-gradient(#bfe6ff 0 58%,#8bcf6b 58%)}
+.theme-target .tgt{width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;font-size:52px;color:#1e286e;
+  background:radial-gradient(circle,#ffd600 0 22%,#e53935 22% 40%,#1e88e5 40% 58%,#222 58% 76%,#fff 76%);box-shadow:0 6px 0 rgba(30,40,110,.25),0 0 0 4px #fff}
+.theme-target .tgt span{background:#fff;border-radius:14px;padding:0 10px;line-height:1.15}
+.theme-target .numCard{background:#d7a86e!important;color:#3e2406;box-shadow:0 4px 0 #8a5a30;border:3px solid #b07a3f}
+.theme-target .numCard.on{background:#ffe08a!important}
+.arrowFly{position:absolute;width:160px;height:30px;z-index:5;pointer-events:none;animation:arrowIn .5s ease-in forwards}
+@keyframes arrowIn{from{transform:translateX(-70vw)}to{transform:translateX(0)}}
+
+/* ---------- Balance Scale: brass scale on a shelf wall ---------- */
+#stage.theme-balance{background:linear-gradient(#d4efe9 0 82%,#b58a5a 82%)}
+
+/* ---------- Number Line: treasure map ---------- */
+#stage.theme-numberline{background:radial-gradient(ellipse at center,#f8e9c4 55%,#e1c385 100%)}
+.theme-numberline .prompt{background:#fff6dc;border:3px dashed #a0743a;box-shadow:none}
+
+/* ---------- Times Table Match: card table ---------- */
+#stage.theme-match{background:radial-gradient(ellipse at center,#3f9e4d,#21622c)}
+.mcard{transition:transform .14s ease-in}
+.mcard.back{background:#1e4fb4!important;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 8px,transparent 8px 16px)!important;color:#ffd600!important;box-shadow:inset 0 0 0 5px #fff,0 4px 0 rgba(0,0,0,.3)}
+.mcard.turn{transform:scaleX(0)}
+
+/* ---------- Race Car ---------- */
+#stage.theme-race{background:linear-gradient(#8fd3ff,#cfeeff)}
+.car .wheel{transform-box:fill-box;transform-origin:center}
+.car.moving .wheel{animation:spin .25s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.puff{animation:puff .9s ease-out forwards}
+@keyframes puff{from{opacity:.9}to{opacity:0;transform:translateX(-30px) scale(1.8)}}
+.speedline{animation:sl .8s ease-out forwards}
+@keyframes sl{from{opacity:1}to{opacity:0;transform:translateX(-40px)}}
+.fan{animation:cheerUp .6s ease-in-out infinite alternate}
+@keyframes cheerUp{to{transform:translateY(-4px)}}
+.flag{transform-box:fill-box;transform-origin:left center;animation:wave .5s ease-in-out infinite alternate}
+@keyframes wave{to{transform:skewY(8deg) scaleX(.92)}}
+.confetti{animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg)}}
+.goPop{transform-box:fill-box;transform-origin:center;animation:pop .5s}

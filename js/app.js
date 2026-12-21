@@ -7,7 +7,7 @@ function renderHome(){
   $('totalStars').textContent = Stars.total();
   const tiles = $('tiles'); tiles.innerHTML = '';
   for (const g of MMG.games){
-    tiles.append(el('button', { class: 'tile', style: { background: g.color }, onclick: () => pickLevel(g) },
+    tiles.append(el('button', { class: 'tile t-' + g.id, onclick: () => pickLevel(g) },
       el('span', { class: 'ic' }, g.icon), el('span', null, g.name), el('span', { class: 'st' }, `★ ${Stars.get(g.id)}`)));
   }
 }
@@ -17,29 +17,50 @@ function pickLevel(g){
   $('lpTitle').textContent = `${g.icon} ${g.name}`;
   $('lpDesc').textContent = g.desc;
   const box = $('lpLevels'); box.innerHTML = '';
-  g.levels.forEach((lv, i) => box.append(el('button', { onclick: () => { $('levelPick').hidden = true; startGame(g, i + 1); } },
-    el('span', null, `${'★'.repeat(i + 1)}  ${lv[0]}`, el('small', null, lv[1])))));
+  if (!g.opts){
+    g.levels.forEach((lv, i) => box.append(el('button', { onclick: () => { $('levelPick').hidden = true; startGame(g, i + 1); } },
+      el('span', null, `${'★'.repeat(i + 1)}  ${lv[0]}`, el('small', null, lv[1])))));
+  } else {
+    // rows of choices, remembered between games
+    const saved = Store.get('choices', {})[g.id] || {};
+    const rows = (g.levels ? [{ key: 'level', label: 'Level', choices: g.levels.map((lv, i) => [i + 1, lv[0]]), def: 1 }] : []).concat(g.opts);
+    const pickd = {};
+    for (const row of rows){
+      pickd[row.key] = row.choices.some(c => c[0] === saved[row.key]) ? saved[row.key] : row.def;
+      const btns = row.choices.map(([v, label]) => el('button', { class: 'chip', onclick: () => { pickd[row.key] = v; Sound.play('tap'); paint(); } }, label));
+      const paint = () => btns.forEach((b, i) => b.classList.toggle('on', row.choices[i][0] === pickd[row.key]));
+      paint();
+      box.append(el('div', { class: 'choiceRow' }, el('h3', null, row.label), el('div', { class: 'chips' }, btns)));
+    }
+    box.append(el('button', { class: 'go', style: { justifyContent: 'center', fontSize: '24px' }, onclick: () => {
+      const c = Store.get('choices', {}); c[g.id] = pickd; Store.set('choices', c);
+      $('levelPick').hidden = true; startGame(g, pickd.level || 1, pickd);
+    } }, '▶ Play'));
+  }
   $('levelPick').hidden = false;
 }
 
 function stopGame(){
   if (current && current.cleanup) try { current.cleanup(); } catch (e) {}
   $('stage').innerHTML = '';
+  $('stage').className = '';
 }
 
-function startGame(g, level){
+function startGame(g, level, opt = {}){
   stopGame();
   $('home').hidden = true; $('game').hidden = false; $('result').hidden = true;
   $('gameTitle').textContent = `${g.icon} ${g.name}`;
-  $('gameLevel').textContent = g.levels[level - 1][0];
+  $('gameLevel').textContent = g.label ? g.label(level, opt) : g.levels[level - 1][0];
   $('gameInfo').textContent = '';
-  current = { game: g, level };
+  current = { game: g, level, opt };
   window.__ctx = null;
   const ctx = {
-    level,
+    level, opt,
     info: t => { $('gameInfo').textContent = t; },
     finish: (stars, msg) => showResult(g, level, stars, msg),
   };
+  $('stage').className = 'theme-' + g.id;
+  decorate($('stage'), g.id);
   current.cleanup = g.start($('stage'), ctx);
   window.__ctx = ctx; // lets automated tests peek at answers
   if (!Store.get('seenHelp', {})[g.id]){ const s = Store.get('seenHelp', {}); s[g.id] = 1; Store.set('seenHelp', s); showHelp(); }
@@ -97,14 +118,22 @@ function check(key, label){
   return el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Settings.get(key), onchange: e => Settings.set(key, e.target.checked) }), label);
 }
 
+function voicePicker(){
+  const voices = englishVoices();
+  const cur = bestVoice();
+  if (!voices.length) return el('p', { class: 'note' }, 'No voices found on this device yet. Try again in a moment.');
+  const sel = el('select', { style: { fontSize: '17px', padding: '10px', borderRadius: '12px', maxWidth: '100%' }, onchange: e => { Settings.set('voiceName', e.target.value); say('Great job! You are a math star!'); } },
+    voices.map(v => el('option', { value: v.name, selected: cur && v.name === cur.name }, `${v.name} (${v.lang})`)));
+  return el('div', { class: 'opts' }, sel, el('button', { class: 'ghost', onclick: () => say('Great job! You are a math star!') }, '▶ Try it'),
+    el('p', { class: 'note', style: { width: '100%' } }, 'Tip: for more natural voices, open the tablet\'s Settings › General management › Text-to-speech, pick Google\'s speech engine and download a high-quality English voice.'));
+}
+
 function openSettings(){
   const b = $('setBody'); b.innerHTML = '';
   const tables = Settings.get('tables');
   b.append(
-    el('h3', null, 'Operations for Snake, Cross Stitch, Crossword and Race Car'), opToggles('ops'),
+    el('h3', null, 'Operations for Snake, Cross Stitch and Race Car'), opToggles('ops'),
     el('h3', null, 'Balance Scale operations'), opToggles('balanceOps'),
-    el('h3', null, 'Times Table Match: card pairs'),
-    radios('matchMode', [['fact', '6 × 7 ↔ 42'], ['dots', 'Dot picture ↔ 6 × 7'], ['both', 'Mix of both']]),
     el('h3', null, 'Times Table Match: tables to use'),
     el('div', { class: 'opts' }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => el('label', { class: 'chk' },
       el('input', { type: 'checkbox', checked: tables.includes(n), onchange: e => {
@@ -116,6 +145,7 @@ function openSettings(){
     el('h3', null, 'Snake speed'), radios('snakeSpeed', [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']]),
     el('h3', null, 'Race Car questions per race'), radios('raceLength', [[10, '10'], [20, '20']]),
     el('h3', null, 'Sound'), el('div', { class: 'opts' }, check('sound', 'Sound effects'), check('voice', 'Spoken praise')),
+    el('h3', null, 'Voice'), voicePicker(),
     el('h3', null, 'Stars'),
     el('div', { class: 'opts' }, el('button', { class: 'ghost', onclick: e => {
       if (e.target.dataset.sure){ Stars.reset(); renderHome(); e.target.textContent = 'Stars reset'; }
@@ -133,7 +163,7 @@ $('setClose').onclick = () => { $('settings').hidden = true; renderHome(); };
 $('lpCancel').onclick = () => $('levelPick').hidden = true;
 $('backBtn').onclick = goHome;
 $('rMenu').onclick = goHome;
-$('rAgain').onclick = () => { $('result').hidden = true; startGame(current.game, current.level); };
+$('rAgain').onclick = () => { $('result').hidden = true; startGame(current.game, current.level, current.opt); };
 $('helpBtn').onclick = showHelp;
 $('hClose').onclick = () => $('help').hidden = true;
 renderHome();

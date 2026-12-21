@@ -33,17 +33,22 @@ MMG.games.push({
   id: 'honeycomb', name: 'Honeycomb Path', icon: '🐝', color: '#ffe08a',
   desc: 'Fill in the honeycomb so each number touches the next one.',
   help: 'The numbers make a path through the honeycomb, counting up. Each number must touch the next number in the count. Tap an empty hexagon, type its number, and press ✔ to go to the next one. When it is full, press Check.',
-  levels: [['Count by 1s', '12 hexagons'], ['Count by 2s, 5s or 10s', '20 hexagons'], ['Count by 25s, 50s or 100s', '25 hexagons, numbers up to 4 digits']],
+  opts: [
+    { key: 'step', label: 'Count by', def: 1, choices: [1, 2, 5, 10, 25, 50, 100].map(n => [n, `${n}s`]) },
+    { key: 'size', label: 'Hexagons', def: 12, choices: [[12, '12'], [20, '20'], [25, '25']] },
+  ],
+  label: (l, o) => `By ${o.step}s · ${o.size}`,
   start(stage, ctx){
-    const L = ctx.level;
-    const [rows, cols] = L === 1 ? [3, 4] : L === 2 ? [4, 5] : [5, 5];
-    const step = L === 1 ? 1 : L === 2 ? pick([2, 5, 10]) : pick([25, 50, 100]);
-    const startVal = L === 1 ? 1 : L === 2 ? step * rint(0, 8) : step * rint(step === 100 ? 5 : 20, step === 100 ? 70 : 120);
+    const size = ctx.opt.size || 12, step = ctx.opt.step || 1;
+    const [rows, cols] = size === 12 ? [3, 4] : size === 20 ? [4, 5] : [5, 5];
+    const startVal = step === 1 ? pick([1, 1, 11, 21, 31, 51])
+      : step <= 10 ? step * rint(0, 8)
+      : step === 100 ? 100 * rint(1, 70) : step * rint(4, 120);
     const { path, nb } = hexPath(rows, cols);
     const N = rows * cols;
     const sol = new Array(N);
     path.forEach((cell, i) => sol[cell] = startVal + i * step);
-    const giveFrac = L === 1 ? .5 : L === 2 ? .4 : .35;
+    const giveFrac = size === 12 ? .5 : size === 20 ? .4 : .35;
     const given = new Set([path[0], path[N - 1]]);
     for (const cell of shuffle(path.slice(1, -1))) if (given.size < Math.round(N * giveFrac)) given.add(cell);
     const vals = sol.map((v, i) => given.has(i) ? v : null);

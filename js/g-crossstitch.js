@@ -4,22 +4,25 @@
 const an = s => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s.toLowerCase();
 
 const STITCH_PICS = [
-  { name: 'Heart', pal: { R: '#e53935', P: '#ff9ec0' }, rows: [
-    '..........', '.RRR..RRR.', 'RRPRRRRRRR', 'RPRRRRRRRR', 'RRRRRRRRRR', '.RRRRRRRR.', '..RRRRRR..', '...RRRR...', '....RR....', '..........'] },
-  { name: 'House', pal: { R: '#d84315', Y: '#ffd54f', B: '#42a5f5', D: '#8d5524' }, rows: [
-    '....RR....', '...RRRR...', '..RRRRRR..', '.RRRRRRRR.', 'RRRRRRRRRR', '.YYYYYYYY.', '.YBBYYBBY.', '.YBBYYBBY.', '.YYYDDYYY.', '.YYYDDYYY.'] },
+  // Each picture has 3+ colors and no color covers more than about half of it.
+  { name: 'Heart', pal: { D: '#9b1b30', R: '#e53935', P: '#ff9ec0' }, rows: [
+    '..........', '.DDD..DDD.', 'DPPRDDRRRD', 'DPPPRRRRRD', 'DPPRRRRRRD', 'DPRRRRRRRD', '.DRRRRRRD.', '..DRRRRD..', '...DRRD...', '....DD....'] },
+  { name: 'House', pal: { R: '#d84315', G: '#7cb342', Y: '#ffd54f', B: '#42a5f5', D: '#8d5524' }, rows: [
+    '....RR....', '...RRRR...', '..RRRRRR..', '.RRRRRRRR.', 'GGGGGGGGGG', '.YYYYYYYY.', '.YBBYYBBY.', '.YBBDDBBY.', '.YYYDDYYY.', '.YYYDDYYY.'] },
   { name: 'Tree', pal: { G: '#2e7d32', L: '#8bc34a', T: '#8d5524' }, rows: [
-    '...GGGG...', '..GGGGGG..', '.GGGLGGGG.', '.GGGGGGLG.', 'GGLGGGGGGG', '.GGGGGGGG.', '..GGLGGG..', '....TT....', '....TT....', '...TTTT...'] },
+    '...GLLG...', '..GLLGLG..', '.GLLGGLLG.', '.GGGGLLGG.', 'GLLGGGGLLG', '.GGLLGGGG.', '..GGGGLL..', '....TT....', '....TT....', '..TTTTTT..'] },
   { name: 'Sword', pal: { S: '#607d8b', W: '#b3e5fc', H: '#ffb300', D: '#6d4c41' }, rows: [
-    '........SS', '.......SWS', '......SWS.', '.....SWS..', '....SWS...', '.H.SWS....', '..HHS.....', '..DHH.....', '.D..H.....', 'D.........'] },
-  { name: 'Diamond', pal: { C: '#00acc1', L: '#b2ebf2', N: '#006978' }, rows: [
-    '..........', '..NNNNNN..', '.NLLCCLLN.', 'NLLCCCCLLN', 'NCCCCCCCCN', '.NCCCCCCN.', '..NCCCCN..', '...NCCN...', '....NN....', '..........'] },
-  { name: 'Race car', pal: { R: '#e53935', B: '#81d4fa', Y: '#ffeb3b', K: '#263238' }, rows: [
-    '..........', '...RRRR...', '..RBBRBR..', '.RRBBRBBR.', 'RRRRRRRRRR', 'YRRRRRRRRY', 'RRRRRRRRRR', '.KKK..KKK.', '.KKK..KKK.', '..........'] },
+    '........SS', '.......SWS', '......SWS.', '.....SWS..', '....SWS...', '.H.SWS....', '..HHS.....', '..DHH.....', '.DD.H.....', 'DD........'] },
+  { name: 'Diamond', pal: { N: '#006978', L: '#b2ebf2', C: '#00acc1' }, rows: [
+    '..........', '..NNNNNN..', '.NLLCCLLN.', 'NLLCCCCLLN', 'NCCCCCCCCN', '.NCCLLCCN.', '..NCCCCN..', '...NCCN...', '....NN....', '..........'] },
+  { name: 'Race car', pal: { R: '#e53935', B: '#81d4fa', W: '#fafafa', K: '#263238' }, rows: [
+    '..........', '...RRRR...', '..RBBRBR..', '.RRBBRBBR.', 'RRRRRRRRRR', 'WRWWWWWWRW', 'RRRRRRRRRR', '.KKK..KKK.', '.KWK..KWK.', '.KKK..KKK.'] },
   { name: 'Rocket', pal: { R: '#e53935', W: '#eceff1', B: '#1e88e5', O: '#ff9800' }, rows: [
-    '....RR....', '...RWWR...', '...WBBW...', '...WBBW...', '...WWWW...', '..RWWWWR..', '.RRWWWWRR.', '.R.WWWW.R.', '....OO....', '...O..O...'] },
-  { name: 'Apple', pal: { R: '#e53935', T: '#6d4c41', L: '#7cb342', W: '#ffcdd2' }, rows: [
-    '.....T....', '....TLL...', '..RRTRRR..', '.RRRRRRRR.', 'RRWRRRRRRR', 'RWRRRRRRRR', 'RRRRRRRRRR', '.RRRRRRRR.', '..RRRRRR..', '...RR.RR..'] },
+    '....RR....', '...RWWR...', '...WBBW...', '...WBBW...', '...WWWW...', '..RWWWWR..', '.RRWWWWRR.', '.R.WWWW.R.', '...OOOO...', '...O..O...'] },
+  { name: 'Apple', pal: { L: '#558b2f', R: '#e53935', W: '#ffcdd2', D: '#9b1b30' }, rows: [
+    '.....L....', '....LLL...', '..RRLRRR..', '.RWWRRRRD.', 'RWWRRRRRDD', 'RWWRRRRDDD', 'RRRRRRRDDD', '.RRRRRDDD.', '..DRRRDD..', '...DD.DD..'] },
+  { name: 'Sun', pal: { Y: '#fdd835', O: '#fb8c00', R: '#e53935' }, rows: [
+    '....Y.....', '.Y..Y..Y..', '..YOOOOY..', '..OORROO..', 'YYORRRROYY', '..ORRRRO..', '..OOOOOO..', '..Y.OO.Y..', '.Y..Y..Y..', '....Y.....'] },
 ];
 
 MMG.games.push({
@@ -36,16 +39,21 @@ MMG.games.push({
     const targets = {};
     const used = new Set();
     for (const k of letters){ let t; do t = rint(lo, hi); while (used.has(t)); used.add(t); targets[k] = t; }
-    const prefill = L === 1 ? .45 : L === 2 ? .3 : 0;
+    const prefill = L === 1 ? .4 : L === 2 ? .25 : 0;
     const cells = [];
     pic.rows.forEach((row, y) => [...row].forEach((ch, x) => {
       if (ch === '.') cells.push({ x, y, bg: true });
-      else cells.push({ x, y, k: ch, done: Math.random() < prefill, p: problemFor(targets[ch], L, ops) });
+      else cells.push({ x, y, k: ch, done: false, p: problemFor(targets[ch], L, ops) });
     }));
+    // start some squares already stitched, the same share of every color, so no color is ever all done
+    for (const k of letters){
+      const mine = shuffle(cells.filter(c => c.k === k));
+      mine.slice(0, Math.floor(mine.length * prefill)).forEach(c => c.done = true);
+    }
     let color = letters[0], mistakes = 0;
     const todo = () => cells.filter(c => !c.bg && !c.done).length;
 
-    const grid = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: '3px', background: '#e7dcc4', padding: '6px', borderRadius: '14px' } });
+    const grid = el('div', { class: 'stitchGrid', style: { display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: '3px', background: '#e7dcc4', padding: '6px', borderRadius: '14px' } });
     const board = el('div', { class: 'board' }, grid);
     const swatches = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '10px', width: '100%', maxWidth: '320px' } });
     const swBtns = {};
@@ -95,7 +103,7 @@ MMG.games.push({
     }
     function resize(){
       const r = board.getBoundingClientRect();
-      const s = Math.floor(Math.min(r.width, r.height) - 4);
+      const s = Math.floor(Math.min(r.width, r.height) - 40);
       grid.style.width = grid.style.height = s + 'px';
       grid.style.fontSize = Math.max(10, Math.floor(s / 10 * .2)) + 'px';
     }

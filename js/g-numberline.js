@@ -4,7 +4,7 @@
 MMG.games.push({
   id: 'numberline', name: 'Number Line Drop', icon: '📍', color: '#ffe6a8',
   desc: 'Drop the pin where the number belongs on the line.',
-  help: 'Drag the pin (or tap the line) to where you think the number goes, then press Drop. The closer you are, the bigger the cheer! 10 numbers per round.',
+  help: 'Find the treasure! Drag the flag (or tap the line) to where you think the number goes, then press Drop. The red X shows where the treasure really is. The closer you are, the bigger the cheer! 10 numbers per round.',
   levels: [['0 to 10', 'A tick mark for every number'], ['0 to 100', 'Tick marks every 10'], ['0 to 1,000', 'Tick marks every 100'], ['Zoomed in', 'Lines like 300 to 400 or 2,000 to 3,000']],
   start(stage, ctx){
     const ROUNDS = 10, L = ctx.level;
@@ -13,7 +13,7 @@ MMG.games.push({
     const W = 1000, H = 300, X0 = 70, X1 = W - 70, Y = 190;
     const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;max-height:100%;touch-action:none' });
     const promptBox = el('div', { class: 'prompt', style: { fontSize: '44px' } });
-    const dropBtn = el('button', { class: 'go', style: { fontSize: '28px', minWidth: '220px' }, onclick: drop }, '📍 Drop');
+    const dropBtn = el('button', { class: 'go', style: { fontSize: '28px', minWidth: '220px' }, onclick: drop }, '🚩 Drop');
     const msg = el('div', { style: { fontSize: '22px', textAlign: 'center', minHeight: '60px', fontWeight: 700 } });
     stage.append(el('div', { class: 'play', style: { flexDirection: 'column' } },
       el('div', { style: { display: 'flex', gap: '20px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' } }, el('span', { style: { fontSize: '24px', fontWeight: 700 } }, 'Where does it go?'), promptBox),
@@ -36,23 +36,25 @@ MMG.games.push({
     }
     function draw(answer){
       sv.innerHTML = '';
-      sv.append(svg('line', { x1: X0, y1: Y, x2: X1, y2: Y, stroke: '#1e286e', 'stroke-width': 8, 'stroke-linecap': 'round' }));
+      sv.append(svg('line', { x1: X0, y1: Y, x2: X1, y2: Y, stroke: '#6d4c41', 'stroke-width': 8, 'stroke-linecap': 'round' }));
       for (let v = lo; v <= hi + 1e-9; v += tick){
         const big = (v - lo) % labelEvery === 0;
-        sv.append(svg('line', { x1: toX(v), y1: Y - (big ? 26 : 16), x2: toX(v), y2: Y + (big ? 26 : 16), stroke: '#1e286e', 'stroke-width': big ? 5 : 3 }));
-        if (big) sv.append(svg('text', { x: toX(v), y: Y + 66, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 700, fill: '#1e286e' }, fmt(v)));
+        sv.append(svg('line', { x1: toX(v), y1: Y - (big ? 26 : 16), x2: toX(v), y2: Y + (big ? 26 : 16), stroke: '#6d4c41', 'stroke-width': big ? 5 : 3 }));
+        if (big) sv.append(svg('text', { x: toX(v), y: Y + 66, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 700, fill: '#4e342e' }, fmt(v)));
       }
       // a fat invisible strip so taps near the line count
       sv.append(svg('rect', { x: X0 - 40, y: 20, width: X1 - X0 + 80, height: H - 20, fill: 'transparent' }));
       if (answer != null){
-        sv.append(svg('line', { x1: toX(answer), y1: Y - 70, x2: toX(answer), y2: Y + 10, stroke: '#1f9d55', 'stroke-width': 6 }),
-          svg('text', { x: toX(answer), y: Y - 80, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 700, fill: '#1f9d55' }, `${fmt(answer)} ✓`));
+        const ax = toX(answer);
+        sv.append(svg('path', { d: `M${ax - 16} ${Y - 16} L${ax + 16} ${Y + 16} M${ax + 16} ${Y - 16} L${ax - 16} ${Y + 16}`, stroke: '#c62828', 'stroke-width': 8, 'stroke-linecap': 'round' }),
+          svg('text', { x: ax, y: Y - 34, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 700, fill: '#c62828' }, `${fmt(answer)} ✓`));
       }
       if (pin != null){
         const x = toX(pin);
         sv.append(svg('g', { transform: `translate(${x} ${Y})` },
-          svg('path', { d: 'M0 0 C-6 -20 -26 -38 -26 -62 A26 26 0 1 1 26 -62 C26 -38 6 -20 0 0 Z', fill: '#dc323c', stroke: '#fff', 'stroke-width': 3 }),
-          svg('circle', { cx: 0, cy: -62, r: 9, fill: '#fff' })));
+          svg('line', { x1: 0, y1: 4, x2: 0, y2: -100, stroke: '#5d4037', 'stroke-width': 6, 'stroke-linecap': 'round' }),
+          svg('path', { d: 'M3 -100 Q30 -110 56 -98 Q40 -86 56 -72 Q30 -82 3 -74 Z', fill: '#1e88e5', stroke: '#0d47a1', 'stroke-width': 2 }),
+          svg('circle', { cx: 0, cy: -102, r: 6, fill: '#ffd600' })));
         if (answer != null) sv.append(svg('text', { x, y: Y + 108, 'text-anchor': 'middle', 'font-size': 26, fill: '#dc323c', 'font-weight': 700 }, `you: ${fmt(Math.round(pin))}`));
       }
     }

@@ -37,12 +37,12 @@ MMG.games.push({
   start(stage, ctx){
     const ROUNDS = 3;
     let round = 0, mistakes = 0, puz, cards, history, first, op;
-    const targetBox = el('div', { class: 'prompt', style: { fontSize: '48px' } });
+    const targetBox = el('div', { class: 'tgt' });
     const cardRow = el('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', justifyContent: 'center' } });
     const opRow = el('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' } });
     const work = el('div', { style: { fontSize: '22px', color: '#6a6f94', minHeight: '30px', textAlign: 'center' } });
     const board = el('div', { class: 'board', style: { flexDirection: 'column', gap: '22px' } },
-      el('div', { style: { fontSize: '22px', fontWeight: 700 } }, 'Make'), targetBox, cardRow, opRow, work);
+      el('div', { style: { fontSize: '22px', fontWeight: 700 } }, 'Hit the target'), targetBox, cardRow, opRow, work);
     const undoBtn = el('button', { onclick: undo, style: { width: '100%', maxWidth: '300px' } }, '↶ Undo');
     const resetBtn = el('button', { class: 'ghost', onclick: () => { load(true); }, style: { width: '100%', maxWidth: '300px' } }, 'Start over');
     const hintBtn = el('button', { class: 'ghost', onclick: hint, style: { width: '100%', maxWidth: '300px' } }, '💡 Hint');
@@ -52,12 +52,12 @@ MMG.games.push({
     function load(keep){
       cards = puz.nums.map((v, i) => ({ v, id: i })); history = []; first = null; op = null;
       work.textContent = keep ? '' : '';
-      targetBox.textContent = puz.target; paint();
+      targetBox.replaceChildren(el('span', null, String(puz.target))); paint();
     }
     function paint(){
       cardRow.innerHTML = '';
       for (const c of cards){
-        cardRow.append(el('button', { style: { fontSize: '40px', minWidth: '96px', minHeight: '96px', borderRadius: '22px', background: first === c ? '#ffe08a' : '#fff' }, onclick: () => tapCard(c) }, String(c.v)));
+        cardRow.append(el('button', { class: 'numCard' + (first === c ? ' on' : ''), style: { fontSize: '40px', minWidth: '96px', minHeight: '96px', borderRadius: '22px' }, onclick: () => tapCard(c) }, String(c.v)));
       }
       opRow.innerHTML = '';
       for (const k of puz.ops) opRow.append(el('button', { style: { fontSize: '36px', minWidth: '80px', background: op === k ? '#bfe0ff' : '#f3f3f7' }, onclick: () => { if (first){ op = k; Sound.play('tap'); paint(); } else toast('Pick a number first', 'good'); } }, OPS[k].sym));
@@ -78,7 +78,7 @@ MMG.games.push({
       first = null; op = null; paint();
       if (cards.length === 1){
         if (r === puz.target){
-          round++; cheer('great');
+          round++; cheer('great', pick(['Bullseye!', 'Right on target!', 'Perfect shot!'])); arrowInto(targetBox);
           if (round >= ROUNDS) setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You hit ${ROUNDS} targets!`), 900);
           else setTimeout(newPuzzle, 1300);
         } else { mistakes++; cheer('try', `That made ${r}. Try another way!`); setTimeout(() => load(true), 1600); }

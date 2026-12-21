@@ -12,11 +12,13 @@ function dotPicture(rows, cols){
 MMG.games.push({
   id: 'match', name: 'Times Table Match', icon: '🃏', color: '#cfe8ff',
   desc: 'Flip cards to find the matching pairs.',
-  help: 'Tap two cards to flip them. If they match, they stay up! A fact like 6 × 7 matches its answer 42. A dot picture with 4 rows of 6 dots matches 4 × 6. Find every pair. A grown-up can pick the kind of pairs and the times tables in settings.',
-  levels: [['Easy', '6 pairs'], ['Medium', '8 pairs'], ['Hard', '10 pairs']],
+  help: 'Tap two cards to flip them. If they match, they stay up! A fact like 6 × 7 matches its answer 42. A dot picture with 4 rows of 6 dots matches 4 × 6. Find every pair. Pick the kind of cards when you start. A grown-up can pick the times tables in settings.',
+  levels: [['6 pairs', ''], ['8 pairs', ''], ['10 pairs', '']],
+  opts: [{ key: 'mode', label: 'Cards', def: 'both', choices: [['fact', '6 × 7 ↔ 42'], ['dots', 'Dots ↔ 6 × 7'], ['both', 'Mix']] }],
+  label: (l, o) => `${[6, 8, 10][l - 1]} pairs · ${{ fact: 'Answers', dots: 'Dots', both: 'Mix' }[o.mode]}`,
   start(stage, ctx){
     let pairs = ctx.level === 1 ? 6 : ctx.level === 2 ? 8 : 10;
-    const mode = Settings.get('matchMode');
+    const mode = ctx.opt.mode || 'both';
     const tables = Settings.get('tables');
     const facts = [], products = new Set(), seen = new Set();
     for (let t = 0; t < 2000 && facts.length < pairs; t++){
@@ -26,7 +28,7 @@ MMG.games.push({
       if (products.has(x * y) || seen.has(key)) continue;
       if (t < 1000 && (x === 1 || y === 1)) continue;
       products.add(x * y); seen.add(key);
-      facts.push({ a: x, b: y, kind: mode === 'both' ? pick(['fact', 'dots']) : mode });
+      facts.push({ a: x, b: y, kind: mode === 'both' ? (facts.length % 2 ? 'dots' : 'fact') : mode });
     }
     pairs = facts.length;
     const cards = [];
@@ -44,13 +46,15 @@ MMG.games.push({
     let up = [], found = 0, misses = 0, lock = false;
     const nodes = cards.map(c => {
       const front = c.face === 'fact' ? el('span', null, `${c.f.a} × ${c.f.b}`) : c.face === 'answer' ? el('span', null, String(c.f.a * c.f.b)) : dotPicture(c.f.a, c.f.b);
-      const n = el('button', { style: { borderRadius: '18px', fontSize: 'inherit', padding: '4px', flexDirection: 'column', background: '#2b7de9', color: '#fff' }, onclick: () => flip(c, n) });
-      n.innerHTML = '<span style="font-size:1.4em">?</span>';
+      const n = el('button', { class: 'mcard back', style: { borderRadius: '18px', fontSize: 'inherit', padding: '4px', flexDirection: 'column' }, onclick: () => flip(c, n) });
+      n.innerHTML = '<span style="font-size:1.4em">★</span>';
       c.front = front; return n;
     });
     grid.append(...nodes);
-    function show(c, n){ n.innerHTML = ''; n.append(c.front); n.style.background = '#fff'; n.style.color = '#1e286e'; }
-    function hide(c, n){ n.innerHTML = '<span style="font-size:1.4em">?</span>'; n.style.background = '#2b7de9'; n.style.color = '#fff'; }
+    // a quick card turn: squeeze to nothing, swap the face, open back up
+    function turn(n, swap){ n.classList.add('turn'); setTimeout(() => { swap(); n.classList.remove('turn'); }, 140); }
+    function show(c, n){ turn(n, () => { n.classList.remove('back'); n.innerHTML = ''; n.append(c.front); n.style.background = c.done ? '#dff5e7' : '#fff'; n.style.color = '#1e286e'; }); }
+    function hide(c, n){ turn(n, () => { n.classList.add('back'); n.innerHTML = '<span style="font-size:1.4em">★</span>'; n.style.background = ''; }); }
     function flip(c, n){
       if (lock || c.done || up.some(u => u.c === c)) return;
       Sound.play('tap'); show(c, n); up.push({ c, n });
@@ -58,13 +62,13 @@ MMG.games.push({
       const [p, q] = up;
       if (p.c.pair === q.c.pair){
         p.c.done = q.c.done = true; up = []; found++;
-        [p, q].forEach(x => { x.n.style.background = '#dff5e7'; pop(x.n); });
+        [p, q].forEach(x => setTimeout(() => { x.n.style.background = '#dff5e7'; pop(x.n); }, 160));
         cheer(found === pairs ? 'great' : 'good', `${p.c.f.a} × ${p.c.f.b} = ${p.c.f.a * p.c.f.b}`);
         ctx.info(`${found} / ${pairs} pairs`);
-        if (found === pairs) setTimeout(() => ctx.finish(misses <= pairs * .6 ? 3 : misses <= pairs * 1.3 ? 2 : 1, `You found all ${pairs} pairs!`), 1200);
+        if (found === pairs) setTimeout(() => ctx.finish(misses <= pairs * 2 ? 3 : 2, `You found all ${pairs} pairs!`), 1200);
       } else {
         misses++; lock = true;
-        setTimeout(() => { hide(p.c, p.n); hide(q.c, q.n); up = []; lock = false; }, 1100);
+        setTimeout(() => { hide(p.c, p.n); hide(q.c, q.n); up = []; setTimeout(() => lock = false, 160); }, 1100);
       }
     }
     function resize(){

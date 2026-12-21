@@ -18,11 +18,12 @@ MMG.games.push({
   id: 'snake', name: 'Math Snake', icon: '🐍', color: '#c9f2c7',
   desc: 'Steer the snake to the food with the right answer.',
   help: 'Solve the problem, then steer the snake to the food with the answer. Swipe on the board, use the arrow buttons, or the arrow keys. Right answers make the snake grow. A wrong answer only shrinks its tail. Eat 10 right answers to win!',
-  levels: [['Easy', 'Small numbers, ×2 ×5 ×10, ÷2 ÷3'], ['Medium', 'Two-digit add and subtract, times tables'], ['Hard', 'Bigger numbers, all tables']],
+  levels: [['Add & Subtract', 'Only + and −, numbers up to 20'], ['Easy', 'Small numbers, ×2 ×5 ×10, ÷2 ÷3'], ['Medium', 'Two-digit add and subtract, times tables'], ['Hard', 'Bigger numbers, all tables']],
   start(stage, ctx){
     const COLS = 12, ROWS = 8, GOAL = 10;
-    const speed = { slow: 480, medium: 340, fast: 240 }[Settings.get('snakeSpeed')] || 480;
-    const ops = enabledOps();
+    const speed = { slow: 650, medium: 460, fast: 330 }[Settings.get('snakeSpeed')] || 650;
+    const ops = ctx.level === 1 ? ['add', 'sub'] : enabledOps();
+    const mathLevel = Math.max(1, ctx.level - 1);
     let snake, dir, nextDir, foods, prob, score = 0, mistakes = 0, timer = null, running = false;
 
     const canvas = el('canvas');
@@ -49,7 +50,7 @@ MMG.games.push({
 
     const occupied = (x, y) => snake.some(s => s[0] === x && s[1] === y) || foods.some(f => f.x === x && f.y === y);
     function placeFoods(){
-      prob = makeProblem(ctx.level, ops);
+      prob = makeProblem(mathLevel, ops);
       promptBox.textContent = `${prob.text} = ?`;
       const values = shuffle([prob.ans, ...wrongAnswers(prob.ans, 2)]);
       foods = [];
@@ -108,7 +109,13 @@ MMG.games.push({
         g.fillStyle = (x + y) % 2 ? '#e8f7d9' : '#dcf0cb'; g.fillRect(x * cs, y * cs, cs, cs);
       }
       for (const f of foods){
-        g.fillStyle = '#ff8c42'; roundRect(f.x * cs + 3, f.y * cs + 3, cs - 6, cs - 6, cs * .25); g.fill();
+        // fruit: round body, stem and leaf
+        const cx = f.x * cs + cs / 2, cy = f.y * cs + cs / 2 + cs * .04;
+        g.fillStyle = f.color || (f.color = pick(['#e53935', '#fb8c00', '#8e24aa', '#f4511e']));
+        g.beginPath(); g.arc(cx, cy, cs * .43, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(cx - cs * .16, cy - cs * .16, cs * .12, 0, 7); g.fill();
+        g.strokeStyle = '#5d4037'; g.lineWidth = Math.max(2, cs * .05); g.beginPath(); g.moveTo(cx, cy - cs * .4); g.lineTo(cx + cs * .04, cy - cs * .52); g.stroke();
+        g.fillStyle = '#43a047'; g.beginPath(); g.ellipse(cx + cs * .15, cy - cs * .48, cs * .12, cs * .06, -.5, 0, 7); g.fill();
         g.fillStyle = '#fff';
         const s = String(f.v);
         g.font = `700 ${Math.round(cs * (s.length > 3 ? .32 : s.length > 2 ? .4 : .5))}px system-ui, sans-serif`;

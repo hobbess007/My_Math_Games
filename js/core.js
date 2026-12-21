@@ -43,7 +43,7 @@ const Store = (() => {
 const DEFAULTS = {
   ops: { add: true, sub: true, mul: true, div: true },        // Snake, Cross Stitch, Crossword, Race Car
   balanceOps: { add: true, sub: true, mul: true, div: true }, // Balance Scale only
-  matchMode: 'fact',          // Times Table Match: 'fact' (6 × 7 ↔ 42) or 'dots' (dot picture ↔ 6 × 7)
+  voiceName: '',              // empty = pick the most natural voice automatically
   tables: [2, 3, 4, 5, 6, 7, 8, 9, 10],
   snakeSpeed: 'slow',
   raceLength: 10,
@@ -86,9 +86,38 @@ const Sound = (() => {
   }
   return { play };
 })();
+/* Voices: prefer natural-sounding English voices over the robotic defaults. */
+function englishVoices(){
+  try { return speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang) || v.lang === 'en'); } catch (e) { return []; }
+}
+function voiceScore(v){
+  const n = v.name.toLowerCase();
+  let s = 0;
+  if (/natural|neural|online|enhanced|premium|wavenet/.test(n)) s += 50;
+  if (/google/.test(n)) s += 30;
+  if (/samantha|aria|jenny|ava|allison|zoe|serena|libby|sonia|emma/.test(n)) s += 20;
+  if (/en[-_]us/i.test(v.lang)) s += 10; else if (/en[-_](gb|au|ca)/i.test(v.lang)) s += 5;
+  if (/compact|espeak|robot|zarvox|whisper|novelty/.test(n)) s -= 60;
+  if (!v.localService) s += 5;
+  return s;
+}
+function bestVoice(){
+  const vs = englishVoices();
+  if (!vs.length) return null;
+  const want = Settings.get('voiceName');
+  return vs.find(v => v.name === want) || vs.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
+}
+try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => speechSynthesis.getVoices()); } catch (e) {}
 function say(text){
   if (!Settings.get('voice')) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {}
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = bestVoice();
+    if (v){ u.voice = v; u.lang = v.lang; }
+    u.rate = 0.92; u.pitch = 1.05;
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
 let toastTimer;
 function toast(text, kind = 'great', ms = 1300){

@@ -64,10 +64,14 @@ MMG.games.push({
   id: 'crossword', name: 'Math Crossword', icon: '✏️', color: '#d7e3ff',
   desc: 'Equations go across and down. One answer helps solve the next!',
   help: 'Each row and column is an equation. Tap an empty box and type the missing number. A number you find in one equation is also part of the equation that crosses it. Press ✔ to move to the next box, then Check.',
-  levels: [['Easy', '2 crossing equations'], ['Medium', '4 equations'], ['Hard', 'A full grid of 6 equations']],
+  opts: [
+    { key: 'eqs', label: 'Equations', def: 2, choices: [[2, '2'], [4, '4'], [6, '6']] },
+    { key: 'ops', label: 'Operations', def: 'addsub', choices: [['addsub', '+ −'], ['muldiv', '× ÷'], ['all', '+ − × ÷']] },
+  ],
+  label: (l, o) => `${o.eqs} equations · ${{ addsub: '+ −', muldiv: '× ÷', all: '+ − × ÷' }[o.ops]}`,
   start(stage, ctx){
-    const L = ctx.level;
-    const ops = enabledOps();
+    const L = ctx.opt.eqs === 6 ? 3 : ctx.opt.eqs === 4 ? 2 : 1;
+    const ops = { addsub: ['add', 'sub'], muldiv: ['mul', 'div'], all: ['add', 'sub', 'mul', 'div'] }[ctx.opt.ops] || ['add', 'sub'];
     const puz = makeCrossword(L, ops) || makeCrossword(L, ['add', 'sub']);
     const { n, op, eqs } = puz;
     const active = new Set(eqs.flatMap(e => CW_EQ[e].map(([i, j]) => i * 3 + j)));

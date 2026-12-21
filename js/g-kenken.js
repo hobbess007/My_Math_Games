@@ -54,7 +54,7 @@ function cageOk(cg, vals){
 MMG.games.push({
   id: 'kenken', name: 'Mini KenKen', icon: '🔢', color: '#e3d4ff',
   desc: 'No repeats in any row or column, and every cage hits its target.',
-  help: 'Put one of each number in every row and every column, with no repeats. The thick lines make cages. The little label says the target and the operation: "7+" means the numbers in that cage add up to 7. "6×" means they multiply to 6. Tap a square, then tap a number.',
+  help: 'Put one of each number in every row and every column, with no repeats. The thick lines make cages. The little label says the target and the operation: "7+" means the numbers in that cage add up to 7. "6×" means they multiply to 6. Tap a square, then tap a number. Stuck? 💡 Hint fills in one square for you and locks it.',
   levels: [['Easy', '3×3 grid, adding'], ['Medium', '4×4 grid, adding and subtracting'], ['Hard', '4×4 grid, all four operations']],
   start(stage, ctx){
     const L = ctx.level;
@@ -65,8 +65,18 @@ MMG.games.push({
     const vals = Array.from({ length: N }, () => Array(N).fill(0));
     for (const cg of cages) if (cg.op === '') { const [r, c] = cg.cells[0]; vals[r][c] = cg.target; cg.fixed = true; }
     let sel = null, mistakes = 0, over = false;
+    // tint each cage a jewel color, never the same as a cage next to it
+    const JEWELS = ['#f3e5ff', '#e1f0ff', '#e3f6e5', '#fff1dc', '#ffe4ec', '#dff7f7'];
+    cages.forEach((cg, i) => {
+      const near = new Set();
+      for (const [r, c] of cg.cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){
+        const a = r + dr, b = c + dc;
+        if (a >= 0 && b >= 0 && a < N && b < N && cage[a][b] !== i && cages[cage[a][b]].tint) near.add(cages[cage[a][b]].tint);
+      }
+      cg.tint = JEWELS.find(j => !near.has(j)) || JEWELS[i % JEWELS.length];
+    });
 
-    const grid = el('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${N},1fr)`, background: '#1e286e', padding: '4px', borderRadius: '14px', gap: '0' } });
+    const grid = el('div', { class: 'kkGrid', style: { display: 'grid', gridTemplateColumns: `repeat(${N},1fr)`, background: '#1e286e', padding: '4px', borderRadius: '14px', gap: '0' } });
     const boxes = [];
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++){
       const id = cage[r][c];
@@ -79,7 +89,7 @@ MMG.games.push({
       const val = el('span');
       const b = el('div', { class: 'cell', style: { position: 'relative', borderRadius: '0', aspectRatio: '1', boxShadow: 'none', borderTop: bw(r - 1, c), borderBottom: bw(r + 1, c), borderLeft: bw(r, c - 1), borderRight: bw(r, c + 1), background: fixed ? '#e9efff' : '#fff', cursor: fixed ? 'default' : 'pointer' } },
         el('span', { class: 'lbl', style: { position: 'absolute', left: '6px', top: '3px', fontSize: '.38em', color: '#6a3fb5' } }, label), val);
-      if (!fixed) b.addEventListener('click', () => { sel = [r, c]; Sound.play('tap'); paint(); });
+      if (!fixed) b.addEventListener('click', () => { if (boxes.find(x => x.r === r && x.c === c).fixed) return; sel = [r, c]; Sound.play('tap'); paint(); });
       boxes.push({ b, val, r, c, fixed });
     }
     grid.append(...boxes.map(x => x.b));
@@ -87,10 +97,24 @@ MMG.games.push({
     const pad = el('div', { class: 'keypad', style: { gridTemplateColumns: `repeat(${N === 3 ? 3 : 2},1fr)` } });
     for (let k = 1; k <= N; k++) pad.append(el('button', { onclick: () => put(k) }, String(k)));
     pad.append(el('button', { class: 'del', onclick: () => put(0), style: N === 3 ? { gridColumn: 'span 3' } : { gridColumn: 'span 2' } }, '⌫ Erase'));
+    pad.append(el('button', { class: 'hint', onclick: hint, style: N === 3 ? { gridColumn: 'span 3' } : { gridColumn: 'span 2' } }, '💡 Hint'));
     stage.append(el('div', { class: 'play' }, board, el('div', { class: 'side' }, el('div', { class: 'prompt', style: { fontSize: '20px' } }, `Use 1 to ${N} in every row and column`), pad)));
 
+    let hints = 0;
+    function hint(){
+      if (over) return;
+      const open = boxes.filter(x => !x.fixed && vals[x.r][x.c] !== sol[x.r][x.c]);
+      if (!open.length) return;
+      const x = pick(open);
+      vals[x.r][x.c] = sol[x.r][x.c]; x.fixed = true; x.hinted = true; hints++;
+      x.b.style.cursor = 'default';
+      if (sel && sel[0] === x.r && sel[1] === x.c){ const nx = boxes.find(y => !y.fixed && !vals[y.r][y.c]); sel = nx ? [nx.r, nx.c] : null; }
+      Sound.play('good'); paint(); pop(x.b);
+      if (vals.every(row => row.every(v => v))) check();
+    }
     function put(k){
       if (!sel || over) return;
+      if (boxes.find(x => x.r === sel[0] && x.c === sel[1]).fixed) return;
       Sound.play('tap');
       vals[sel[0]][sel[1]] = k;
       paint();
@@ -119,14 +143,14 @@ MMG.games.push({
         x.val.textContent = v || '';
         const isSel = sel && sel[0] === x.r && sel[1] === x.c;
         const wrong = d.has(x.r * N + x.c) || badCages.has(cage[x.r][x.c]);
-        x.b.style.background = over ? '#dff5e7' : isSel ? '#bfe0ff' : wrong ? '#ffe0e0' : x.fixed ? '#e9efff' : '#fff';
-        x.val.style.color = wrong && !x.fixed ? '#dc323c' : x.fixed ? '#1e286e' : '#2b7de9';
+        x.b.style.background = over ? '#dff5e7' : isSel ? '#bfe0ff' : x.hinted ? '#fff3c4' : wrong ? '#ffd0d0' : x.fixed ? '#d9e2ff' : cages[cage[x.r][x.c]].tint;
+        x.val.style.color = x.hinted ? '#b7791f' : wrong && !x.fixed ? '#dc323c' : x.fixed ? '#1e286e' : '#2b7de9';
       }
     }
     function check(){
       badCages = new Set(cages.map((cg, i) => cageOk(cg, vals) === false ? i : -1).filter(i => i >= 0));
       const ok = !dupes().size && !badCages.size;
-      if (ok){ over = true; sel = null; paint(); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), 'Every row, column and cage works!'), 900); return; }
+      if (ok){ over = true; sel = null; paint(); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes + Math.floor(hints / 2), 0, 2), 'Every row, column and cage works!'), 900); return; }
       mistakes++; paint(); cheer('try', 'Something does not fit yet');
       setTimeout(() => { badCages = new Set(); paint(); }, 2500);
     }

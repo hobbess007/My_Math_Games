@@ -5,7 +5,7 @@ function makeBalance(level, ops){
   for (let t = 0; t < 500; t++){
     const left = makeProblem(level, ops);
     const V = left.ans;
-    const op = pick(ops);
+    const op = ops.length > 1 ? pick(ops.filter(o => o !== left.op)) : ops[0];
     const maxDiv = level === 1 ? 3 : level === 2 ? 5 : 9;
     let c, q, firstMissing = Math.random() < .4;
     if (op === 'add'){ if (V < 2) continue; c = rint(1, V - 1); q = V - c; }
@@ -22,6 +22,9 @@ function makeBalance(level, ops){
     if (op === 'add' || op === 'mul') firstMissing = Math.random() < .5;
     const right = firstMissing ? { a: null, b: c } : { a: c, b: null };
     const calc = x => { const a = firstMissing ? x : c, b = firstMissing ? c : x; return op === 'div' ? (b ? a / b : NaN) : OPS[op].f(a, b); };
+    const ra = firstMissing ? q : c, rb = firstMissing ? c : q;
+    const same = op === left.op && ((ra === left.a && rb === left.b) || ((op === 'add' || op === 'mul') && ra === left.b && rb === left.a));
+    if (same) continue;
     const swap = Math.random() < .5;
     return { left, op, right, q, V, calc, swap };
   }
@@ -42,17 +45,19 @@ MMG.games.push({
     const beam = svg('g');
     const panL = svg('g'), panR = svg('g');
     const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;height:100%' },
-      svg('polygon', { points: `${W / 2 - 50},${H - 10} ${W / 2 + 50},${H - 10} ${W / 2},${H - 200}`, fill: '#8d6e63' }),
+      svg('defs', null, svg('linearGradient', { id: 'brass', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('stop', { offset: 0, 'stop-color': '#f7d774' }), svg('stop', { offset: 1, 'stop-color': '#b8860b' }))),
+      svg('rect', { x: W / 2 - 90, y: H - 24, width: 180, height: 18, rx: 8, fill: '#8a6414' }),
+      svg('polygon', { points: `${W / 2 - 34},${H - 24} ${W / 2 + 34},${H - 24} ${W / 2 + 8},${H - 200} ${W / 2 - 8},${H - 200}`, fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 3 }),
       beam, panL, panR);
     const textL = svg('text', { 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: '#1e286e' });
     const textR = svg('text', { 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: '#1e286e' });
     const drawPan = (g, text) => { g.append(
-      svg('line', { x1: -80, y1: 0, x2: 0, y2: -90, stroke: '#555', 'stroke-width': 3 }),
-      svg('line', { x1: 80, y1: 0, x2: 0, y2: -90, stroke: '#555', 'stroke-width': 3 }),
-      svg('path', { d: 'M-110 0 L110 0 L88 26 L-88 26 Z', fill: '#ffb81c', stroke: '#c78a00', 'stroke-width': 3 }),
+      svg('line', { x1: -80, y1: 0, x2: 0, y2: -90, stroke: '#8a6414', 'stroke-width': 3 }),
+      svg('line', { x1: 80, y1: 0, x2: 0, y2: -90, stroke: '#8a6414', 'stroke-width': 3 }),
+      svg('path', { d: 'M-110 0 L110 0 Q100 30 0 32 Q-100 30 -110 0 Z', fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 3 }),
       svg('rect', { x: -115, y: -62, width: 230, height: 56, rx: 14, fill: '#fff', stroke: '#d6def5', 'stroke-width': 3 }), text); text.setAttribute('y', -20); };
     drawPan(panL, textL); drawPan(panR, textR);
-    beam.append(svg('rect', { x: W / 2 - ARM - 12, y: -8, width: 2 * ARM + 24, height: 16, rx: 8, fill: '#6d4c41' }), svg('circle', { cx: W / 2, cy: 0, r: 14, fill: '#4e342e' }));
+    beam.append(svg('rect', { x: W / 2 - ARM - 12, y: -8, width: 2 * ARM + 24, height: 16, rx: 8, fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 2 }), svg('circle', { cx: W / 2, cy: 0, r: 15, fill: '#8a6414' }), svg('circle', { cx: W / 2, cy: 0, r: 6, fill: '#f7d774' }));
 
     const kp = Keypad({ max: 4, onInput: v => { typed = v === '' ? null : +v; show(); }, onEnter: check });
     const status = el('div', { class: 'prompt', style: { fontSize: '22px' } }, 'Make it balance!');
