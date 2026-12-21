@@ -19,7 +19,15 @@ const ART = {
     <path d="M740 200 L820 100 L900 200Z" fill="#d9a85a"/><path d="M820 100 L900 200 H846Z" fill="#b98a3e"/>
     <path d="M0 210 Q160 170 320 205 T640 200 T1000 195 V300 H0Z" fill="#eccb85"/>
     <path d="M0 250 Q200 225 420 250 T1000 240 V300 H0Z" fill="#e3b96c"/>
-    <g fill="#8d6e3a"><ellipse cx="610" cy="232" rx="26" ry="12"/><rect x="592" y="236" width="5" height="24"/><rect x="622" y="236" width="5" height="24"/><path d="M630 228 Q646 210 650 196 L658 198 Q652 222 636 236Z"/><ellipse cx="604" cy="220" rx="10" ry="8"/></g></svg>`,
+    <g fill="#8d6e3a"><!-- camel facing right -->
+      <path d="M584 228 Q574 234 577 246" stroke="#8d6e3a" stroke-width="3" fill="none"/>
+      <rect x="589" y="236" width="5" height="25" rx="2"/><rect x="598" y="237" width="5" height="24" rx="2"/>
+      <rect x="618" y="237" width="5" height="24" rx="2"/><rect x="627" y="236" width="5" height="25" rx="2"/>
+      <ellipse cx="610" cy="230" rx="28" ry="12"/><ellipse cx="604" cy="216" rx="13" ry="11"/>
+      <path d="M628 226 Q641 214 642 196 L652 196 Q652 220 637 236Z"/>
+      <ellipse cx="651" cy="193" rx="11" ry="7"/><ellipse cx="661" cy="196" rx="7" ry="4.5"/>
+      <path d="M644 188 L641 181 L648 186Z"/>
+      <circle cx="652" cy="191" r="1.6" fill="#3e2723"/></g></svg>`,
   rings: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#fff"/><circle cx="100" cy="100" r="78" fill="#222"/><circle cx="100" cy="100" r="60" fill="#1e88e5"/><circle cx="100" cy="100" r="42" fill="#e53935"/><circle cx="100" cy="100" r="22" fill="#ffd600"/>
     <rect x="94" y="196" width="12" height="60" fill="#8d6e63"/></svg>`,
   arrow: `<svg viewBox="0 0 160 30"><path d="M4 15 H140" stroke="#6d4c41" stroke-width="5"/><path d="M140 5 L158 15 L140 25Z" fill="#607d8b"/><path d="M4 15 L-2 4 H18 L24 15 L18 26 H-2Z" fill="#e53935"/></svg>`,
