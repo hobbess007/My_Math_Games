@@ -1,0 +1,193 @@
+/* My Math Games: shared helpers used by every game. */
+'use strict';
+
+const MMG = { games: [] };
+
+/* ---------- small DOM + random helpers ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)){
+    if (k === 'class') n.className = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(k));
+  return n;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...kids){
+  const n = document.createElementNS(SVGNS, tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)){
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(k));
+  return n;
+}
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(arr){ for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => n.toLocaleString('en-US');
+
+/* ---------- saved data ---------- */
+const Store = (() => {
+  const KEY = 'my-math-games';
+  let mem = {};
+  try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  return { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; save(); } };
+})();
+
+const DEFAULTS = {
+  ops: { add: true, sub: true, mul: true, div: true },        // Snake, Cross Stitch, Crossword, Race Car
+  balanceOps: { add: true, sub: true, mul: true, div: true }, // Balance Scale only
+  matchMode: 'fact',          // Times Table Match: 'fact' (6 × 7 ↔ 42) or 'dots' (dot picture ↔ 6 × 7)
+  tables: [2, 3, 4, 5, 6, 7, 8, 9, 10],
+  snakeSpeed: 'slow',
+  raceLength: 10,
+  sound: true,
+  voice: true,
+};
+const Settings = {
+  get(k){ const s = Store.get('settings', {}); return k in s ? s[k] : structuredClone(DEFAULTS[k]); },
+  set(k, v){ const s = Store.get('settings', {}); s[k] = v; Store.set('settings', s); },
+};
+const Stars = {
+  get(id){ return Store.get('stars', {})[id] || 0; },
+  add(id, n){ const s = Store.get('stars', {}); s[id] = (s[id] || 0) + n; Store.set('stars', s); },
+  total(){ return Object.values(Store.get('stars', {})).reduce((a, b) => a + b, 0); },
+  reset(){ Store.set('stars', {}); },
+};
+
+/* ---------- sound + voice + toast ---------- */
+const Sound = (() => {
+  let ctx;
+  function tone(freq, start, dur, type = 'sine', vol = 0.15){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime + start);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.05);
+  }
+  function play(kind){
+    if (!Settings.get('sound')) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      if (kind === 'good'){ tone(660, 0, .12); tone(880, .1, .18); }
+      else if (kind === 'great'){ tone(523, 0, .12); tone(659, .1, .12); tone(784, .2, .12); tone(1047, .3, .3); }
+      else if (kind === 'bad'){ tone(220, 0, .25, 'triangle', .12); }
+      else if (kind === 'tap'){ tone(520, 0, .05, 'sine', .06); }
+      else if (kind === 'eat'){ tone(400, 0, .06); tone(800, .05, .08); }
+    } catch (e) {}
+  }
+  return { play };
+})();
+function say(text){
+  if (!Settings.get('voice')) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {}
+}
+let toastTimer;
+function toast(text, kind = 'great', ms = 1300){
+  const t = $('toast');
+  t.textContent = text; t.className = 'show ' + kind;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = kind, ms);
+}
+const PRAISE = {
+  great: ['Awesome!', 'Amazing!', 'Super star!', 'Fantastic!', 'Wow!', 'Perfect!'],
+  good: ['Great job!', 'Nice work!', 'Well done!', 'Good thinking!'],
+  try: ['Nice try!', 'Almost!', 'Keep going!', 'Try again!'],
+};
+function cheer(kind = 'great', text){
+  const msg = text || pick(PRAISE[kind]);
+  toast(msg, kind); say(msg); Sound.play(kind === 'try' ? 'bad' : kind === 'great' ? 'great' : 'good');
+  return msg;
+}
+function shake(node){ node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
+function pop(node){ node.classList.remove('pop'); void node.offsetWidth; node.classList.add('pop'); }
+
+/* ---------- math problems ---------- */
+const OPS = {
+  add: { sym: '+', f: (a, b) => a + b },
+  sub: { sym: '−', f: (a, b) => a - b },
+  mul: { sym: '×', f: (a, b) => a * b },
+  div: { sym: '÷', f: (a, b) => a / b },
+};
+const OP_KEYS = ['add', 'sub', 'mul', 'div'];
+function enabledOps(which = 'ops'){
+  const o = Settings.get(which);
+  const list = OP_KEYS.filter(k => o[k]);
+  return list.length ? list : ['add'];
+}
+/* A problem a op b = ans sized for level 1 (easy), 2 (medium) or 3 (hard). */
+function makeProblem(level, ops){
+  const op = pick(ops);
+  let a, b;
+  if (op === 'add'){
+    if (level === 1){ a = rint(1, 9); b = rint(1, 9); }
+    else if (level === 2){ a = rint(10, 60); b = rint(2, 30); }
+    else { a = rint(15, 99); b = rint(11, 99); }
+  } else if (op === 'sub'){
+    if (level === 1){ a = rint(3, 18); b = rint(1, Math.min(9, a - 1)); }
+    else if (level === 2){ a = rint(20, 99); b = rint(2, 19); }
+    else { a = rint(40, 99); b = rint(11, a - 5); }
+  } else if (op === 'mul'){
+    if (level === 1){ a = pick([2, 5, 10]); b = rint(1, 10); }
+    else if (level === 2){ a = rint(2, 9); b = rint(2, 9); }
+    else { a = rint(3, 9); b = rint(6, 12); }
+    if (Math.random() < .5) [a, b] = [b, a];
+  } else {
+    const d = level === 1 ? rint(2, 3) : level === 2 ? rint(2, 5) : rint(2, 9);
+    const q = level === 3 ? rint(2, 12) : rint(1, 10);
+    a = d * q; b = d;
+  }
+  return { a, b, op, ans: OPS[op].f(a, b), text: `${a} ${OPS[op].sym} ${b}` };
+}
+/* A problem whose answer is exactly t, using one of the given ops. */
+function problemFor(t, level, ops){
+  const tries = shuffle(ops.slice());
+  for (const op of tries){
+    if (op === 'add' && t >= 2){ const a = rint(1, t - 1); return { a, b: t - a, op, ans: t, text: `${a} + ${t - a}` }; }
+    if (op === 'sub'){ const b = rint(1, level === 1 ? 9 : level === 2 ? 25 : 60); return { a: t + b, b, op, ans: t, text: `${t + b} − ${b}` }; }
+    if (op === 'mul'){
+      const f = [];
+      for (let d = 2; d <= 9; d++) if (t % d === 0 && t / d >= 2 && t / d <= (level === 3 ? 12 : 10)) f.push(d);
+      if (f.length){ const d = pick(f); return { a: t / d, b: d, op, ans: t, text: Math.random() < .5 ? `${t / d} × ${d}` : `${d} × ${t / d}` }; }
+    }
+    if (op === 'div'){
+      const d = level === 1 ? rint(2, 3) : level === 2 ? rint(2, 5) : rint(2, 9);
+      if (t <= (level === 1 ? 10 : level === 2 ? 20 : 30)) return { a: t * d, b: d, op, ans: t, text: `${t * d} ÷ ${d}` };
+    }
+  }
+  const a = rint(0, t); return { a, b: t - a, op: 'add', ans: t, text: `${a} + ${t - a}` };
+}
+
+/* ---------- on-screen number keypad ---------- */
+function Keypad({ onInput, onEnter, max = 5 }){
+  let val = '';
+  const node = el('div', { class: 'keypad' });
+  const press = k => {
+    Sound.play('tap');
+    if (k === 'del') val = val.slice(0, -1);
+    else if (k === 'ok'){ if (val !== '') onEnter && onEnter(+val); return; }
+    else if (val.length < max) val = (val === '0' ? '' : val) + k;
+    onInput && onInput(val);
+  };
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].forEach(k =>
+    node.append(el('button', { class: k, 'aria-label': k === 'del' ? 'Erase' : k === 'ok' ? 'Check' : k, onclick: () => press(k) },
+      k === 'del' ? '⌫' : k === 'ok' ? '✔' : k)));
+  const onKey = e => {
+    if (!node.isConnected) return document.removeEventListener('keydown', onKey);
+    if (/^\d$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('del');
+    else if (e.key === 'Enter') press('ok');
+  };
+  document.addEventListener('keydown', onKey);
+  return { node, clear(){ val = ''; onInput && onInput(val); }, set(v){ val = String(v); }, get value(){ return val; } };
+}
+
+/* stars for a round from mistakes made: 0-1 → 3, 2-3 → 2, more → 1 */
+function starsFromMistakes(m, okay = 1, fine = 3){ return m <= okay ? 3 : m <= fine ? 2 : 1; }

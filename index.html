@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>My Math Games</title>
+<meta name="claude:search" content="A kids' math games app with 11 touch-friendly games: Math Snake, Honeycomb Path, Math Cross Stitch, Math Crossword, Addition Pyramid, Mini KenKen, Target Number, Balance Scale, Number Line Drop, Race Car and Times Table Match. Players pick a game and level, solve arithmetic puzzles with a big on-screen keypad and earn stars. Bright colorful tiles on a sky-blue background.">
+
+<meta name="theme-color" content="#2b7de9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Home screen -->
+<section id="home" class="screen">
+  <header class="bar">
+    <h1>My Math Games</h1>
+    <span class="sp"></span>
+    <div class="starbox"><b>★</b> <span id="totalStars">0</span></div>
+    <button id="gearBtn" class="icon" aria-label="Grown-up settings">⚙️</button>
+  </header>
+  <div id="tiles" class="tiles"></div>
+</section>
+
+<!-- Game screen -->
+<section id="game" class="screen" hidden>
+  <header class="bar">
+    <button id="backBtn" class="icon" aria-label="Back to games">◀</button>
+    <h2 id="gameTitle"></h2>
+    <span id="gameLevel" class="pill"></span>
+    <span class="sp"></span>
+    <span id="gameInfo" class="pill"></span>
+    <button id="helpBtn" class="icon" aria-label="How to play">?</button>
+  </header>
+  <main id="stage"></main>
+</section>
+
+<!-- Level picker -->
+<div id="levelPick" class="overlay" hidden>
+  <div class="panel">
+    <h2 id="lpTitle"></h2>
+    <p id="lpDesc"></p>
+    <div id="lpLevels" class="levels"></div>
+    <button id="lpCancel" class="ghost">Back</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="result" class="overlay" hidden>
+  <div class="panel">
+    <div id="rStars" class="bigstars"></div>
+    <h2 id="rTitle"></h2>
+    <p id="rMsg"></p>
+    <div class="row">
+      <button id="rAgain" class="go">Play again</button>
+      <button id="rMenu" class="ghost">Games</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="help" class="overlay" hidden>
+  <div class="panel">
+    <h2 id="hTitle"></h2>
+    <p id="hText"></p>
+    <button id="hClose" class="go">Got it</button>
+  </div>
+</div>
+
+<!-- Grown-up gate + settings -->
+<div id="gate" class="overlay" hidden>
+  <div class="panel">
+    <h2>Grown-ups only</h2>
+    <p>Press and hold the button for 3 seconds.</p>
+    <button id="gateHold" class="go">Hold me</button>
+    <button id="gateCancel" class="ghost">Cancel</button>
+  </div>
+</div>
+<div id="settings" class="overlay" hidden>
+  <div class="panel wide">
+    <h2>Settings</h2>
+    <div id="setBody"></div>
+    <button id="setClose" class="go">Done</button>
+  </div>
+</div>
+
+<div id="toast" aria-live="polite"></div>
+
+<script src="js/core.js"></script>
+<script src="js/g-snake.js"></script>
+<script src="js/g-honeycomb.js"></script>
+<script src="js/g-crossstitch.js"></script>
+<script src="js/g-crossword.js"></script>
+<script src="js/g-pyramid.js"></script>
+<script src="js/g-kenken.js"></script>
+<script src="js/g-target.js"></script>
+<script src="js/g-balance.js"></script>
+<script src="js/g-numberline.js"></script>
+<script src="js/g-race.js"></script>
+<script src="js/g-match.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
