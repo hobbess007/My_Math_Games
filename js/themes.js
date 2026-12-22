@@ -2,6 +2,21 @@
 'use strict';
 
 const ART = {
+  chest: `<svg viewBox="0 0 240 200">
+    <ellipse cx="120" cy="190" rx="110" ry="9" fill="rgba(0,0,0,.25)"/>
+    <path d="M34 92 Q34 22 120 22 Q206 22 206 92 Z" fill="#8d5524" stroke="#4e2c10" stroke-width="5" transform="translate(0 -14) skewX(-4)"/>
+    <path d="M60 78 Q60 42 120 40 Q180 42 180 78" fill="none" stroke="#e0a800" stroke-width="9" transform="translate(0 -14) skewX(-4)"/>
+    <rect x="30" y="90" width="180" height="12" fill="#3a1f08"/>
+    <g><circle cx="70" cy="92" r="16" fill="#ffc107" stroke="#e08e00" stroke-width="3"/><circle cx="100" cy="82" r="17" fill="#ffd54f" stroke="#e08e00" stroke-width="3"/>
+      <circle cx="134" cy="80" r="17" fill="#ffc107" stroke="#e08e00" stroke-width="3"/><circle cx="166" cy="90" r="16" fill="#ffd54f" stroke="#e08e00" stroke-width="3"/>
+      <circle cx="118" cy="66" r="15" fill="#ffe082" stroke="#e08e00" stroke-width="3"/><circle cx="86" cy="64" r="12" fill="#ffc107" stroke="#e08e00" stroke-width="3"/><circle cx="150" cy="64" r="12" fill="#ffe082" stroke="#e08e00" stroke-width="3"/>
+      <path d="M92 48 H112 L118 56 L102 74 L86 56Z" fill="#e53935" stroke="#fff" stroke-width="2"/><path d="M134 44 L148 52 L144 68 L128 68 L124 52Z" fill="#1e88e5" stroke="#fff" stroke-width="2"/>
+      <path d="M160 72 L172 66 L180 76 L168 84Z" fill="#43a047" stroke="#fff" stroke-width="2"/><path d="M58 74 L70 70 L74 82 L62 86Z" fill="#ab47bc" stroke="#fff" stroke-width="2"/></g>
+    <rect x="28" y="98" width="184" height="88" rx="10" fill="#a0632b" stroke="#4e2c10" stroke-width="5"/>
+    <path d="M30 128 H210 M30 158 H210" stroke="#7a4518" stroke-width="3"/>
+    <rect x="46" y="98" width="16" height="88" fill="#e0a800" stroke="#9a6b00" stroke-width="2"/><rect x="178" y="98" width="16" height="88" fill="#e0a800" stroke="#9a6b00" stroke-width="2"/>
+    <rect x="102" y="108" width="36" height="40" rx="6" fill="#ffc400" stroke="#9a6b00" stroke-width="3"/><circle cx="120" cy="124" r="5" fill="#4e2c10"/><rect x="118" y="126" width="4" height="12" fill="#4e2c10"/>
+    <g fill="#fff" class="twinkle"><path d="M196 40 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M40 50 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g></svg>`,
   bee: `<svg viewBox="0 0 60 44"><g class="wings"><ellipse cx="24" cy="12" rx="11" ry="8" fill="#fff" opacity=".85" stroke="#90a4ae"/><ellipse cx="36" cy="11" rx="10" ry="7" fill="#fff" opacity=".85" stroke="#90a4ae"/></g>
     <ellipse cx="30" cy="28" rx="20" ry="13" fill="#ffc107" stroke="#3e2723" stroke-width="2"/>
     <path d="M22 17v22M31 15.5v25M40 18v20" stroke="#3e2723" stroke-width="5"/>
@@ -64,6 +79,7 @@ function decorate(stage, id){
   } else if (id === 'pyramid'){
     add(ART.desert, { left: 0, right: 0, bottom: 0, height: '100%' });
   } else if (id === 'kenken'){
+    add(ART.chest, { right: '3%', top: '2%', width: 'min(230px,22vw)' }, 'kkChest');
     ['#ab47bc', '#29b6f6', '#66bb6a', '#ef5350', '#ffca28'].forEach((c, i) =>
       add(ART.gem(c), { width: '46px', left: i % 2 ? 'auto' : `${10 + i * 6}px`, right: i % 2 ? `${10 + i * 6}px` : 'auto', top: `${8 + i * 18}%`, opacity: .9 }));
   } else if (id === 'match'){

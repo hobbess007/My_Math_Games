@@ -192,3 +192,5 @@ button.tgShield.on{background:radial-gradient(circle,#fff59d 0 55%,#ffca28 56%);
 .mSlot.full{background:#fff;border:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 @media (orientation:portrait){.mTray{width:auto;flex-direction:row;flex-wrap:wrap;max-height:22%}.mTrayTitle{display:none}.mSlot{flex:1 1 30%;min-height:40px}}
 @media (orientation:portrait){.blCrate{display:none}}
+.kkChest .twinkle{animation:pulse 1.2s ease-in-out infinite alternate}
+@media (orientation:portrait){.kkChest{top:63%!important;right:auto!important;left:50%;translate:-50% 0;width:min(150px,20vw)!important}}

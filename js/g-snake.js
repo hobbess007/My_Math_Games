@@ -131,18 +131,28 @@ MMG.games.push({
         // a shiny red apple with the number on it
         const cx = f.x * cs + cs / 2, cy = f.y * cs + cs / 2 + cs * .05;
         g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(cx, f.y * cs + cs * .93, cs * .32, cs * .07, 0, 0, 7); g.fill();
-        const gr = g.createRadialGradient(cx - cs * .15, cy - cs * .15, cs * .05, cx, cy, cs * .46);
-        gr.addColorStop(0, '#ff6b5e'); gr.addColorStop(1, '#c62828');
-        g.fillStyle = gr;
-        g.beginPath(); g.arc(cx - cs * .13, cy, cs * .32, 0, 7); g.arc(cx + cs * .13, cy, cs * .32, 0, 7); g.fill();
-        g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(cx - cs * .22, cy - cs * .14, cs * .07, cs * .11, -.5, 0, 7); g.fill();
-        g.strokeStyle = '#5d4037'; g.lineWidth = Math.max(2, cs * .06); g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy - cs * .26); g.lineTo(cx + cs * .05, cy - cs * .44); g.stroke();
-        g.fillStyle = '#43a047'; g.beginPath(); g.ellipse(cx + cs * .19, cy - cs * .4, cs * .14, cs * .07, -.4, 0, 7); g.fill();
+        // apple outline: two rounded shoulders with a dip for the stem, a little narrower at the bottom
+        const P = (x, y) => [cx + x * cs, cy + y * cs];
+        const gr = g.createRadialGradient(...P(-.16, -.12), cs * .04, ...P(0, .02), cs * .5);
+        gr.addColorStop(0, '#ff6f60'); gr.addColorStop(.55, '#d32f2f'); gr.addColorStop(1, '#8e1414');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(...P(0, -.30));
+        g.bezierCurveTo(...P(-.12, -.42), ...P(-.47, -.42), ...P(-.47, -.08));
+        g.bezierCurveTo(...P(-.47, .22), ...P(-.27, .44), ...P(-.13, .42));
+        g.bezierCurveTo(...P(-.05, .40), ...P(.05, .40), ...P(.13, .42));
+        g.bezierCurveTo(...P(.27, .44), ...P(.47, .22), ...P(.47, -.08));
+        g.bezierCurveTo(...P(.47, -.42), ...P(.12, -.42), ...P(0, -.30));
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(...P(-.27, -.16), cs * .06, cs * .12, .5, 0, 7); g.fill();
+        g.strokeStyle = '#5d4037'; g.lineWidth = Math.max(2, cs * .065); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(...P(0, -.28)); g.quadraticCurveTo(...P(-.01, -.44), ...P(.06, -.52)); g.stroke();
+        g.fillStyle = '#43a047'; g.beginPath(); g.moveTo(...P(.03, -.42));
+        g.quadraticCurveTo(...P(.16, -.62), ...P(.36, -.5)); g.quadraticCurveTo(...P(.2, -.34), ...P(.03, -.42)); g.fill();
+        g.strokeStyle = '#2e7d32'; g.lineWidth = Math.max(1, cs * .025); g.beginPath(); g.moveTo(...P(.05, -.43)); g.lineTo(...P(.3, -.49)); g.stroke();
         g.fillStyle = '#fff'; g.strokeStyle = 'rgba(120,0,0,.55)'; g.lineWidth = Math.max(2, cs * .06); g.lineJoin = 'round';
         const s = String(f.v);
         g.font = `800 ${Math.round(cs * (s.length > 3 ? .3 : s.length > 2 ? .38 : .48))}px system-ui, sans-serif`;
         g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.strokeText(s, cx, cy + 1); g.fillText(s, cx, cy + 1);
+        g.strokeText(s, cx, cy + cs * .04); g.fillText(s, cx, cy + cs * .04);
       }
       // body: round, joined segments from tail to head, with a light belly stripe
       const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;

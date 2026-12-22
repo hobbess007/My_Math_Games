@@ -1,5 +1,5 @@
 // Keeps My Math Games working offline. Bump VERSION after changing any file.
-const VERSION = 'my-math-games-v7';
+const VERSION = 'my-math-games-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './css/style.css',
   './js/core.js', './js/music.js', './js/themes.js', './css/themes.css', './js/app.js', './js/g-snake.js', './js/g-honeycomb.js', './js/g-crossstitch.js',
   './js/g-crossword.js', './js/g-pyramid.js', './js/g-kenken.js', './js/g-target.js', './js/g-balance.js',
