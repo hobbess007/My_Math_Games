@@ -49,7 +49,7 @@ const DEFAULTS = {
   raceLength: 10,
   sound: true,
   music: true,
-  musicVolume: 0.5,
+  musicVolume: 0.4,
   voice: true,
 };
 const Settings = {
@@ -160,9 +160,41 @@ const PRAISE = {
   good: ['Great job!', 'Nice work!', 'Well done!', 'Good thinking!'],
   try: ['Nice try!', 'Almost!', 'Keep going!', 'Try again!'],
 };
+/* ---------- celebrations: a star burst where the child tapped, and a star that flies to the counter ---------- */
+let lastTap = null, cheerAt = null;
+document.addEventListener('pointerdown', e => { lastTap = [e.clientX, e.clientY]; }, true);
+function burst(x, y, opts = {}){
+  const n = opts.n || 12, dist = opts.dist || 90;
+  const colors = opts.colors || ['#ffd600', '#ff9800', '#e53935', '#43a047', '#1e88e5', '#ab47bc'];
+  for (let i = 0; i < n; i++){
+    const a = i / n * Math.PI * 2 + Math.random() * .4, d = dist * (.7 + Math.random() * .5);
+    const s = el('div', { class: 'fxStar', style: { left: x + 'px', top: y + 'px', color: colors[i % colors.length] } }, opts.char || '★');
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.append(s); setTimeout(() => s.remove(), 900);
+  }
+}
+function starToCounter(x, y){
+  const t = document.getElementById('gameInfo'); if (!t || !t.offsetParent) return;
+  const r = t.getBoundingClientRect();
+  const s = el('div', { class: 'fxFly', style: { left: x + 'px', top: y + 'px' } }, '★');
+  s.style.setProperty('--tx', (r.left + r.width / 2 - x) + 'px'); s.style.setProperty('--ty', (r.top + r.height / 2 - y) + 'px');
+  document.body.append(s);
+  setTimeout(() => { s.remove(); pop(t); }, 700);
+}
+function centerOf(node){ const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function celebrateAt(kind){
+  const st = document.getElementById('stage');
+  let pt = cheerAt || lastTap;
+  if (!pt && st){ const r = st.getBoundingClientRect(); pt = [r.left + r.width / 2, r.top + r.height / 2]; }
+  cheerAt = null;
+  if (!pt) return;
+  burst(pt[0], pt[1], { n: kind === 'great' ? 16 : 10, dist: kind === 'great' ? 120 : 80 });
+  starToCounter(pt[0], pt[1]);
+}
 function cheer(kind = 'great', text){
   const msg = text || pick(PRAISE[kind]);
   toast(msg, kind); say(msg); Sound.play(kind === 'try' ? 'bad' : kind === 'great' ? 'great' : 'good');
+  if (kind !== 'try') celebrateAt(kind);
   return msg;
 }
 function shake(node){ node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }

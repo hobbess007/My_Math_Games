@@ -12,7 +12,7 @@
 .tile.t-target{background:radial-gradient(circle,#fff 0 12%,#ff5a5a 12% 24%,#fff 24% 36%,#5aa0ff 36% 48%,#fff 48% 60%,#ffe08a 60%)}
 .tile.t-target span:not(.ic){background:rgba(255,255,255,.85);border-radius:10px;padding:0 6px}
 .tile.t-balance{background:linear-gradient(160deg,#d3f3ee,#9fd8cf)}
-.tile.t-numberline{background:radial-gradient(circle at 50% 40%,#fbedc6,#e6c98a)}
+.tile.t-numberline{background:radial-gradient(ellipse 70% 26% at 50% 78%,#f3d58f 97%,transparent 100%),linear-gradient(#bfe8ff 0 52%,#4fb3e8 52%)}
 .tile.t-race{background:#ffb3b3;background-image:repeating-linear-gradient(90deg,#222 0 12px,#fff 12px 24px);background-size:100% 12px;background-repeat:no-repeat;background-position:bottom}
 .tile.t-match{background:radial-gradient(circle,#4caf50,#2e7d32);color:#fff}
 .tile.t-match .st{color:#ffe08a}
@@ -47,9 +47,10 @@
 
 /* ---------- Addition Pyramid: desert ---------- */
 #stage.theme-pyramid{background:linear-gradient(#9fd8ff 0%,#d8f0ff 55%,#f6dfa4 55%,#eac57a 100%)}
-.theme-pyramid .cell.given{background:#e9c27a;color:#4e3510;box-shadow:inset 0 0 0 3px #b98a3e,inset 0 -6px 0 rgba(120,80,20,.18)}
-.theme-pyramid .cell.blank{background:#fff7e3;box-shadow:inset 0 0 0 3px #d9b06a}
-.theme-pyramid .cell.sel{box-shadow:inset 0 0 0 5px #2b7de9}
+.theme-pyramid .cell.given{background:#e2b86b;color:#4e3510;box-shadow:inset 0 0 0 3px #b98a3e,inset 0 -8px 0 rgba(120,80,20,.22),inset 0 6px 0 rgba(255,255,255,.25);background-image:radial-gradient(rgba(120,80,20,.18) 1.5px,transparent 2px);background-size:14px 11px}
+.theme-pyramid .cell.blank{background:#fff7e3;box-shadow:inset 0 0 0 3px #d9b06a;outline:3px dashed rgba(185,138,62,.5);outline-offset:-9px}
+.theme-pyramid .cell.blank:not(:empty){background:#f4d79a;outline:none;box-shadow:inset 0 0 0 3px #c99a4c,inset 0 -8px 0 rgba(120,80,20,.18)}
+.theme-pyramid .cell.sel{box-shadow:inset 0 0 0 5px #2b7de9;outline:none}
 .theme-pyramid .cell.bad{box-shadow:inset 0 0 0 4px var(--red)}
 .theme-pyramid .cell.ok{background:#dff5e7;box-shadow:inset 0 0 0 3px var(--green)}
 
@@ -69,17 +70,14 @@
 @keyframes arrowIn{from{transform:translateX(-70vw)}to{transform:translateX(0)}}
 
 /* ---------- Balance Scale: brass scale on a shelf wall ---------- */
-#stage.theme-balance{background:linear-gradient(#d4efe9 0 82%,#b58a5a 82%)}
+#stage.theme-balance{background:#fdf3dc;background-image:repeating-linear-gradient(90deg,rgba(214,170,100,.12) 0 40px,transparent 40px 80px)}
 
-/* ---------- Number Line: treasure map ---------- */
-#stage.theme-numberline{background:radial-gradient(ellipse at center,#f8e9c4 55%,#e1c385 100%)}
-.theme-numberline .prompt{background:#fff6dc;border:3px dashed #a0743a;box-shadow:none}
 
 /* ---------- Times Table Match: card table ---------- */
 #stage.theme-match{background:radial-gradient(ellipse at center,#3f9e4d,#21622c)}
-.mcard{transition:transform .14s ease-in}
+.mcard{transition:transform .14s ease-in,opacity .3s}
 .mcard.back{background:#1e4fb4!important;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 8px,transparent 8px 16px)!important;color:#ffd600!important;box-shadow:inset 0 0 0 5px #fff,0 4px 0 rgba(0,0,0,.3)}
-.mcard.turn{transform:scaleX(0)}
+.mcard.turn{transform:perspective(700px) rotateY(90deg)}
 
 /* ---------- Race Car ---------- */
 #stage.theme-race{background:linear-gradient(#8fd3ff,#cfeeff)}
@@ -97,3 +95,100 @@
 .confetti{animation:fall 3s linear infinite}
 @keyframes fall{to{transform:translateY(560px) rotate(540deg)}}
 .goPop{transform-box:fill-box;transform-origin:center;animation:pop .5s}
+
+/* ===== Number Line: treasure island ===== */
+#stage.theme-numberline{background:#c9ecff}
+.nlCloud{animation:drift 30s linear infinite alternate}
+.nlCloud2{animation:drift 22s linear infinite alternate-reverse}
+@keyframes drift{to{transform:translateX(120px)}}
+.nlWaves{animation:waves 4s linear infinite}
+@keyframes waves{to{transform:translateX(-100px)}}
+.nlBoat{animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(860px,288px) rotate(3deg)}}
+.nlFlag{animation:plant .25s ease-out}
+@keyframes plant{from{transform:translateY(-16px)}}
+.nlChest{transform-box:fill-box;transform-origin:center bottom;animation:chest .5s cubic-bezier(.3,1.6,.6,1)}
+@keyframes chest{from{transform:scale(0)}}
+.nlSpark{transform-box:fill-box;transform-origin:center;animation:spark .9s ease-out both}
+@keyframes spark{0%{opacity:0;scale:.2}40%{opacity:1;scale:1.3}100%{opacity:0;scale:.6}}
+.nlHint{animation:pulse 1.4s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.4}}
+
+/* ===== Target Number: archery range ===== */
+.tgScene{position:absolute;inset:0;z-index:0;pointer-events:none}
+.tgPlay{align-items:center;justify-content:center;gap:24px}
+.tgLeft{flex:1.2;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:640px}
+.tgRight{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+@media (orientation:portrait){.tgPlay{flex-direction:column-reverse}}
+.tgTitle{font-size:clamp(22px,3vw,30px);font-weight:800;color:#1e286e;background:rgba(255,255,255,.85);border-radius:16px;padding:4px 16px}
+.tgHits{display:flex;gap:10px;font-size:34px}
+.tgHits span{filter:grayscale(1);opacity:.45;transition:.3s}
+.tgHits span.on{filter:none;opacity:1;transform:scale(1.15)}
+.tgStand{position:relative;display:flex;flex-direction:column;align-items:center}
+.tgFace{width:min(34vmin,300px);aspect-ratio:1;border-radius:50%;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#ffd600 0 18%,#e53935 18% 34%,#1e88e5 34% 50%,#222 50% 66%,#fff 66% 82%,#f5f5f5 82%);
+  box-shadow:0 0 0 6px #8d5524,0 10px 0 6px rgba(60,30,10,.35)}
+.tgFace span{font-size:min(9vmin,72px);font-weight:900;color:#1e286e;background:#fff;border-radius:18px;padding:0 14px;line-height:1.1;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.tgFace.hit{animation:wobble .6s}
+@keyframes wobble{20%{transform:rotate(-6deg) scale(1.04)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}100%{transform:none}}
+.tgLegs{width:70%;height:min(10vmin,80px);margin-top:-20px;background:linear-gradient(100deg,transparent 18%,#8d5524 18% 26%,transparent 26% 74%,#8d5524 74% 82%,transparent 82%)}
+.tgCards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+button.tgArrow{position:relative;min-width:150px;min-height:74px;border-radius:14px;padding:6px 30px 6px 40px;background:#d7a86e;color:#3e2406;box-shadow:0 5px 0 #8a5a30;border:3px solid #b07a3f;font-size:40px}
+button.tgArrow.on{background:#ffe08a;transform:translateY(-4px)}
+button.tgArrow .tip{position:absolute;right:-16px;top:50%;translate:0 -50%;border:16px solid transparent;border-left:20px solid #78909c;border-right:0}
+button.tgArrow .fl{position:absolute;left:8px;top:14px;bottom:14px;width:20px;background:repeating-linear-gradient(135deg,#e53935 0 6px,#fff 6px 10px);border-radius:4px}
+.tgOps{display:flex;gap:14px}
+button.tgShield{width:78px;height:78px;border-radius:50%;font-size:40px;background:radial-gradient(circle,#fff 0 55%,#cfd8dc 56%);box-shadow:0 0 0 5px #90a4ae,0 6px 0 5px rgba(0,0,0,.2)}
+button.tgShield.on{background:radial-gradient(circle,#fff59d 0 55%,#ffca28 56%);box-shadow:0 0 0 5px #f9a825,0 6px 0 5px rgba(0,0,0,.2)}
+.tgWork{min-height:44px;font-size:28px;font-weight:800;color:#fff;background:#3e5a2a;border:6px solid #8d6e63;border-radius:12px;padding:2px 18px}
+.tgWork:empty{background:transparent;border-color:transparent}
+.tgTools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tgTools button{min-height:52px;font-size:18px}
+@media (orientation:portrait){.tgPlay{justify-content:space-evenly;padding:40px 0 20px}.tgFace{width:min(30vh,300px)}}
+
+/* ===== Snake: garden ===== */
+.theme-snake canvas{border-radius:10px;box-shadow:0 0 0 8px #8d5b2d,0 0 0 12px #6d4423,0 10px 0 12px rgba(0,0,0,.25)}
+.theme-snake .prompt{background:#c8945a;color:#fff;border:4px solid #8d5b2d;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 6px 0 #6d4423}
+
+/* ===== Honeycomb: bee that follows the path ===== */
+.hcBee{transition:transform .55s cubic-bezier(.4,1.4,.6,1)}
+.hcBee .wings{animation:buzz .12s linear infinite alternate;transform-origin:30px 20px}
+
+/* ===== Pyramid: blocks that thunk down, gold finish, walking camel ===== */
+.theme-pyramid .cell.thunk{animation:thunk .35s cubic-bezier(.3,1.5,.6,1)}
+@keyframes thunk{0%{transform:translateY(-22px)}60%{transform:translateY(3px) scaleY(.94)}100%{transform:none}}
+.theme-pyramid .cell.gold{background:linear-gradient(#fff3a0,#ffc107)!important;color:#5d3a00!important;box-shadow:inset 0 0 0 3px #e0a000,0 0 14px rgba(255,200,0,.7)!important;outline:none}
+.camel{animation:camelWalk 46s linear infinite}
+@keyframes camelWalk{from{transform:translateX(-700px)}to{transform:translateX(420px)}}
+.camel .leg{transform-box:fill-box;transform-origin:top center;animation:legSwing .7s ease-in-out infinite alternate}
+.camel .leg.b{animation-direction:alternate-reverse}
+@keyframes legSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+
+/* ===== Balance: market stall ===== */
+.scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blAwning{position:absolute;left:0;right:0;top:0;height:54px;background:repeating-linear-gradient(90deg,#e53935 0 60px,#fff 60px 120px);box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.blAwning::after{content:'';position:absolute;left:0;right:0;top:54px;height:26px;background:radial-gradient(circle at 30px 0,#e53935 29px,transparent 30px) 0 0/120px 30px repeat-x,radial-gradient(circle at 30px 0,#fff 29px,transparent 30px) 60px 0/120px 30px repeat-x;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
+.blCounter{position:absolute;left:0;right:0;bottom:0;height:15%;background:repeating-linear-gradient(90deg,transparent 0 160px,rgba(0,0,0,.12) 160px 164px),linear-gradient(#c58b4f,#9c6430);border-top:10px solid #7a4b20}
+.blCrate{position:absolute;bottom:9%;width:120px;padding:6px 4px 8px;background:repeating-linear-gradient(#b07a3f 0 16px,#8a5a30 16px 19px);border:4px solid #6d4423;border-radius:6px;display:flex;flex-direction:column-reverse;align-items:center;font-size:26px;line-height:1.05}
+.blCrate span:last-child{margin-bottom:-6px}
+.theme-balance .play{padding-top:84px;padding-bottom:4%}
+.blSwing{transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+
+/* ===== KenKen and Crossword: a pop when a cage or equation is right ===== */
+.cagePop{animation:cagePop .7s ease-out}
+@keyframes cagePop{0%{transform:scale(1)}30%{transform:scale(1.12);filter:brightness(1.15) drop-shadow(0 0 10px #ffd600)}100%{transform:none}}
+#stage.theme-crossword .cell.given{background:#fff;box-shadow:inset 0 0 0 3px #9fbff5,0 3px 0 rgba(60,90,160,.18)}
+#stage.theme-crossword .cell.blank{background:#fffde7;box-shadow:inset 0 0 0 3px #f5c400,0 3px 0 rgba(160,120,0,.2)}
+#stage.theme-crossword .cell.sel{box-shadow:inset 0 0 0 5px #2b7de9}
+#stage.theme-crossword .cell.bad{box-shadow:inset 0 0 0 4px var(--red)}
+#stage.theme-crossword .cell.ok{background:#dff5e7;box-shadow:inset 0 0 0 3px var(--green)}
+#stage.theme-crossword .cell.sym{font-size:1.15em;color:#e8590c}
+
+/* ===== Times Match: 3D flips and a tray of found pairs ===== */
+.mcard.gone{opacity:.28;box-shadow:none!important}
+.mTray{width:min(220px,24%);display:flex;flex-direction:column;gap:8px;background:#6d4423;border:6px solid #8d5b2d;border-radius:18px;padding:10px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.2);overflow:hidden}
+.mTrayTitle{color:#ffe08a;font-weight:800;font-size:20px;text-align:center}
+.mSlot{flex:1;max-height:56px;min-height:28px;border-radius:10px;border:2px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(14px,2vw,22px);color:#1e286e;white-space:nowrap}
+.mSlot.full{background:#fff;border:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+@media (orientation:portrait){.mTray{width:auto;flex-direction:row;flex-wrap:wrap;max-height:22%}.mTrayTitle{display:none}.mSlot{flex:1 1 30%;min-height:40px}}
+@media (orientation:portrait){.blCrate{display:none}}

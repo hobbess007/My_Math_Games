@@ -19,10 +19,10 @@ const ART = {
     <path d="M740 200 L820 100 L900 200Z" fill="#d9a85a"/><path d="M820 100 L900 200 H846Z" fill="#b98a3e"/>
     <path d="M0 210 Q160 170 320 205 T640 200 T1000 195 V300 H0Z" fill="#eccb85"/>
     <path d="M0 250 Q200 225 420 250 T1000 240 V300 H0Z" fill="#e3b96c"/>
-    <g fill="#8d6e3a"><!-- camel facing right -->
+    <g fill="#8d6e3a" class="camel"><!-- camel facing right -->
       <path d="M584 228 Q574 234 577 246" stroke="#8d6e3a" stroke-width="3" fill="none"/>
-      <rect x="589" y="236" width="5" height="25" rx="2"/><rect x="598" y="237" width="5" height="24" rx="2"/>
-      <rect x="618" y="237" width="5" height="24" rx="2"/><rect x="627" y="236" width="5" height="25" rx="2"/>
+      <rect class="leg a" x="589" y="236" width="5" height="25" rx="2"/><rect class="leg b" x="598" y="237" width="5" height="24" rx="2"/>
+      <rect class="leg b" x="618" y="237" width="5" height="24" rx="2"/><rect class="leg a" x="627" y="236" width="5" height="25" rx="2"/>
       <ellipse cx="610" cy="230" rx="28" ry="12"/><ellipse cx="604" cy="216" rx="13" ry="11"/>
       <path d="M628 226 Q641 214 642 196 L652 196 Q652 220 637 236Z"/>
       <ellipse cx="651" cy="193" rx="11" ry="7"/><ellipse cx="661" cy="196" rx="7" ry="4.5"/>
@@ -66,15 +66,6 @@ function decorate(stage, id){
   } else if (id === 'kenken'){
     ['#ab47bc', '#29b6f6', '#66bb6a', '#ef5350', '#ffca28'].forEach((c, i) =>
       add(ART.gem(c), { width: '46px', left: i % 2 ? 'auto' : `${10 + i * 6}px`, right: i % 2 ? `${10 + i * 6}px` : 'auto', top: `${8 + i * 18}%`, opacity: .9 }));
-  } else if (id === 'target'){
-    add(ART.rings, { left: '18px', bottom: '12%', width: '110px', opacity: .9 });
-    add(ART.rings, { right: '26px', bottom: '24%', width: '70px', opacity: .8 });
-    add(ART.quiver, { right: '14px', bottom: '8px', width: '46px' });
-  } else if (id === 'balance'){
-    add(ART.shelf, { left: '12px', top: '10px', width: '240px' });
-  } else if (id === 'numberline'){
-    add(ART.compass, { right: '16px', top: '12px', width: '92px', opacity: .85 });
-    add(ART.island, { left: '10px', bottom: '8px', width: '150px', opacity: .85 });
   } else if (id === 'match'){
     ['#e53935', '#1e88e5', '#212121'].forEach((c, i) => add(ART.chip(c), { left: `${10 + i * 22}px`, bottom: `${10 + i * 8}px`, width: '44px' }));
   }

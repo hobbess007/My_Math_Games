@@ -106,7 +106,7 @@ MMG.games.push({
       grid.append(node || el('div'));
     }
     const board = el('div', { class: 'board' }, grid);
-    const kp = Keypad({ max: 4, onInput: v => { if (sel == null) return; vals[sel] = v === '' ? null : +v; paint(); }, onEnter: () => next() });
+    const kp = Keypad({ max: 4, onInput: v => { if (sel == null) return; vals[sel] = v === '' ? null : +v; paint(); eqPops(); }, onEnter: () => next() });
     const checkBtn = el('button', { class: 'go', style: { fontSize: '24px', width: '100%', maxWidth: '320px' }, onclick: check }, 'Check');
     stage.append(el('div', { class: 'play' }, board, el('div', { class: 'side' }, kp.node, checkBtn)));
 
@@ -127,6 +127,20 @@ MMG.games.push({
       }
       for (const k of active) if (!hidden.has(k)) boxes[k].className = 'cell given' + (good.has(k) ? ' ok' : '');
     }
+    // a little celebration each time a whole equation is right
+    const solvedEqs = new Set();
+    function eqPops(){
+      for (const e of eqs){
+        const ks = CW_EQ[e].map(([i, j]) => i * 3 + j), v = ks.map(value);
+        const o = op[e];
+        const ok = !v.some(x => x == null) && (o === 'div' ? v[1] !== 0 && v[0] / v[1] === v[2] : OPS[o].f(v[0], v[1]) === v[2]);
+        if (ok && !solvedEqs.has(e) && ks.some(k => hidden.has(k))){
+          solvedEqs.add(e);
+          ks.forEach(k => { const b = boxes[k]; b.classList.remove('cagePop'); void b.offsetWidth; b.classList.add('cagePop'); });
+          const [x, y] = centerOf(boxes[ks[1]]); burst(x, y, { n: 8, dist: 70 }); Sound.play('good');
+        } else if (!ok) solvedEqs.delete(e);
+      }
+    }
     const value = k => hidden.has(k) ? vals[k] : n[Math.floor(k / 3)][k % 3];
     function check(){
       bad = new Set(); good = new Set();
@@ -141,7 +155,7 @@ MMG.games.push({
       }
       for (const k of bad) good.delete(k);
       sel = null; paint();
-      if (allOk){ cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You solved all ${eqs.length} equations!`), 900); return; }
+      if (allOk){ cheerAt = centerOf(grid); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You solved all ${eqs.length} equations!`), 900); return; }
       if (bad.size){ mistakes++; cheer('try', 'Check the red boxes'); return; }
       if (empty){ toast('Fill every box first', 'good'); next(); }
     }

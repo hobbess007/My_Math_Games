@@ -41,7 +41,25 @@ MMG.games.push({
     const rows = Math.ceil(cards.length / cols);
     const grid = el('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gridTemplateRows: `repeat(${rows},1fr)`, gap: '12px' } });
     const board = el('div', { class: 'board' }, grid);
-    stage.append(el('div', { class: 'play' }, board));
+    // matched pairs fly into this tray
+    const tray = el('div', { class: 'mTray' }, el('div', { class: 'mTrayTitle' }, 'Pairs'));
+    const slots = Array.from({ length: pairs }, () => el('div', { class: 'mSlot' }));
+    tray.append(...slots);
+    stage.append(el('div', { class: 'play' }, board, tray));
+    function toTray(p, q, si){
+      const slot = slots[si], sr = slot.getBoundingClientRect();
+      [p, q].forEach((x, k) => {
+        const r = x.n.getBoundingClientRect();
+        const ghost = x.n.cloneNode(true);
+        Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 20, transition: 'all .55s cubic-bezier(.5,0,.4,1)', pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+        ghost.classList.remove('pop');
+        document.body.append(ghost);
+        requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(ghost.style, { left: (sr.left + (k ? sr.width / 2 : 0)) + 'px', top: sr.top + 'px', width: sr.width / 2 + 'px', height: sr.height + 'px', opacity: .3, transform: 'rotate(' + (k ? 8 : -8) + 'deg)' })));
+        setTimeout(() => ghost.remove(), 600);
+        x.n.classList.add('gone');
+      });
+      setTimeout(() => { slot.textContent = `${p.c.f.a} × ${p.c.f.b} = ${p.c.f.a * p.c.f.b}`; slot.classList.add('full'); pop(slot); }, 560);
+    }
 
     let up = [], found = 0, misses = 0, lock = false;
     const nodes = cards.map(c => {
@@ -63,9 +81,10 @@ MMG.games.push({
       if (p.c.pair === q.c.pair){
         p.c.done = q.c.done = true; up = []; found++;
         [p, q].forEach(x => setTimeout(() => { x.n.style.background = '#dff5e7'; pop(x.n); }, 160));
+        const si = found - 1; setTimeout(() => toTray(p, q, si), 650);
         cheer(found === pairs ? 'great' : 'good', `${p.c.f.a} × ${p.c.f.b} = ${p.c.f.a * p.c.f.b}`);
         ctx.info(`${found} / ${pairs} pairs`);
-        if (found === pairs) setTimeout(() => ctx.finish(misses <= pairs * 2 ? 3 : 2, `You found all ${pairs} pairs!`), 1200);
+        if (found === pairs) setTimeout(() => ctx.finish(misses <= pairs * 2 ? 3 : 2, `You found all ${pairs} pairs!`), 1700);
       } else {
         misses++; lock = true;
         setTimeout(() => { hide(p.c, p.n); hide(q.c, q.n); up = []; setTimeout(() => lock = false, 160); }, 1100);

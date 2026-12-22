@@ -42,8 +42,8 @@ MMG.games.push({
     let n = 0, mistakes = 0, tries = 0, p, typed = null, busy = false;
 
     const W = 720, H = 380, ARM = 230;
-    const beam = svg('g');
-    const panL = svg('g'), panR = svg('g');
+    const beam = svg('g', { class: 'blSwing' });
+    const panL = svg('g', { class: 'blSwing' }), panR = svg('g', { class: 'blSwing' });
     const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;height:100%' },
       svg('defs', null, svg('linearGradient', { id: 'brass', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('stop', { offset: 0, 'stop-color': '#f7d774' }), svg('stop', { offset: 1, 'stop-color': '#b8860b' }))),
       svg('rect', { x: W / 2 - 90, y: H - 24, width: 180, height: 18, rx: 8, fill: '#8a6414' }),
@@ -61,6 +61,9 @@ MMG.games.push({
 
     const kp = Keypad({ max: 4, onInput: v => { typed = v === '' ? null : +v; show(); }, onEnter: check });
     const status = el('div', { class: 'prompt', style: { fontSize: '22px' } }, 'Make it balance!');
+    // market stall: striped awning, wooden counter, fruit crates
+    const crate = (fruit, side) => el('div', { class: 'blCrate', style: { [side]: '3%' } }, el('span', null, fruit.repeat(3)), el('span', null, fruit.repeat(2)));
+    stage.append(el('div', { class: 'scene blScene' }, el('div', { class: 'blAwning' }), el('div', { class: 'blCounter' }), crate('🍎', 'left'), crate('🍊', 'right')));
     stage.append(el('div', { class: 'play' }, el('div', { class: 'board' }, sv), el('div', { class: 'side' }, status, kp.node)));
 
     function sideText(isUnknown){
@@ -77,10 +80,11 @@ MMG.games.push({
       if (p.swap) diff = -diff;
       const ang = clamp(diff / Math.max(p.V, 4) * 12, -12, 12); // + tips right side down
       const cx = W / 2, cy = H - 200;
-      beam.setAttribute('transform', `translate(0 ${cy}) rotate(${ang} ${cx} 0)`);
+      // CSS transforms so the beam swings and settles smoothly
+      beam.style.transform = `translate(${cx}px, ${cy}px) rotate(${ang}deg) translate(${-cx}px, 0px)`;
       const rad = ang * Math.PI / 180, arm = ARM;
-      panL.setAttribute('transform', `translate(${cx - arm * Math.cos(rad)} ${cy - arm * Math.sin(rad) + 90})`);
-      panR.setAttribute('transform', `translate(${cx + arm * Math.cos(rad)} ${cy + arm * Math.sin(rad) + 90})`);
+      panL.style.transform = `translate(${cx - arm * Math.cos(rad)}px, ${cy - arm * Math.sin(rad) + 90}px)`;
+      panR.style.transform = `translate(${cx + arm * Math.cos(rad)}px, ${cy + arm * Math.sin(rad) + 90}px)`;
     }
     function next(){
       if (n >= ROUNDS){ ctx.finish(starsFromMistakes(mistakes, 1, 3), `You balanced ${ROUNDS} scales!`); return; }
@@ -92,7 +96,7 @@ MMG.games.push({
     function check(){
       if (busy || typed == null) return;
       if (typed === p.q){
-        busy = true; n++; cheer(tries ? 'good' : 'great');
+        busy = true; n++; cheerAt = centerOf(beam); cheer(tries ? 'good' : 'great');
         status.textContent = `${p.left.text} = ${sideText()} = ${fmt(p.V)}`;
         setTimeout(next, 1500); return;
       }

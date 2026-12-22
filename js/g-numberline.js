@@ -1,68 +1,145 @@
-/* Number Line Drop: estimate where a number goes on the line. */
+/* Number Line Drop: estimate where a number goes on the line. (Preview: treasure island scene) */
 'use strict';
 
 MMG.games.push({
   id: 'numberline', name: 'Number Line Drop', icon: '📍', color: '#ffe6a8',
-  desc: 'Drop the pin where the number belongs on the line.',
-  help: 'Find the treasure! Drag the flag (or tap the line) to where you think the number goes, then press Drop. The red X shows where the treasure really is. The closer you are, the bigger the cheer! 10 numbers per round.',
+  desc: 'Plant the flag where the number belongs on the line.',
+  help: 'Find the treasure! Drag the flag (or tap the path) to where you think the number goes, then press Dig. The treasure chest shows where it really is. The closer you are, the more gold you get! 10 numbers per round.',
   levels: [['0 to 10', 'A tick mark for every number'], ['0 to 100', 'Tick marks every 10'], ['0 to 1,000', 'Tick marks every 100'], ['Zoomed in', 'Lines like 300 to 400 or 2,000 to 3,000']],
   start(stage, ctx){
     const ROUNDS = 10, L = ctx.level;
     let n = 0, points = 0, lo, hi, tick, labelEvery, target, pin = null, locked = false;
+    const results = [];
 
-    const W = 1000, H = 300, X0 = 70, X1 = W - 70, Y = 190;
-    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;max-height:100%;touch-action:none' });
-    const promptBox = el('div', { class: 'prompt', style: { fontSize: '44px' } });
-    const dropBtn = el('button', { class: 'go', style: { fontSize: '28px', minWidth: '220px' }, onclick: drop }, '🚩 Drop');
-    const msg = el('div', { style: { fontSize: '22px', textAlign: 'center', minHeight: '60px', fontWeight: 700 } });
-    stage.append(el('div', { class: 'play', style: { flexDirection: 'column' } },
-      el('div', { style: { display: 'flex', gap: '20px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' } }, el('span', { style: { fontSize: '24px', fontWeight: 700 } }, 'Where does it go?'), promptBox),
+    const W = 1000, H = 600, X0 = 120, X1 = 880, Y = 390;
+    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', style: 'width:100%;height:100%;touch-action:none;display:block' });
+    const digBtn = el('button', { class: 'go', style: { fontSize: '30px', minWidth: '240px', minHeight: '70px' }, onclick: drop }, '⛏️ Dig!');
+    stage.append(el('div', { class: 'play', style: { flexDirection: 'column', gap: '8px', padding: '8px' } },
       el('div', { class: 'board' }, sv),
-      el('div', { style: { display: 'flex', gap: '20px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' } }, msg, dropBtn)));
+      el('div', { style: { display: 'flex', justifyContent: 'center' } }, digBtn)));
 
     const toX = v => X0 + (v - lo) / (hi - lo) * (X1 - X0);
     const toV = x => lo + clamp((x - X0) / (X1 - X0), 0, 1) * (hi - lo);
 
+    // ---------- the scene that never changes ----------
+    const scene = svg('g');
+    scene.innerHTML = `
+      <defs>
+        <linearGradient id="nlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#c9ecff"/></linearGradient>
+        <linearGradient id="nlSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa4d9"/><stop offset="1" stop-color="#1b6fa8"/></linearGradient>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#nlSky)"/>
+      <circle cx="900" cy="80" r="46" fill="#ffd54f"/><circle cx="900" cy="80" r="64" fill="#ffd54f" opacity=".25"/>
+      <g fill="#fff" opacity=".95" class="nlCloud"><ellipse cx="160" cy="80" rx="60" ry="22"/><ellipse cx="200" cy="66" rx="40" ry="24"/><ellipse cx="120" cy="70" rx="30" ry="18"/></g>
+      <g fill="#fff" opacity=".85" class="nlCloud2"><ellipse cx="640" cy="60" rx="50" ry="18"/><ellipse cx="672" cy="48" rx="32" ry="20"/></g>
+      <path d="M520 120 q8 -8 16 0 q8 -8 16 0 M580 100 q6 -6 12 0 q6 -6 12 0" stroke="#37474f" stroke-width="3" fill="none"/>
+      <rect y="230" width="${W}" height="${H - 230}" fill="url(#nlSea)"/>
+      <g class="nlWaves" stroke="#bfe9ff" stroke-width="4" fill="none" opacity=".7">
+        <path d="M0 260 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
+        <path d="M-25 560 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
+      </g>
+      <g class="nlBoat" transform="translate(860 280)"><path d="M-40 0 H40 L28 18 H-28 Z" fill="#8d5524"/><path d="M0 0 V-46" stroke="#5d4037" stroke-width="4"/><path d="M2 -44 L30 -8 H2 Z" fill="#fff"/></g>
+      <path d="M40 ${Y + 10} Q60 ${Y - 90} 500 ${Y - 96} Q940 ${Y - 90} 960 ${Y + 10} Q960 ${Y + 110} 500 ${Y + 118} Q40 ${Y + 110} 40 ${Y + 10} Z" fill="#f3d58e"/>
+      <path d="M70 ${Y + 40} Q500 ${Y + 120} 930 ${Y + 40}" stroke="#e5c070" stroke-width="10" fill="none" opacity=".6"/>
+      ${[[90, Y - 10, 1], [930, Y - 10, -1]].map(([x, y, f]) => `
+        <g transform="translate(${x} ${y}) scale(${f} 1)">
+          <path d="M0 0 Q-8 -70 14 -130" stroke="#8d6e3a" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M14 -130 Q-30 -150 -60 -110 M14 -130 Q20 -175 70 -160 M14 -130 Q70 -130 84 -92 M14 -130 Q-10 -110 -30 -78" stroke="#2e9d4a" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <circle cx="10" cy="-122" r="8" fill="#6d4c41"/><circle cx="22" cy="-118" r="8" fill="#6d4c41"/>
+        </g>`).join('')}
+      <g fill="#7cb342">${[200, 330, 470, 610, 760].map(x => `<path d="M${x} ${Y - 60} l6 -16 l4 14 l6 -12 l2 14 z"/>`).join('')}</g>`;
+    sv.append(scene);
+    const lineG = svg('g'), markG = svg('g'), topG = svg('g');
+    sv.append(lineG, markG, topG);
+    sv.append(svg('rect', { x: X0 - 50, y: Y - 160, width: X1 - X0 + 100, height: 260, fill: 'transparent' }));
+
+    function drawTop(){
+      topG.innerHTML = '';
+      // scroll with the number to find
+      topG.append(svg('g', { transform: 'translate(500 150)' },
+        svg('rect', { x: -170, y: -46, width: 340, height: 92, rx: 16, fill: '#fff6dc', stroke: '#a0743a', 'stroke-width': 4 }),
+        svg('rect', { x: -186, y: -52, width: 22, height: 104, rx: 11, fill: '#d7a86e', stroke: '#a0743a', 'stroke-width': 3 }),
+        svg('rect', { x: 164, y: -52, width: 22, height: 104, rx: 11, fill: '#d7a86e', stroke: '#a0743a', 'stroke-width': 3 }),
+        svg('text', { x: 0, y: -12, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#7a5320' }, 'Find the treasure at'),
+        svg('text', { x: 0, y: 32, 'text-anchor': 'middle', 'font-size': 48, 'font-weight': 900, fill: '#4e342e' }, fmt(target))));
+      // gold coins for each round
+      for (let i = 0; i < ROUNDS; i++){
+        const r = results[i];
+        const col = r === 2 ? '#ffca28' : r === 1 ? '#cfd8dc' : r === 0 ? '#a1887f' : 'rgba(255,255,255,.55)';
+        topG.append(svg('circle', { cx: 40 + i * 38, cy: 36, r: 15, fill: col, stroke: r == null ? '#ffffff' : '#8d6e3a', 'stroke-width': 3 }));
+        if (r === 2) topG.append(svg('text', { x: 40 + i * 38, y: 42, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#8d6e3a' }, '★'));
+      }
+    }
+    function drawLine(){
+      lineG.innerHTML = '';
+      lineG.append(svg('line', { x1: X0, y1: Y + 4, x2: X1, y2: Y + 4, stroke: '#5d4037', 'stroke-width': 18, 'stroke-linecap': 'round', opacity: .35 }),
+        svg('line', { x1: X0, y1: Y, x2: X1, y2: Y, stroke: '#8d5524', 'stroke-width': 14, 'stroke-linecap': 'round' }),
+        svg('line', { x1: X0, y1: Y - 3, x2: X1, y2: Y - 3, stroke: '#c49a6c', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+      for (let v = lo; v <= hi + 1e-9; v += tick){
+        const big = (v - lo) % labelEvery === 0, x = toX(v);
+        lineG.append(svg('rect', { x: x - (big ? 5 : 3), y: Y - (big ? 30 : 18), width: big ? 10 : 6, height: big ? 60 : 36, rx: 3, fill: '#6d4c41' }));
+        if (big){
+          const label = fmt(v), w = 22 + label.length * 20;
+          lineG.append(svg('rect', { x: x - w / 2, y: Y + 44, width: w, height: 46, rx: 12, fill: '#fff', stroke: '#8d5524', 'stroke-width': 3 }),
+            svg('text', { x, y: Y + 78, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#4e342e' }, label));
+        }
+      }
+    }
+    function drawMarks(answer, grade){
+      markG.innerHTML = '';
+      if (answer != null){
+        const ax = toX(answer), px = toX(pin);
+        // footprints from the flag to the treasure
+        const steps = Math.floor(Math.abs(ax - px) / 26);
+        for (let i = 1; i < steps; i++){
+          const x = px + Math.sign(ax - px) * i * 26;
+          markG.append(svg('ellipse', { cx: x, cy: Y - 40 + (i % 2 ? -6 : 6), rx: 6, ry: 4, fill: '#8d6e3a', opacity: .6 }));
+        }
+        const chest = svg('g', { class: 'nlChest', transform: `translate(${ax} ${Y - 18})` },
+          svg('rect', { x: -30, y: -30, width: 60, height: 36, rx: 6, fill: '#a0522d', stroke: '#5d2e0f', 'stroke-width': 3 }),
+          svg('rect', { x: -30, y: -30, width: 60, height: 8, fill: '#ffca28' }),
+          grade > 0 ? svg('g', null,
+            svg('path', { d: 'M-30 -30 Q0 -70 30 -30', fill: '#b5652e', stroke: '#5d2e0f', 'stroke-width': 3 }),
+            svg('circle', { cx: -12, cy: -34, r: 9, fill: '#ffd54f', stroke: '#c79100', 'stroke-width': 2 }),
+            svg('circle', { cx: 8, cy: -38, r: 9, fill: '#ffd54f', stroke: '#c79100', 'stroke-width': 2 }),
+            svg('circle', { cx: 0, cy: -28, r: 9, fill: '#ffe082', stroke: '#c79100', 'stroke-width': 2 }))
+            : svg('path', { d: 'M-30 -30 L30 -30 L26 -44 L-26 -44 Z', fill: '#b5652e', stroke: '#5d2e0f', 'stroke-width': 3 }),
+          svg('text', { x: 0, y: -84, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 900, fill: '#fff', stroke: '#5d2e0f', 'stroke-width': 6, 'paint-order': 'stroke' }, fmt(answer)));
+        markG.append(chest);
+        if (grade === 2) for (let i = 0; i < 8; i++){
+          const a = i / 8 * Math.PI * 2;
+          const s = svg('path', { class: 'nlSpark', d: 'M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z', fill: '#fff59d',
+            transform: `translate(${ax + Math.cos(a) * 60} ${Y - 60 + Math.sin(a) * 50})` });
+          s.style.animationDelay = (i * .05) + 's'; markG.append(s);
+        }
+      }
+      if (pin != null){
+        const x = toX(pin);
+        markG.append(svg('g', { transform: `translate(${x} ${Y})`, class: locked ? '' : 'nlFlag' },
+          svg('ellipse', { cx: 0, cy: 4, rx: 16, ry: 5, fill: 'rgba(0,0,0,.25)' }),
+          svg('line', { x1: 0, y1: 4, x2: 0, y2: -120, stroke: '#5d4037', 'stroke-width': 7, 'stroke-linecap': 'round' }),
+          svg('path', { d: 'M3 -120 Q36 -132 66 -116 Q46 -102 66 -86 Q36 -98 3 -90 Z', fill: '#e53935', stroke: '#8e1b1b', 'stroke-width': 2 }),
+          svg('circle', { cx: 0, cy: -122, r: 7, fill: '#ffd600' }),
+          answer != null ? svg('text', { x: 0, y: 140, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#fff', stroke: '#8e1b1b', 'stroke-width': 5, 'paint-order': 'stroke' }, `your flag: ${fmt(Math.round(pin))}`) : null));
+      } else {
+        markG.append(svg('text', { x: 500, y: Y - 110, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#7a5320', class: 'nlHint' }, '👆 Tap the path to plant your flag'));
+      }
+    }
     function setup(){
       if (L === 1){ lo = 0; hi = 10; tick = 1; labelEvery = 10; target = rint(1, 9); }
       else if (L === 2){ lo = 0; hi = 100; tick = 10; labelEvery = 50; do target = rint(3, 97); while (target % 10 === 0 && Math.random() < .7); }
       else if (L === 3){ lo = 0; hi = 1000; tick = 100; labelEvery = 500; do target = rint(20, 980); while (target % 100 === 0); }
       else if (Math.random() < .5){ lo = rint(1, 9) * 100; hi = lo + 100; tick = 10; labelEvery = 50; target = lo + rint(3, 97); }
       else { lo = rint(1, 8) * 1000; hi = lo + 1000; tick = 100; labelEvery = 500; target = lo + rint(20, 980); }
-      pin = null; locked = false; msg.textContent = ''; dropBtn.disabled = true;
-      promptBox.textContent = fmt(target);
+      pin = null; locked = false; digBtn.disabled = true;
       ctx.info(`${n + 1} / ${ROUNDS}`);
-      draw();
-    }
-    function draw(answer){
-      sv.innerHTML = '';
-      sv.append(svg('line', { x1: X0, y1: Y, x2: X1, y2: Y, stroke: '#6d4c41', 'stroke-width': 8, 'stroke-linecap': 'round' }));
-      for (let v = lo; v <= hi + 1e-9; v += tick){
-        const big = (v - lo) % labelEvery === 0;
-        sv.append(svg('line', { x1: toX(v), y1: Y - (big ? 26 : 16), x2: toX(v), y2: Y + (big ? 26 : 16), stroke: '#6d4c41', 'stroke-width': big ? 5 : 3 }));
-        if (big) sv.append(svg('text', { x: toX(v), y: Y + 66, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 700, fill: '#4e342e' }, fmt(v)));
-      }
-      // a fat invisible strip so taps near the line count
-      sv.append(svg('rect', { x: X0 - 40, y: 20, width: X1 - X0 + 80, height: H - 20, fill: 'transparent' }));
-      if (answer != null){
-        const ax = toX(answer);
-        sv.append(svg('path', { d: `M${ax - 16} ${Y - 16} L${ax + 16} ${Y + 16} M${ax + 16} ${Y - 16} L${ax - 16} ${Y + 16}`, stroke: '#c62828', 'stroke-width': 8, 'stroke-linecap': 'round' }),
-          svg('text', { x: ax, y: Y - 34, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 700, fill: '#c62828' }, `${fmt(answer)} ✓`));
-      }
-      if (pin != null){
-        const x = toX(pin);
-        sv.append(svg('g', { transform: `translate(${x} ${Y})` },
-          svg('line', { x1: 0, y1: 4, x2: 0, y2: -100, stroke: '#5d4037', 'stroke-width': 6, 'stroke-linecap': 'round' }),
-          svg('path', { d: 'M3 -100 Q30 -110 56 -98 Q40 -86 56 -72 Q30 -82 3 -74 Z', fill: '#1e88e5', stroke: '#0d47a1', 'stroke-width': 2 }),
-          svg('circle', { cx: 0, cy: -102, r: 6, fill: '#ffd600' })));
-        if (answer != null) sv.append(svg('text', { x, y: Y + 108, 'text-anchor': 'middle', 'font-size': 26, fill: '#dc323c', 'font-weight': 700 }, `you: ${fmt(Math.round(pin))}`));
-      }
+      drawTop(); drawLine(); drawMarks();
     }
     function place(e){
       if (locked) return;
       const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const p = pt.matrixTransform(sv.getScreenCTM().inverse());
-      pin = toV(p.x); dropBtn.disabled = false; draw();
+      pin = toV(p.x); digBtn.disabled = false; drawMarks();
     }
     let dragging = false;
     sv.addEventListener('pointerdown', e => { dragging = true; sv.setPointerCapture(e.pointerId); place(e); });
@@ -70,17 +147,20 @@ MMG.games.push({
     sv.addEventListener('pointerup', () => { dragging = false; });
     function drop(){
       if (pin == null || locked) return;
-      locked = true; dropBtn.disabled = true;
+      locked = true; digBtn.disabled = true;
       const err = Math.abs(pin - target) / (hi - lo);
-      draw(target);
-      if (err <= .05){ points += 2; msg.textContent = cheer('great', pick(['Bullseye!', 'Right on!', 'Amazing estimate!'])); }
-      else if (err <= .10){ points += 1; msg.textContent = cheer('good', pick(['Great estimate!', 'So close!', 'Nice one!'])); }
-      else { msg.textContent = cheer('try', 'Good try! See where it goes?'); }
+      const grade = err <= .05 ? 2 : err <= .10 ? 1 : 0;
+      results.push(grade); points += grade;
+      drawMarks(target, grade); drawTop();
+      const ch = sv.querySelector('.nlChest'); if (ch) cheerAt = centerOf(ch);
+      if (grade === 2) cheer('great', pick(['Bullseye!', 'Right on!', 'Amazing estimate!']));
+      else if (grade === 1) cheer('good', pick(['Great estimate!', 'So close!', 'Nice one!']));
+      else cheer('try', 'Good try! See where it goes?');
       n++;
       setTimeout(() => {
-        if (n >= ROUNDS){ const s = points >= 16 ? 3 : points >= 10 ? 2 : 1; ctx.finish(s, `You scored ${points} out of ${ROUNDS * 2} points.`); }
+        if (n >= ROUNDS){ const s = points >= 16 ? 3 : points >= 10 ? 2 : 1; ctx.finish(s, `You found ${points} gold coins out of ${ROUNDS * 2}!`); }
         else setup();
-      }, err <= .10 ? 1700 : 2800);
+      }, grade ? 1900 : 2900);
     }
     setup();
   },

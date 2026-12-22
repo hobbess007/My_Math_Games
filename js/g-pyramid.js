@@ -49,7 +49,7 @@ MMG.games.push({
       wrap.append(row);
     }
     const board = el('div', { class: 'board' }, wrap);
-    const kp = Keypad({ max: 4, onInput: x => { if (sel == null) return; vals[sel] = x === '' ? null : +x; paint(); }, onEnter: () => next() });
+    const kp = Keypad({ max: 4, onInput: x => { if (sel == null) return; const was = vals[sel]; vals[sel] = x === '' ? null : +x; paint(); if (was == null && vals[sel] != null) thunk(boxes[sel]); }, onEnter: () => next() });
     const checkBtn = el('button', { class: 'go', style: { fontSize: '24px', width: '100%', maxWidth: '320px' }, onclick: check }, 'Check');
     stage.append(el('div', { class: 'play' }, board, el('div', { class: 'side' }, kp.node, checkBtn)));
 
@@ -60,18 +60,22 @@ MMG.games.push({
       const k = order.slice(i + 1).concat(order.slice(0, i + 1)).find(x => vals[x] == null);
       if (k != null) select(k); else check();
     }
+    function thunk(b){ b.classList.remove('thunk'); void b.offsetWidth; b.classList.add('thunk'); }
     let bad = new Set(), done = false;
     function paint(){
       for (const k of hidden){
         boxes[k].textContent = vals[k] ?? '';
-        boxes[k].className = 'cell blank' + (k === sel ? ' sel' : '') + (bad.has(k) ? ' bad' : '') + (done ? ' ok' : '');
+        boxes[k].className = 'cell blank' + (done ? ' gold' : '') + (k === sel ? ' sel' : '') + (bad.has(k) ? ' bad' : '') + (done ? ' ok' : '');
       }
     }
     function check(){
       if ([...hidden].some(k => vals[k] == null)){ toast('Fill every brick first', 'good'); next(); return; }
       bad = new Set([...hidden].filter(k => { const [r, i] = k.split(',').map(Number); return vals[k] !== v[r][i]; }));
       sel = null;
-      if (!bad.size){ done = true; paint(); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `The pyramid adds up to ${v[R - 1][0]}!`), 900); return; }
+      if (!bad.size){ done = true; paint(); cheerAt = centerOf(boxes[`${R - 1},0`]); cheer('great');
+        // light the bricks up gold, bottom row to the top
+        for (let r = 0; r < R; r++) setTimeout(() => { for (let i = 0; i < R - r; i++){ boxes[`${r},${i}`].classList.add('gold'); thunk(boxes[`${r},${i}`]); } Sound.play('tap'); }, 180 * r);
+        setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `The pyramid adds up to ${v[R - 1][0]}!`), 180 * R + 900); return; }
       mistakes++; paint(); cheer('try', 'Check the red bricks');
     }
     function resize(){

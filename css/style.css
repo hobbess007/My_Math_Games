@@ -73,6 +73,11 @@ main#stage{flex:1;position:relative;margin:0 12px 12px;border-radius:24px;overfl
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .pop{animation:pop .3s}
 @keyframes pop{50%{transform:scale(1.15)}}
+/* celebration stars */
+.fxStar{position:fixed;z-index:40;pointer-events:none;font-size:28px;line-height:1;translate:-50% -50%;text-shadow:0 2px 0 rgba(0,0,0,.15);animation:fxStar .85s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes fxStar{0%{transform:scale(.3)}30%{transform:translate(calc(var(--dx)*.6),calc(var(--dy)*.6)) scale(1.2)}100%{transform:translate(var(--dx),var(--dy)) scale(.6) rotate(200deg);opacity:0}}
+.fxFly{position:fixed;z-index:41;pointer-events:none;font-size:40px;line-height:1;color:#ffc400;translate:-50% -50%;text-shadow:0 3px 0 #e68a00;animation:fxFly .7s cubic-bezier(.5,0,.7,.4) forwards}
+@keyframes fxFly{0%{transform:scale(1.4)}100%{transform:translate(var(--tx),var(--ty)) scale(.6)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* shared cell look for grid puzzles */

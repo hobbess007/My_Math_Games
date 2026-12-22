@@ -109,7 +109,7 @@ MMG.games.push({
       vals[x.r][x.c] = sol[x.r][x.c]; x.fixed = true; x.hinted = true; hints++;
       x.b.style.cursor = 'default';
       if (sel && sel[0] === x.r && sel[1] === x.c){ const nx = boxes.find(y => !y.fixed && !vals[y.r][y.c]); sel = nx ? [nx.r, nx.c] : null; }
-      Sound.play('good'); paint(); pop(x.b);
+      Sound.play('good'); paint(); pop(x.b); cagePops();
       if (vals.every(row => row.every(v => v))) check();
     }
     function put(k){
@@ -117,7 +117,7 @@ MMG.games.push({
       if (boxes.find(x => x.r === sel[0] && x.c === sel[1]).fixed) return;
       Sound.play('tap');
       vals[sel[0]][sel[1]] = k;
-      paint();
+      paint(); cagePops();
       if (vals.every(row => row.every(x => x))) check();
       else if (k){ // jump to the next empty square
         const nxt = boxes.find(x => !x.fixed && !vals[x.r][x.c] && (x.r * N + x.c) > sel[0] * N + sel[1]) || boxes.find(x => !x.fixed && !vals[x.r][x.c]);
@@ -135,6 +135,22 @@ MMG.games.push({
       }
       return d;
     }
+    // a little celebration each time a whole cage is right
+    const solvedCages = new Set();
+    function cagePops(){
+      const d = dupes();
+      cages.forEach((cg, i) => {
+        if (cg.op === '' || solvedCages.has(i)) return;
+        if (cageOk(cg, vals) === true && cg.cells.every(([r, c]) => !d.has(r * N + c))){
+          solvedCages.add(i);
+          const bs = cg.cells.map(([r, c]) => boxes.find(x => x.r === r && x.c === c).b);
+          bs.forEach(b => { b.classList.remove('cagePop'); void b.offsetWidth; b.classList.add('cagePop'); });
+          const rs = bs.map(b => b.getBoundingClientRect());
+          burst(rs.reduce((s, r) => s + r.left + r.width / 2, 0) / rs.length, rs.reduce((s, r) => s + r.top + r.height / 2, 0) / rs.length, { n: 8, dist: 60 });
+          Sound.play('good');
+        } else if (cageOk(cg, vals) !== true) solvedCages.delete(i);
+      });
+    }
     let badCages = new Set();
     function paint(){
       const d = dupes();
@@ -150,7 +166,7 @@ MMG.games.push({
     function check(){
       badCages = new Set(cages.map((cg, i) => cageOk(cg, vals) === false ? i : -1).filter(i => i >= 0));
       const ok = !dupes().size && !badCages.size;
-      if (ok){ over = true; sel = null; paint(); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes + Math.floor(hints / 2), 0, 2), 'Every row, column and cage works!'), 900); return; }
+      if (ok){ over = true; sel = null; paint(); cheerAt = centerOf(grid); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes + Math.floor(hints / 2), 0, 2), 'Every row, column and cage works!'), 900); return; }
       mistakes++; paint(); cheer('try', 'Something does not fit yet');
       setTimeout(() => { badCages = new Set(); paint(); }, 2500);
     }
