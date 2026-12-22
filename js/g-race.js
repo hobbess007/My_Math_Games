@@ -129,6 +129,7 @@ MMG.games.push({
       promptBox.textContent = `${prob.text} = ?`; kp.clear(); busy = false;
       ctx.info(`Question ${k + 1} / ${Q}`);
       ctx.answer = prob.ans;
+      Music.setRate(0.8 + 0.45 * k / Math.max(1, Q - 1)); // 0.8x on question 1 up to 1.25x on the last
     }
     function submit(v){
       if (busy) return; busy = true;
@@ -137,7 +138,6 @@ MMG.games.push({
       if (right){ correct++; cheer(pick(['good', 'good', 'great'])); }
       else { toast(`${prob.text} = ${prob.ans}`, 'try', 1600); Sound.play('bad'); }
       const t = k / Q;
-      Music.setRate(1 + .25 * t * t);
       cars.forEach((c, i) => {
         const before = c.pos;
         if (c.you) c.pos = correct / Q;
@@ -195,7 +195,7 @@ MMG.games.push({
         ctx.finish(stars, `You got ${correct} of ${Q} right (${Math.round(pct * 100)}%) and came in ${word} place!${extra}`);
       }, 3200);
     }
-    place(false); countdown();
+    place(false); Music.setRate(0.8); countdown();
     return () => timers.forEach(clearTimeout);
   },
 });

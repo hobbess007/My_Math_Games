@@ -5,6 +5,9 @@
 'use strict';
 
 const Music = (() => {
+  // Recorded songs (audio/music/<id>.mp3) play when there is one; the tunes below are the backup.
+  const TRACKS = new Set(['menu', 'snake', 'honeycomb', 'stitch', 'crossword', 'pyramid', 'kenken', 'target', 'balance', 'numberline', 'race', 'match']);
+  let track = null; // the <audio> element playing a recorded song
   let ctx = null, master = null, bus = null, noise = null;
   let song = null, songId = null, timer = null, step = 0, nextTime = 0, rate = 1, ducked = false;
 
@@ -30,6 +33,7 @@ const Music = (() => {
     } catch (e) { ctx = null; return false; }
   }
   function applyVolume(){
+    if (track) track.volume = Settings.get('music') ? clamp(Settings.get('musicVolume') * (ducked ? .3 : 1), 0, 1) : 0;
     if (!master) return;
     const v = Settings.get('music') ? Settings.get('musicVolume') : 0;
     master.gain.setTargetAtTime(v * (ducked ? .3 : 1), ctx.currentTime, .08);
@@ -111,8 +115,21 @@ const Music = (() => {
 
   function play(id){
     if (!Settings.get('music')){ stop(); songId = id; return; }
-    if (id === songId && timer) return;
+    if (id === songId && (timer || track)) return;
     stop(); songId = id;
+    if (TRACKS.has(id)){
+      track = new Audio(`audio/music/${id}.mp3`);
+      track.loop = true; track.preservesPitch = true; track.playbackRate = 1;
+      applyVolume();
+      const mine = track;
+      track.play().catch(e => { if (track === mine && e && e.name === 'NotSupportedError') playTune(id); });
+      track.onerror = () => { if (track === mine) playTune(id); };
+      return;
+    }
+    playTune(id);
+  }
+  function playTune(id){
+    if (track){ track.pause(); track = null; }
     const s = SONGS[id]; if (!s) return;
     if (!setup()) return;
     if (ctx.state === 'suspended') ctx.resume();
@@ -121,18 +138,22 @@ const Music = (() => {
     timer = setInterval(tick, 60); tick();
   }
   function stop(){
+    if (track){ track.pause(); track.src = ''; track = null; }
     clearInterval(timer); timer = null; song = null;
     if (bus){ // let current notes fade, then start a fresh bus so nothing lingers
       const old = bus; old.gain.setTargetAtTime(0, ctx.currentTime, .05); setTimeout(() => old.disconnect(), 400);
       bus = ctx.createGain(); bus.connect(master);
     }
   }
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+  document.addEventListener('visibilitychange', () => {
+    if (track){ if (document.hidden) track.pause(); else track.play().catch(() => {}); }
+    if (ctx){ document.hidden ? ctx.suspend() : ctx.resume(); }
+  });
 
   return {
     play, stop,
     current: () => songId,
-    setRate(r){ rate = r; },
+    setRate(r){ rate = r; if (track) track.playbackRate = r; },
     setVolume(){ applyVolume(); },
     duck(on){ ducked = on; applyVolume(); },
     refresh(){ applyVolume(); if (Settings.get('music')){ const id = songId; songId = null; if (id) play(id); } else { const id = songId; stop(); songId = id; } },
