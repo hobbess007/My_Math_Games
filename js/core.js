@@ -110,17 +110,44 @@ function bestVoice(){
   return vs.find(v => v.name === want) || vs.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
 }
 try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => speechSynthesis.getVoices()); } catch (e) {}
-function say(text){
+/* Spoken feedback. Fixed praise lines play recorded clips (audio/voice/*.mp3) in one natural voice.
+   Lines with changing numbers, like "6 × 7 = 42", use the device's text-to-speech.
+   Pass an array to say several lines in a row. */
+const VOICE_CLIPS = new Set(["awesome", "amazing", "super-star", "fantastic", "wow", "perfect", "great-job", "nice-work", "well-done", "good-thinking", "nice-try", "almost", "keep-going", "try-again", "good-effort", "check-the-red-boxes", "not-quite-check-the-red-ones", "something-does-not-fit-yet", "check-the-red-bricks", "bullseye", "right-on", "amazing-estimate", "great-estimate", "so-close", "nice-one", "good-try-see-where-it-goes", "right-on-target", "perfect-shot", "too-heavy", "too-light", "you-made-a-heart", "you-made-a-house", "you-made-a-tree", "you-made-a-sword", "you-made-a-diamond", "you-made-a-race-car", "you-made-a-rocket", "you-made-an-apple", "you-made-a-sun"]);
+const clipSlug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const clipCache = {};
+let sayToken = 0, sayAudio = null;
+function say(parts){
   if (!Settings.get('voice')) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = bestVoice();
-    if (v){ u.voice = v; u.lang = v.lang; }
-    u.rate = 0.92; u.pitch = 1.05;
-    if (window.Music){ Music.duck(true); u.onend = u.onerror = () => Music.duck(false); setTimeout(() => Music.duck(false), 4000); }
-    speechSynthesis.speak(u);
-  } catch (e) {}
+  const my = ++sayToken;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (sayAudio){ sayAudio.pause(); sayAudio = null; }
+  const queue = (Array.isArray(parts) ? parts : [parts]).filter(Boolean);
+  const done = () => { if (my === sayToken && typeof Music !== 'undefined') Music.duck(false); };
+  if (typeof Music !== 'undefined') Music.duck(true);
+  const next = () => {
+    if (my !== sayToken) return;
+    const text = queue.shift();
+    if (text == null) return done();
+    const slug = clipSlug(text);
+    if (VOICE_CLIPS.has(slug)){
+      const a = clipCache[slug] || (clipCache[slug] = new Audio(`audio/voice/${slug}.mp3`));
+      a.currentTime = 0; sayAudio = a;
+      a.onended = next; a.onerror = next;
+      a.play().catch(next);
+      return;
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      const v = bestVoice();
+      if (v){ u.voice = v; u.lang = v.lang; }
+      u.rate = 0.92; u.pitch = 1.05;
+      u.onend = u.onerror = next;
+      speechSynthesis.speak(u);
+    } catch (e) { next(); }
+  };
+  next();
+  setTimeout(done, 8000);
 }
 let toastTimer;
 function toast(text, kind = 'great', ms = 1300){

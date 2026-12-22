@@ -74,7 +74,7 @@ function showResult(g, level, stars, msg){
   $('rTitle').textContent = stars === 3 ? 'Awesome!' : stars === 2 ? 'Great job!' : 'Good effort!';
   $('rMsg').textContent = msg || '';
   $('result').hidden = false;
-  Sound.play('great'); say($('rTitle').textContent + ' ' + (msg || ''));
+  Sound.play('great'); say([$('rTitle').textContent, msg]);
 }
 
 function goHome(){
@@ -123,9 +123,10 @@ function voicePicker(){
   const voices = englishVoices();
   const cur = bestVoice();
   if (!voices.length) return el('p', { class: 'note' }, 'No voices found on this device yet. Try again in a moment.');
-  const sel = el('select', { style: { fontSize: '17px', padding: '10px', borderRadius: '12px', maxWidth: '100%' }, onchange: e => { Settings.set('voiceName', e.target.value); say('Great job! You are a math star!'); } },
+  // praise uses recorded clips; this picks the device voice used for lines with changing numbers
+  const sel = el('select', { style: { fontSize: '17px', padding: '10px', borderRadius: '12px', maxWidth: '100%' }, onchange: e => { Settings.set('voiceName', e.target.value); say('Six times seven is forty two'); } },
     voices.map(v => el('option', { value: v.name, selected: cur && v.name === cur.name }, `${v.name} (${v.lang})`)));
-  return el('div', { class: 'opts' }, sel, el('button', { class: 'ghost', onclick: () => say('Great job! You are a math star!') }, '▶ Try it'),
+  return el('div', { class: 'opts' }, sel, el('button', { class: 'ghost', onclick: () => say('Six times seven is forty two') }, '▶ Try it'),
     el('p', { class: 'note', style: { width: '100%' } }, 'Tip: for more natural voices, open the tablet\'s Settings › General management › Text-to-speech, pick Google\'s speech engine and download a high-quality English voice.'));
 }
 
@@ -149,7 +150,7 @@ function openSettings(){
     el('h3', null, 'Music'), el('div', { class: 'opts' },
       el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Settings.get('music'), onchange: e => { Settings.set('music', e.target.checked); Music.refresh(); paintMusicBtns(); } }), 'Play music'),
       el('label', { class: 'chk' }, 'Volume', el('input', { type: 'range', min: 0, max: 1, step: .05, value: Settings.get('musicVolume'), style: { width: '180px' }, oninput: e => { Settings.set('musicVolume', +e.target.value); Music.setVolume(); } }))),
-    el('h3', null, 'Voice'), voicePicker(),
+    el('h3', null, 'Voice for number lines like 6 × 7 = 42'), voicePicker(),
     el('h3', null, 'Stars'),
     el('div', { class: 'opts' }, el('button', { class: 'ghost', onclick: e => {
       if (e.target.dataset.sure){ Stars.reset(); renderHome(); e.target.textContent = 'Stars reset'; }
