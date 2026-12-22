@@ -44,41 +44,60 @@ MMG.games.push({
     const timers = [];
     const later = (f, ms) => timers.push(setTimeout(f, ms));
 
-    const W = 1000, TOP = 140, LANE = 72, H = TOP + LANE * 5 + 34, START = 140, END = 860, FINISH = 920;
-    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'raceSvg', style: 'width:100%;max-height:100%' });
-    // sky, grandstand and crowd
-    sv.append(svg('rect', { width: W, height: TOP, fill: '#8fd3ff' }));
-    sv.append(svg('rect', { x: 0, y: 20, width: W, height: 14, fill: '#37474f' }));
-    sv.append(svg('rect', { x: 0, y: 34, width: W, height: 78, fill: '#90a4ae' }));
+    const W = 1000, TOP = 262, LANE = 86, H = TOP + LANE * 5 + 120, START = 140, END = 860, FINISH = 920;
+    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'raceSvg', style: 'width:100%;height:100%' });
+    // sky with sun, clouds and far hills
+    sv.innerHTML = `<defs><linearGradient id="rcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec1ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient></defs>
+      <rect width="${W}" height="${TOP}" fill="url(#rcSky)"/>
+      <circle cx="900" cy="60" r="34" fill="#ffe066"/><circle cx="900" cy="60" r="50" fill="#ffe066" opacity=".25"/>
+      <g fill="#fff" class="nlCloud"><ellipse cx="420" cy="50" rx="60" ry="18"/><ellipse cx="450" cy="38" rx="36" ry="20"/></g>
+      <g fill="#fff" opacity=".85" class="nlCloud2"><ellipse cx="700" cy="80" rx="50" ry="15"/><ellipse cx="724" cy="70" rx="30" ry="16"/></g>
+      <path d="M0 150 Q120 95 260 140 T560 125 T1000 135 V160 H0Z" fill="#a5d6a7"/>`;
+    const GS = 140; // grandstand top
+    sv.append(svg('rect', { x: 0, y: GS, width: W, height: 14, fill: '#37474f' }));
+    sv.append(svg('rect', { x: 0, y: GS + 14, width: W, height: 78, fill: '#90a4ae' }));
     const crowdCols = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#ffffff', '#ff7043', '#ab47bc', '#26c6da'];
     for (let r = 0; r < 4; r++){
-      sv.append(svg('rect', { x: 0, y: 40 + r * 18, width: W, height: 4, fill: '#78909c' }));
+      sv.append(svg('rect', { x: 0, y: GS + 20 + r * 18, width: W, height: 4, fill: '#78909c' }));
       for (let x = 10 + (r % 2) * 9; x < W; x += 18){
         const g = svg('g', { class: Math.random() < .3 ? 'fan' : '' },
-          svg('circle', { cx: x, cy: 50 + r * 18, r: 6, fill: '#ffcc80' }),
-          svg('rect', { x: x - 6, y: 55 + r * 18, width: 12, height: 6, rx: 3, fill: pick(crowdCols) }));
+          svg('circle', { cx: x, cy: GS + 30 + r * 18, r: 6, fill: '#ffcc80' }),
+          svg('rect', { x: x - 6, y: GS + 35 + r * 18, width: 12, height: 6, rx: 3, fill: pick(crowdCols) }));
         g.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's';
         sv.append(g);
       }
     }
     for (let x = 40; x < W; x += 160){
-      sv.append(svg('line', { x1: x, y1: 20, x2: x, y2: -2, stroke: '#455a64', 'stroke-width': 3 }),
-        svg('path', { d: `M${x} 0 L${x + 26} 6 L${x} 12 Z`, fill: pick(crowdCols) }));
+      sv.append(svg('line', { x1: x, y1: GS, x2: x, y2: GS - 22, stroke: '#455a64', 'stroke-width': 3 }),
+        svg('path', { d: `M${x} ${GS - 22} L${x + 26} ${GS - 16} L${x} ${GS - 10} Z`, fill: pick(crowdCols), class: 'flag' }));
     }
-    sv.append(svg('rect', { x: 0, y: 112, width: W, height: TOP - 112, fill: '#66bb6a' }));
+    sv.append(svg('rect', { x: 0, y: GS + 92, width: W, height: TOP - GS - 92, fill: '#66bb6a' }));
+    // your place, shown big in the sky
+    const badgeWrap = svg('g', { transform: 'translate(70 70)' }), badge = svg('g'); badgeWrap.append(badge);
+    const badgeTxt = svg('text', { y: 12, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 900, fill: '#1e286e' }, '');
+    badge.append(svg('circle', { r: 52, fill: '#ffd600', stroke: '#fff', 'stroke-width': 6 }), badgeTxt,
+      svg('text', { y: 38, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1e286e' }, 'PLACE'));
+    sv.append(badgeWrap);
+    // trackside scenery that scrolls a little with every question
+    const scenery = svg('g', { class: 'rcScroll' });
+    const BY = TOP + LANE * 5 + 10;
+    for (let x = 0; x < 3000; x += 150){
+      if ((x / 150) % 3 === 1){ const c = pick(crowdCols.slice(0, 4)); scenery.append(svg('rect', { x, y: BY + 18, width: 120, height: 40, rx: 6, fill: '#fff', stroke: c, 'stroke-width': 5 }), svg('text', { x: x + 60, y: BY + 46, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: c }, pick(['+ − × ÷', 'GO!', '1 2 3', 'ZOOM']))); }
+      else scenery.append(svg('rect', { x: x + 66, y: BY + 50, width: 12, height: 36, fill: '#795548' }), svg('circle', { cx: x + 72, cy: BY + 40, r: 28, fill: pick(['#2e7d32', '#388e3c', '#43a047']) }));
+    }
     // curbs and track
     const curb = y => { for (let x = 0; x < W; x += 28) sv.append(svg('rect', { x, y, width: 28, height: 10, fill: (x / 28) % 2 ? '#fff' : '#e53935' })); };
     curb(TOP - 10);
     sv.append(svg('rect', { x: 0, y: TOP, width: W, height: LANE * 5, fill: '#4a4f5c' }));
     for (let i = 1; i < 5; i++) sv.append(svg('line', { x1: 0, y1: TOP + i * LANE, x2: W, y2: TOP + i * LANE, stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '30 22', opacity: .8 }));
     curb(TOP + LANE * 5);
-    sv.append(svg('rect', { x: 0, y: TOP + LANE * 5 + 10, width: W, height: 24, fill: '#66bb6a' }));
+    sv.append(svg('rect', { x: 0, y: TOP + LANE * 5 + 10, width: W, height: 120, fill: '#66bb6a' }), scenery);
     sv.append(svg('rect', { x: START - 6, y: TOP, width: 6, height: LANE * 5, fill: '#fff' }));
     for (let r = 0; r < LANE * 5 / 15; r++) for (let c = 0; c < 3; c++)
       sv.append(svg('rect', { x: FINISH + c * 15, y: TOP + r * 15, width: 15, height: 15, fill: (r + c) % 2 ? '#fff' : '#111' }));
     const fx = svg('g'); // speed lines and exhaust sit under the cars
     sv.append(fx);
-    const laneY = c => TOP + c.lane * LANE + LANE / 2 + 4;
+    const laneY = c => TOP + c.lane * LANE + LANE / 2 + 2;
     const xOf = c => START + c.pos * (END - START) - 60;
     const carG = cars.map(c => { const g = raceCar(c.color, c.name, c.num, c.you); sv.append(g); return g; });
     // start lights
@@ -92,7 +111,7 @@ MMG.games.push({
     function place(animate){
       cars.forEach((c, i) => {
         carG[i].style.transition = animate ? 'transform .9s ease-in-out' : 'none';
-        carG[i].style.transform = `translate(${c.x ?? xOf(c)}px, ${laneY(c)}px)`;
+        carG[i].style.transform = `translate(${c.x ?? xOf(c)}px, ${laneY(c)}px) scale(1.2)`;
       });
     }
     function moving(i, on){ carG[i].classList.toggle('moving', on); }
@@ -102,6 +121,16 @@ MMG.games.push({
         const p = svg('circle', { cx: x - j * 12, cy: y - j * 3, r: 6 + j * 2, fill: '#cfd8dc', class: 'puff' });
         p.style.animationDelay = j * .08 + 's'; fx.append(p); later(() => p.remove(), 1000);
       }
+    }
+    function flame(){
+      const f = svg('g', { class: 'rcFlame' }, svg('path', { d: 'M-60 -2 Q-92 -14 -110 2 Q-92 16 -60 8 Z', fill: '#ff9100' }), svg('path', { d: 'M-60 0 Q-80 -6 -90 3 Q-80 11 -60 6 Z', fill: '#ffea00' }));
+      carG[0].append(f); later(() => f.remove(), 1000);
+    }
+    function showPlace(){
+      const me = cars[0];
+      const r = 1 + cars.filter(c => !c.you && c.pos > me.pos + .001).length;
+      badgeTxt.textContent = ['1st', '2nd', '3rd', '4th', '5th'][r - 1];
+      badge.classList.remove('goPop'); void badge.getBBox(); badge.classList.add('goPop');
     }
     function speedLines(c){
       const x = (c.x ?? xOf(c)) - 70, y = laneY(c);
@@ -145,7 +174,9 @@ MMG.games.push({
         if (c.pos > before + .001){ moving(i, true); puff(c); later(() => moving(i, false), 900); }
       });
       place(true);
-      if (right) later(() => speedLines(cars[0]), 350);
+      if (right){ later(() => speedLines(cars[0]), 350); flame(); }
+      scenery.style.transform = `translateX(${-k * 90}px)`;
+      later(showPlace, 950);
       if (k >= Q) later(finishRace, 1200); else later(ask, 1100);
     }
     function finishRace(){
@@ -195,7 +226,7 @@ MMG.games.push({
         ctx.finish(stars, `You got ${correct} of ${Q} right (${Math.round(pct * 100)}%) and came in ${word} place!${extra}`);
       }, 3200);
     }
-    place(false); Music.setRate(0.8); countdown();
+    place(false); showPlace(); Music.setRate(0.8); countdown();
     return () => timers.forEach(clearTimeout);
   },
 });

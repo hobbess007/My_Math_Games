@@ -16,8 +16,17 @@
 
 <!-- Home screen -->
 <section id="home" class="screen">
+  <div class="homeScene" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="hmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec1ff"/><stop offset="1" stop-color="#c8ebff"/></linearGradient></defs>
+    <rect width="1000" height="600" fill="url(#hmSky)"/>
+    <circle cx="880" cy="90" r="46" fill="#ffe066"/><circle cx="880" cy="90" r="66" fill="#ffe066" opacity=".25"/>
+    <g fill="#fff" class="hmCloud"><ellipse cx="160" cy="110" rx="70" ry="22"/><ellipse cx="200" cy="94" rx="44" ry="26"/></g>
+    <g fill="#fff" opacity=".85" class="hmCloud2"><ellipse cx="560" cy="70" rx="60" ry="18"/><ellipse cx="590" cy="58" rx="36" ry="20"/></g>
+    <path d="M0 470 Q180 400 380 450 T760 430 T1000 440 V600 H0Z" fill="#8fd16a"/>
+    <path d="M0 520 Q240 470 520 510 T1000 500 V600 H0Z" fill="#6fbf4a"/>
+  </svg></div>
   <header class="bar">
-    <h1>My Math Games</h1>
+    <h1 class="rainbow">My Math Games</h1>
     <span class="sp"></span>
     <div class="starbox"><b>★</b> <span id="totalStars">0</span></div>
     <button id="musicBtn2" class="icon" aria-label="Music on or off">🎵</button>

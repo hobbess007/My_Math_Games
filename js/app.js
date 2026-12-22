@@ -3,13 +3,25 @@
 
 let current = null;   // { game, level, cleanup }
 
+function rainbowTitle(){
+  const h = document.querySelector('#home h1.rainbow'); if (!h || h.dataset.done) return; h.dataset.done = 1;
+  const cols = ['#ff5252', '#ff9800', '#ffd600', '#4caf50', '#29b6f6', '#7c4dff'];
+  let i = 0; h.innerHTML = '';
+  for (const ch of 'My Math Games') h.append(ch === ' ' ? ' ' : el('span', { style: { color: cols[i++ % cols.length] } }, ch));
+}
 function renderHome(){
+  rainbowTitle();
   $('totalStars').textContent = Stars.total();
   const tiles = $('tiles'); tiles.innerHTML = '';
-  for (const g of MMG.games){
-    tiles.append(el('button', { class: 'tile t-' + g.id, onclick: () => pickLevel(g) },
-      el('span', { class: 'ic' }, g.icon), el('span', null, g.name), el('span', { class: 'st' }, `★ ${Stars.get(g.id)}`)));
-  }
+  MMG.games.forEach((g, i) => {
+    const t = el('button', { class: 'tile t-' + g.id, onclick: () => pickLevel(g) },
+      el('span', { class: 'ic' }, g.icon), el('span', { class: 'nm' }, g.name), el('span', { class: 'st' }, `★ ${Stars.get(g.id)}`));
+    t.style.setProperty('--d', i * 45 + 'ms'); t.style.setProperty('--b', (i % 4) * .35 + 's');
+    tiles.append(t);
+  });
+  // 12th spot: a trophy that shows every star earned
+  const tr = el('div', { class: 'tile trophy' }, el('span', { class: 'ic' }, '🏆'), el('span', { class: 'nm' }, 'My Stars'), el('span', { class: 'big' }, `★ ${Stars.total()}`));
+  tr.style.setProperty('--d', MMG.games.length * 45 + 'ms'); tiles.append(tr);
 }
 
 function pickLevel(g){
@@ -77,7 +89,9 @@ function showResult(g, level, stars, msg){
   Sound.play('great'); say([$('rTitle').textContent, msg]);
 }
 
+let updateReady = false;
 function goHome(){
+  if (updateReady){ location.reload(); return; }   // a new version arrived during the game
   stopGame(); current = null;
   $('result').hidden = true; $('game').hidden = true; $('home').hidden = false;
   renderHome(); Music.play('menu');
@@ -180,5 +194,12 @@ $('hClose').onclick = () => $('help').hidden = true;
 renderHome();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')){
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  // when a new version takes over, reload once so the new files show right away
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    updateReady = true;
+    if (!current) location.reload();   // on the menu: reload now. In a game: wait for goHome()
+  });
 }
