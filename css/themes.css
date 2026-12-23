@@ -225,3 +225,23 @@ button.tgShield.on{background:radial-gradient(circle,#fff59d 0 55%,#ffca28 56%);
 .csCushion{width:96px;left:2%;top:96px}
 .csScissors{width:120px;right:2%;bottom:50px;transform:rotate(-20deg)}
 @media (orientation:portrait){.csCushion,.csBtn2,.csBtn3{display:none}}
+.blTot.goPop{animation:pop .45s}
+/* ===== Target Number: three targets in a row ===== */
+.tgPlay{flex-direction:column!important;justify-content:space-evenly;gap:10px}
+.tgRow{display:flex;gap:min(5vw,60px);justify-content:center;align-items:flex-end}
+.tgRow .tgFace{width:min(21vmin,190px)}
+.tgRow .tgFace span{font-size:min(6.5vmin,56px);padding:0 10px}
+.tgRow .tgLegs{height:min(6vmin,50px);margin-top:-14px}
+.tgFace.wait{filter:grayscale(.85);opacity:.6}
+.tgFace.wait span{color:#90a4ae}
+.tgFace.now{box-shadow:0 0 0 6px #8d5524,0 0 0 12px #ffd600,0 10px 0 12px rgba(60,30,10,.3)}
+.tgStuck{position:absolute;width:105%;right:46%;top:50%;translate:0 -50%;transform-origin:right center;z-index:2;pointer-events:none}
+.tgStuck svg{width:100%;display:block}
+.tgLeft{flex:0 0 auto;gap:12px;max-width:none}
+@media (orientation:portrait){.tgPlay{flex-direction:column!important;padding:90px 0 20px}.tgRow .tgFace{width:min(26vw,220px)}}
+
+/* ===== Times Match: dice-table felt ===== */
+.mFelt svg{width:100%;height:100%;display:block}
+#stage.theme-match .mcard{box-shadow:0 0 0 3px #fff,0 6px 0 3px rgba(0,0,0,.35)}
+.tgFace span{position:relative;z-index:3}
+.tgStuck{width:75%;z-index:2}

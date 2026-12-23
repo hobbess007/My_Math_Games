@@ -45,6 +45,35 @@ MMG.games.push({
     const tray = el('div', { class: 'mTray' }, el('div', { class: 'mTrayTitle' }, 'Pairs'));
     const slots = Array.from({ length: pairs }, () => el('div', { class: 'mSlot' }));
     tray.append(...slots);
+    // a dice-table layout on green felt, with math in the betting boxes
+    const felt = el('div', { class: 'scene mFelt' });
+    const PLACE = [['4', '2 + 2'], ['5', '10 ÷ 2'], ['6', '2 × 3'], ['8', '4 + 4'], ['9', '3 × 3'], ['10', '5 × 2']];
+    const die = (x, y, r, n) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-22" y="-22" width="44" height="44" rx="9" fill="#e53935" stroke="#fff" stroke-width="2"/>${({ 1: [[0, 0]], 2: [[-10, -10], [10, 10]], 3: [[-11, -11], [0, 0], [11, 11]], 4: [[-10, -10], [10, -10], [-10, 10], [10, 10]], 5: [[-11, -11], [11, -11], [0, 0], [-11, 11], [11, 11]], 6: [[-10, -12], [10, -12], [-10, 0], [10, 0], [-10, 12], [10, 12]] })[n].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4.5" fill="#fff"/>`).join('')}</g>`;
+    felt.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="mfG" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#2fa04a"/><stop offset="1" stop-color="#145c26"/></radialGradient></defs>
+      <rect width="1000" height="600" fill="url(#mfG)"/>
+      <rect x="10" y="10" width="980" height="580" rx="60" fill="none" stroke="#6d4423" stroke-width="22"/>
+      <rect x="22" y="22" width="956" height="556" rx="50" fill="none" stroke="#a0693a" stroke-width="5"/>
+      <g fill="none" stroke="#fff" stroke-width="4" opacity=".85">
+        <rect x="60" y="80" width="880" height="440" rx="40"/>
+        <path d="M60 470 H940"/><path d="M60 410 H940" stroke-dasharray="0"/>
+        ${PLACE.map((_, i) => `<rect x="${170 + i * 110}" y="80" width="110" height="110"/>`).join('')}
+        <rect x="60" y="80" width="110" height="330"/><rect x="830" y="80" width="110" height="330"/>
+      </g>
+      <g font-weight="900" text-anchor="middle" fill="#fff">
+        ${PLACE.map(([n, eq], i) => `<text x="${225 + i * 110}" y="128" font-size="34" fill="#ffd600">${n}</text><text x="${225 + i * 110}" y="166" font-size="22">${eq}</text>`).join('')}
+        <text x="500" y="448" font-size="34" letter-spacing="10" fill="#ffd600">TIMES TABLE LINE</text>
+        <text x="500" y="505" font-size="26" letter-spacing="4">2 × 2 = 4 · 3 × 3 = 9 · 4 × 4 = 16 · 5 × 5 = 25</text>
+        <text transform="translate(115 245) rotate(-90)" font-size="28" letter-spacing="4" fill="#ffd600">FIELD</text>
+        <text transform="translate(115 330) rotate(-90)" font-size="18">1+1 · 2+1 · 3+1</text>
+        <text transform="translate(885 245) rotate(90)" font-size="28" letter-spacing="4" fill="#ffd600">DOUBLES</text>
+        <text transform="translate(885 330) rotate(90)" font-size="18">6+6 · 7+7 · 8+8</text>
+        <text x="500" y="300" font-size="60" opacity=".12" letter-spacing="8">MATCH × MATCH</text>
+      </g>
+      ${die(905, 545, -14, 6)}${die(955, 528, 18, 3)}
+      ${[['#e53935', 60, 548], ['#1e88e5', 92, 556], ['#212121', 124, 548]].map(([c, x, y]) => [0, 1, 2].map(k => `<g transform="translate(${x} ${y - k * 6})"><ellipse rx="16" ry="7" fill="${c}"/><ellipse rx="16" ry="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/></g>`).join('')).join('')}
+    </svg>`;
+    stage.append(felt);
     stage.append(el('div', { class: 'play' }, board, tray));
     function toTray(p, q, si){
       const slot = slots[si], sr = slot.getBoundingClientRect();

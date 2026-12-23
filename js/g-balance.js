@@ -55,7 +55,13 @@ MMG.games.push({
       svg('line', { x1: -80, y1: 0, x2: 0, y2: -90, stroke: '#8a6414', 'stroke-width': 3 }),
       svg('line', { x1: 80, y1: 0, x2: 0, y2: -90, stroke: '#8a6414', 'stroke-width': 3 }),
       svg('path', { d: 'M-110 0 L110 0 Q100 30 0 32 Q-100 30 -110 0 Z', fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 3 }),
-      svg('rect', { x: -115, y: -62, width: 230, height: 56, rx: 14, fill: '#fff', stroke: '#d6def5', 'stroke-width': 3 }), text); text.setAttribute('y', -20); };
+      svg('rect', { x: -115, y: -62, width: 230, height: 56, rx: 14, fill: '#fff', stroke: '#d6def5', 'stroke-width': 3 }), g.box, text, g.tot); text.setAttribute('y', -20); };
+    // a box around the number being typed, and a bubble that shows the side's total after a wrong answer
+    for (const g of [panL, panR]){
+      g.box = svg('rect', { class: 'blBox', y: -54, height: 46, rx: 8, fill: '#fce4ec', stroke: '#c2185b', 'stroke-width': 3, display: 'none' });
+      g.totTxt = svg('text', { y: 74, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 900, fill: '#1e286e' });
+      g.tot = svg('g', { class: 'blTot', display: 'none' }, svg('rect', { x: -78, y: 42, width: 156, height: 46, rx: 23, fill: '#fff59d', stroke: '#1e286e', 'stroke-width': 3 }), g.totTxt);
+    }
     drawPan(panL, textL); drawPan(panR, textR);
     beam.append(svg('rect', { x: W / 2 - ARM - 12, y: -8, width: 2 * ARM + 24, height: 16, rx: 8, fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 2 }), svg('circle', { cx: W / 2, cy: 0, r: 15, fill: '#8a6414' }), svg('circle', { cx: W / 2, cy: 0, r: 6, fill: '#f7d774' }));
 
@@ -72,9 +78,18 @@ MMG.games.push({
       return `${r.a == null ? qtxt : r.a} ${OPS[p.op].sym} ${r.b == null ? qtxt : r.b}`;
     }
     function show(){
-      const lt = p.left.text, rt = sideText();
-      const [tL, tR] = p.swap ? [rt, lt] : [lt, rt];
-      textL.textContent = tL; textR.textContent = tR;
+      // the side with the missing number shows what is being typed in its own color, inside a box
+      const [unkText, unkPan, knownText, knownPan] = p.swap ? [textL, panL, textR, panR] : [textR, panR, textL, panL];
+      knownText.textContent = p.left.text; knownPan.box.setAttribute('display', 'none');
+      const r = p.right, q = typed == null ? '?' : fmt(typed), sym = OPS[p.op].sym;
+      const before = r.a == null ? '' : `${r.a} ${sym} `, after = r.a == null ? ` ${sym} ${r.b}` : '';
+      unkText.textContent = '';
+      unkText.append(svg('tspan', null, before), svg('tspan', { fill: '#c2185b', 'font-weight': 900 }, q), svg('tspan', null, after));
+      try {
+        const s = unkText.getStartPositionOfChar(before.length).x, e = unkText.getEndPositionOfChar(before.length + q.length - 1).x;
+        unkPan.box.setAttribute('x', s - 5); unkPan.box.setAttribute('width', e - s + 10); unkPan.box.setAttribute('display', '');
+      } catch (err) { unkPan.box.setAttribute('display', 'none'); }
+      hideTotals();
       const rv = typed == null ? 0 : p.calc(typed);
       let diff = (isFinite(rv) ? rv : 0) - p.V; // >0 means unknown side heavier
       if (p.swap) diff = -diff;
@@ -86,9 +101,21 @@ MMG.games.push({
       panL.style.transform = `translate(${cx - arm * Math.cos(rad)}px, ${cy - arm * Math.sin(rad) + 90}px)`;
       panR.style.transform = `translate(${cx + arm * Math.cos(rad)}px, ${cy + arm * Math.sin(rad) + 90}px)`;
     }
+    function hideTotals(){ panL.tot.setAttribute('display', 'none'); panR.tot.setAttribute('display', 'none'); }
+    // after a wrong answer: pop up each side's total, so he can see which way to change his guess
+    function showTotals(rv){
+      const even = Number.isInteger(rv);
+      const unk = even ? fmt(rv) : 'not even';
+      const [vL, vR] = p.swap ? [unk, fmt(p.V)] : [fmt(p.V), unk];
+      panL.totTxt.textContent = '= ' + vL; panR.totTxt.textContent = '= ' + vR;
+      for (const g of [panL, panR]){ g.tot.setAttribute('display', ''); g.tot.classList.remove('goPop'); void g.tot.getBBox(); g.tot.classList.add('goPop'); }
+      const [tL, tR] = p.swap ? [sideText(), p.left.text] : [p.left.text, sideText()];
+      status.innerHTML = '';
+      status.append(el('div', null, `${tL} = ${vL}`), el('div', null, `${tR} = ${vR}`));
+    }
     function next(){
       if (n >= ROUNDS){ ctx.finish(starsFromMistakes(mistakes, 1, 3), `You balanced ${ROUNDS} scales!`); return; }
-      p = makeBalance(ctx.level, ops); typed = null; tries = 0; busy = false; kp.clear();
+      p = makeBalance(ctx.level, ops); typed = null; tries = 0; busy = false; kp.clear(); hideTotals();
       status.textContent = 'Make it balance!';
       ctx.info(`Scale ${n + 1} / ${ROUNDS}`); show();
       ctx.answer = p.q;
@@ -108,6 +135,7 @@ MMG.games.push({
         n++; setTimeout(next, 2600); return;
       }
       cheer('try', rv > p.V ? 'Too heavy!' : 'Too light!');
+      showTotals(rv);
     }
     next();
   },

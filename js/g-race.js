@@ -71,12 +71,14 @@ MMG.games.push({
       }
     }
     // fans holding up signs, cheering the racers on
-    const CHEERS = ['GO!', 'YAY!', '#1', 'ZOOM', 'WOW', '★★★', 'GO 1!', 'FAST!', 'GO 7!', 'GO 3!', 'GO 9!', 'GO 5!', '10/10', 'WIN!'];
+    // signs for the other cars by name (in that car's color), and lots of GO RED! for the player
+    const CAR_SIGNS = { 'GO RED!': '#e53935', 'GO ZOOM!': '#1e88e5', 'GO FLASH!': '#43a047', 'GO TURBO!': '#8e24aa', 'GO BOLT!': '#fb8c00' };
+    const CHEERS = ['GO RED!', 'GO RED!', 'GO RED!', 'GO ZOOM!', 'GO FLASH!', 'GO TURBO!', 'GO BOLT!', 'GO!', 'YAY!', 'WOW', '★★★', 'FAST!', 'WIN!'];
     let lastCheer = '';
     for (let x = XL + 40; x < XR; x += rint(70, 110)){
       const r = rint(0, 2), y = GS + 14 + r * 18;
       let word; do word = pick(CHEERS); while (word === lastCheer); lastCheer = word;
-      const c = pick(['#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00']);
+      const c = CAR_SIGNS[word] || pick(['#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00']);
       const w = word.length * 9 + 14;
       const g = svg('g', { class: 'rcSign' },
         svg('line', { x1: x, y1: y + 10, x2: x, y2: y + 20, stroke: '#5d4037', 'stroke-width': 2 }),

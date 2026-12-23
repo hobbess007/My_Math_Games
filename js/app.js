@@ -14,8 +14,10 @@ function renderHome(){
   $('totalStars').textContent = Stars.total();
   const tiles = $('tiles'); tiles.innerHTML = '';
   MMG.games.forEach((g, i) => {
-    const t = el('button', { class: 'tile t-' + g.id, onclick: () => pickLevel(g) },
-      el('span', { class: 'ic' }, g.icon), el('span', { class: 'nm' }, g.name), el('span', { class: 'st' }, `★ ${Stars.get(g.id)}`));
+    const art = TILE_ART[g.id] ? el('span', { class: 'tileArt' }) : null;
+    if (art) art.innerHTML = `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${TILE_ART[g.id]}</svg>`;
+    const t = el('button', { class: 'tile t-' + g.id + (art ? ' hasArt' : ''), onclick: () => pickLevel(g) },
+      art, el('span', { class: 'ic' }, g.icon), el('span', { class: 'nm' }, g.name), el('span', { class: 'st' }, `★ ${Stars.get(g.id)}`));
     t.style.setProperty('--d', i * 45 + 'ms'); t.style.setProperty('--b', (i % 4) * .35 + 's');
     tiles.append(t);
   });
