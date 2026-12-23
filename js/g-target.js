@@ -53,13 +53,15 @@ MMG.games.push({
       <path d="M0 40 Q250 90 500 40 T1000 40" stroke="#6d4c41" stroke-width="3" fill="none"/>
       ${Array.from({ length: 13 }, (_, i) => { const x = 20 + i * 80, y = 40 + Math.sin(i / 12 * Math.PI * 2) * 0 + (i % 2 ? 22 : 20); const c = ['#e53935', '#fdd835', '#1e88e5', '#43a047'][i % 4];
         return `<path class="tgPennant" d="M${x} ${y + 4} L${x + 36} ${y + 4} L${x + 18} ${y + 40} Z" fill="${c}"/>`; }).join('')}
-      <g transform="translate(70 500)"><rect x="-26" y="-10" width="52" height="60" rx="10" fill="#8d5524"/><g stroke="#6d4c41" stroke-width="4"><line x1="-12" y1="-10" x2="-18" y2="-50"/><line x1="0" y1="-10" x2="0" y2="-56"/><line x1="12" y1="-10" x2="18" y2="-50"/></g><path d="M-26 -52 l12 -6 l-2 14z M-6 -58 l12 -2 l-6 14z M14 -52 l12 -4 l-6 14z" fill="#e53935"/></g>
     </svg>`;
 
-    // three targets in a row: one for each puzzle. Hit ones keep their arrow.
-    const faces = [0, 1, 2].map(() => el('div', { class: 'tgFace wait' }, el('span', null, '?')));
-    const targetRow = el('div', { class: 'tgRow' }, ...faces.map(f => el('div', { class: 'tgStand' }, f, el('div', { class: 'tgLegs' }))));
-    let targetFace = faces[0];
+    // the quiver is its own picture so it stays in the bottom corner on every screen shape
+    const quiver = el('div', { class: 'tgQuiver' }); quiver.innerHTML = `<svg viewBox="-34 -64 68 120" style="width:100%;display:block"><g><rect x="-26" y="-10" width="52" height="60" rx="10" fill="#8d5524"/><g stroke="#6d4c41" stroke-width="4"><line x1="-12" y1="-10" x2="-18" y2="-50"/><line x1="0" y1="-10" x2="0" y2="-56"/><line x1="12" y1="-10" x2="18" y2="-50"/></g><path d="M-26 -52 l12 -6 l-2 14z M-6 -58 l12 -2 l-6 14z M14 -52 l12 -4 l-6 14z" fill="#e53935"/></g></svg>`;
+    bg.append(quiver);
+
+    const targetFace = el('div', { class: 'tgFace' }, el('span'));
+    const targetBox = el('div', { class: 'tgStand' }, targetFace, el('div', { class: 'tgLegs' }));
+    const hits = el('div', { class: 'tgHits' });
     const cardRow = el('div', { class: 'tgCards' });
     const opRow = el('div', { class: 'tgOps' });
     const work = el('div', { class: 'tgWork' });
@@ -68,16 +70,13 @@ MMG.games.push({
       el('button', { class: 'ghost', onclick: () => load() }, '⟲ Start over'),
       el('button', { class: 'ghost', onclick: hint }, '💡 Hint'));
     const left = el('div', { class: 'tgLeft' }, el('div', { class: 'tgTitle' }, 'Use all the numbers to make the target number'), cardRow, opRow, work, tools);
-    stage.append(bg, el('div', { class: 'play tgPlay' }, targetRow, left));
+    stage.append(bg, el('div', { class: 'play tgPlay' }, left, el('div', { class: 'tgRight' }, hits, targetBox)));
 
-    function newPuzzle(){
-      puz = makeTarget(ctx.level); ctx.answer = puz;
-      targetFace = faces[round]; targetFace.classList.remove('wait'); targetFace.classList.add('now');
-      load(); ctx.info(`Target ${round + 1} / ${ROUNDS}`);
+    function paintHits(){
+      hits.innerHTML = '';
+      for (let i = 0; i < ROUNDS; i++) hits.append(el('span', { class: i < round ? 'on' : '' }, '🎯'));
     }
-    function stickArrow(face){
-      const a = el('div', { class: 'tgStuck', style: { rotate: (rint(-12, 12)) + 'deg' } }); a.innerHTML = ART.arrow; face.append(a);
-    }
+    function newPuzzle(){ puz = makeTarget(ctx.level); ctx.answer = puz; load(); ctx.info(`Target ${round + 1} / ${ROUNDS}`); paintHits(); }
     function load(){
       cards = puz.nums.map((v, i) => ({ v, id: i })); history = []; first = null; op = null; work.textContent = '';
       targetFace.firstChild.textContent = puz.target; targetFace.classList.remove('hit'); paint();
@@ -106,10 +105,9 @@ MMG.games.push({
       first = null; op = null; paint();
       if (cards.length === 1){
         if (r === puz.target){
-          round++;
-          const hitFace = targetFace;
-          arrowInto(hitFace);
-          setTimeout(() => { stickArrow(hitFace); hitFace.classList.remove('now'); hitFace.classList.add('hit', 'done'); cheerAt = centerOf(targetFace); cheer('great', pick(['Bullseye!', 'Right on target!', 'Perfect shot!'])); }, 480);
+          round++; paintHits();
+          arrowInto(targetFace);
+          setTimeout(() => { targetFace.classList.add('hit'); cheerAt = centerOf(targetFace); cheer('great', pick(['Bullseye!', 'Right on target!', 'Perfect shot!'])); }, 480);
           if (round >= ROUNDS) setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You hit ${ROUNDS} bullseyes!`), 1700);
           else setTimeout(newPuzzle, 1900);
         } else { mistakes++; cheer('try', `That made ${r}. Try another way!`); setTimeout(load, 1600); }

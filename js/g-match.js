@@ -64,10 +64,10 @@ MMG.games.push({
         ${PLACE.map(([n, eq], i) => `<text x="${225 + i * 110}" y="128" font-size="34" fill="#ffd600">${n}</text><text x="${225 + i * 110}" y="166" font-size="22">${eq}</text>`).join('')}
         <text x="500" y="448" font-size="34" letter-spacing="10" fill="#ffd600">TIMES TABLE LINE</text>
         <text x="500" y="505" font-size="26" letter-spacing="4">2 × 2 = 4 · 3 × 3 = 9 · 4 × 4 = 16 · 5 × 5 = 25</text>
-        <text transform="translate(115 245) rotate(-90)" font-size="28" letter-spacing="4" fill="#ffd600">FIELD</text>
-        <text transform="translate(115 330) rotate(-90)" font-size="18">1+1 · 2+1 · 3+1</text>
-        <text transform="translate(885 245) rotate(90)" font-size="28" letter-spacing="4" fill="#ffd600">DOUBLES</text>
-        <text transform="translate(885 330) rotate(90)" font-size="18">6+6 · 7+7 · 8+8</text>
+        <text transform="translate(100 245) rotate(-90)" font-size="28" letter-spacing="4" fill="#ffd600">FIELD</text>
+        <text transform="translate(146 245) rotate(-90)" font-size="18">1+1 · 2+1 · 3+1</text>
+        <text transform="translate(900 245) rotate(90)" font-size="28" letter-spacing="4" fill="#ffd600">DOUBLES</text>
+        <text transform="translate(854 245) rotate(90)" font-size="18">6+6 · 7+7 · 8+8</text>
         <text x="500" y="300" font-size="60" opacity=".12" letter-spacing="8">MATCH × MATCH</text>
       </g>
       ${die(905, 545, -14, 6)}${die(955, 528, 18, 3)}
