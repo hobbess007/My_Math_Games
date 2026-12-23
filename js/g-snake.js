@@ -26,6 +26,10 @@ MMG.games.push({
     const mathLevel = Math.max(1, ctx.level - 1);
     let snake, dir, nextDir, foods, prob, score = 0, mistakes = 0, timer = null, running = false;
 
+    // Star Shop looks: snake colors and the snowy garden
+    const sk = Shop.skin('snake');
+    const SC = { blue: ['#0d47a1', '#1e88e5', '#42a5f5', '#bbdefb'], purple: ['#4a148c', '#8e24aa', '#b04cc8', '#e1bee7'], orange: ['#a33a0b', '#f57c00', '#ffa040', '#ffe0b2'] }[sk.color] || ['#1b6e34', '#34b45c', '#3cc466', '#ffe082'];
+    const snow = sk.look === 'snow';
     const canvas = el('canvas');
     const board = el('div', { class: 'board' }, canvas);
     const promptBox = el('div', { class: 'prompt' });
@@ -114,11 +118,15 @@ MMG.games.push({
       const W = cs * COLS, H = cs * ROWS;
       g.clearRect(0, 0, W, H);
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){
-        g.fillStyle = (x + y) % 2 ? '#a5d86e' : '#99cf62'; g.fillRect(x * cs, y * cs, cs, cs);
+        g.fillStyle = snow ? ((x + y) % 2 ? '#f4f9ff' : '#e3f0fc') : ((x + y) % 2 ? '#a5d86e' : '#99cf62'); g.fillRect(x * cs, y * cs, cs, cs);
       }
       for (const d of deco){
         const cx = (d.x + d.dx) * cs, cy = (d.y + d.dy) * cs;
-        if (d.kind === 'tuft'){
+        if (snow){
+          // snowflakes instead of flowers and grass
+          g.strokeStyle = '#9cc9f0'; g.lineWidth = Math.max(1.5, cs * .035); g.lineCap = 'round';
+          for (let k = 0; k < 3; k++){ const a = k / 3 * Math.PI; g.beginPath(); g.moveTo(cx - Math.cos(a) * cs * .12, cy - Math.sin(a) * cs * .12); g.lineTo(cx + Math.cos(a) * cs * .12, cy + Math.sin(a) * cs * .12); g.stroke(); }
+        } else if (d.kind === 'tuft'){
           g.strokeStyle = '#6fae3c'; g.lineWidth = Math.max(2, cs * .05); g.lineCap = 'round';
           for (const a of [-.5, 0, .5]){ g.beginPath(); g.moveTo(cx, cy + cs * .1); g.lineTo(cx + a * cs * .2, cy - cs * .12); g.stroke(); }
         } else {
@@ -158,7 +166,7 @@ MMG.games.push({
       const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
       const c = ([x, y]) => [x * cs + cs / 2, y * cs + cs / 2];
       g.lineCap = 'round';
-      for (const [w, col] of [[.8, '#1b6e34'], [.66, '#34b45c']]){
+      for (const [w, col] of [[.8, SC[0]], [.66, SC[1]]]){
         g.strokeStyle = col; g.lineWidth = cs * w;
         for (let i = snake.length - 1; i > 0; i--){
           if (!near(snake[i], snake[i - 1])) continue;
@@ -167,11 +175,11 @@ MMG.games.push({
         }
         g.fillStyle = col; for (const sg of snake){ const [x, y] = c(sg); g.beginPath(); g.arc(x, y, cs * w / 2, 0, 7); g.fill(); }
       }
-      snake.forEach((sg, i) => { if (i && i % 2 === 0){ const [x, y] = c(sg); g.fillStyle = '#ffe082'; g.beginPath(); g.arc(x, y, cs * .12, 0, 7); g.fill(); } });
+      snake.forEach((sg, i) => { if (i && i % 2 === 0){ const [x, y] = c(sg); g.fillStyle = SC[3]; g.beginPath(); g.arc(x, y, cs * .12, 0, 7); g.fill(); } });
       // head
       const [hx, hy] = c(snake[0]);
-      g.fillStyle = '#1b6e34'; g.beginPath(); g.arc(hx, hy, cs * .47, 0, 7); g.fill();
-      g.fillStyle = '#3cc466'; g.beginPath(); g.arc(hx, hy, cs * .4, 0, 7); g.fill();
+      g.fillStyle = SC[0]; g.beginPath(); g.arc(hx, hy, cs * .47, 0, 7); g.fill();
+      g.fillStyle = SC[2]; g.beginPath(); g.arc(hx, hy, cs * .4, 0, 7); g.fill();
       if (tongue % 4 < 2){
         g.strokeStyle = '#e53935'; g.lineWidth = Math.max(2, cs * .05);
         const tx = hx + dir[0] * cs * .62, ty = hy + dir[1] * cs * .62;

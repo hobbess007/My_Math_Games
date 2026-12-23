@@ -1,8 +1,8 @@
 // Keeps My Math Games working offline. Bump VERSION after changing any file.
 importScripts('js/voiceclips.js');   // END_CLIPS: the recorded end-of-game lines
-const VERSION = 'my-math-games-v12';
+const VERSION = 'my-math-games-v13';
 const FILES = ['./', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/voiceclips.js', './js/core.js', './js/music.js', './js/themes.js', './css/themes.css', './js/app.js', './js/g-snake.js', './js/g-honeycomb.js', './js/g-crossstitch.js',
+  './js/voiceclips.js', './js/core.js', './js/music.js', './js/themes.js', './css/themes.css', './css/phone.css', './js/shop.js', './js/app.js', './js/g-snake.js', './js/g-honeycomb.js', './js/g-crossstitch.js',
   './js/g-crossword.js', './js/g-pyramid.js', './js/g-kenken.js', './js/g-target.js', './js/g-balance.js',
   './js/g-numberline.js', './js/g-race.js', './js/g-match.js',
   './icon-192.png',

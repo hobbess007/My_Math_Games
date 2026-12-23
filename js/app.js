@@ -22,7 +22,9 @@ function renderHome(){
     tiles.append(t);
   });
   // 12th spot: a trophy that shows every star earned
-  const tr = el('div', { class: 'tile trophy' }, el('span', { class: 'ic' }, '🏆'), el('span', { class: 'nm' }, 'My Stars'), el('span', { class: 'big' }, `★ ${Stars.total()}`));
+  // 12th spot: the Star Shop, drawn like the game tiles
+  const art = el('span', { class: 'tileArt' }); art.innerHTML = `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${TILE_ART.shop}</svg>`;
+  const tr = el('button', { class: 'tile t-shop hasArt', onclick: openShop }, art, el('span', { class: 'ic' }, '⭐'), el('span', { class: 'nm' }, 'Star Shop'), el('span', { class: 'st' }, `★ ${Shop.wallet()} to spend`));
   tr.style.setProperty('--d', MMG.games.length * 45 + 'ms'); tiles.append(tr);
 }
 
@@ -73,7 +75,9 @@ function startGame(g, level, opt = {}){
     info: t => { $('gameInfo').textContent = t; },
     finish: (stars, msg, spoken) => showResult(g, level, stars, msg, spoken),
   };
-  $('stage').className = 'theme-' + g.id;
+  // looks bought in the Star Shop: c-<color> and l-<picture> classes, read by CSS and by each game
+  const sk = Shop.skin(g.id);
+  $('stage').className = 'theme-' + g.id + (sk.color ? ' c-' + sk.color : '') + (sk.look ? ' l-' + sk.look : '');
   decorate($('stage'), g.id);
   Music.play(g.id);
   current.cleanup = g.start($('stage'), ctx);

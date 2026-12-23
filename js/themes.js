@@ -56,6 +56,22 @@ const ART = {
   island: `<svg viewBox="0 0 200 120"><ellipse cx="100" cy="100" rx="90" ry="20" fill="#e8c88a"/><path d="M100 98 Q96 60 108 30" stroke="#8d6e3a" stroke-width="7" fill="none"/><path d="M108 30 Q80 20 64 40 M108 30 Q120 10 146 22 M108 30 Q140 34 150 54 M108 30 Q96 44 84 62" stroke="#43a047" stroke-width="9" fill="none" stroke-linecap="round"/>
     <path d="M30 100 Q60 90 70 104" stroke="#6fa3c8" stroke-width="3" fill="none"/></svg>`,
   chip: c => `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="${c}"/><circle cx="30" cy="30" r="27" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 10"/><circle cx="30" cy="30" r="15" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+  pine: `<svg viewBox="0 0 100 130"><rect x="44" y="104" width="12" height="24" fill="#6d4c41"/><path d="M50 4 L86 56 H66 L94 96 H6 L34 56 H14Z" fill="#2e7d4f"/><path d="M50 4 L66 28 Q58 34 50 26 Q42 34 34 28Z M30 62 Q40 70 50 62 Q60 70 70 62 L66 56 H34Z M16 96 Q30 88 50 96 Q70 88 84 96Z" fill="#fff"/></svg>`,
+  butterfly: `<svg viewBox="0 0 60 44"><g class="wings"><path d="M30 22 C10 -6 0 20 26 24 C6 34 18 46 30 26 Z" fill="#ab47bc" stroke="#4a148c" stroke-width="2"/><path d="M30 22 C50 -6 60 20 34 24 C54 34 42 46 30 26 Z" fill="#ba68c8" stroke="#4a148c" stroke-width="2"/><circle cx="18" cy="14" r="3" fill="#ffeb3b"/><circle cx="42" cy="14" r="3" fill="#ffeb3b"/></g><path d="M30 12 V34" stroke="#3e2723" stroke-width="4" stroke-linecap="round"/><path d="M30 12 L25 4 M30 12 L35 4" stroke="#3e2723" stroke-width="1.5"/></svg>`,
+  flowers: `<svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M0 60 Q250 30 500 56 T1000 50 V120 H0Z" fill="#7cc35a"/>${Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 46, y = 72 + (i * 37 % 30), c = ['#f06292', '#ffd54f', '#ba68c8', '#4fc3f7', '#ff8a65'][i % 5]; return `<path d="M${x} ${y} V${y + 40}" stroke="#4caf50" stroke-width="4"/><g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a / 57.3) * 9}" cy="${Math.sin(a / 57.3) * 9}" r="7" fill="${c}"/>`).join('')}<circle r="5" fill="#fff59d"/></g>`; }).join('')}</svg>`,
+  icy: `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice">
+    <circle cx="880" cy="60" r="40" fill="#fffde7"/><circle cx="880" cy="60" r="58" fill="#fffde7" opacity=".3"/>
+    <path d="M30 200 L130 70 L230 200Z" fill="#cfe3f5"/><path d="M130 70 L230 200 H170Z" fill="#a9c8e6"/><path d="M130 70 L104 104 L120 98 L132 110 L146 96 L156 104Z" fill="#fff"/>
+    <path d="M180 200 L250 118 L320 200Z" fill="#dbeaf7"/><path d="M250 118 L320 200 H274Z" fill="#b5d0ea"/><path d="M250 118 L234 138 L250 134 L262 140Z" fill="#fff"/>
+    <path d="M730 200 L820 86 L910 200Z" fill="#cfe3f5"/><path d="M820 86 L910 200 H850Z" fill="#a9c8e6"/><path d="M820 86 L800 112 L816 106 L828 116 L842 106Z" fill="#fff"/>
+    <path d="M0 210 Q160 172 320 205 T640 200 T1000 195 V300 H0Z" fill="#f2f8ff"/>
+    <path d="M0 250 Q200 226 420 250 T1000 240 V300 H0Z" fill="#e2eef9"/>
+    <g fill="#fff" opacity=".9">${[[60, 40], [200, 30], [330, 70], [470, 26], [600, 60], [700, 34], [960, 130], [420, 120], [90, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>
+    <g class="camel"><!-- a penguin waddling along -->
+      <rect class="leg a" x="600" y="250" width="7" height="10" rx="3" fill="#ff9800"/><rect class="leg b" x="614" y="250" width="7" height="10" rx="3" fill="#ff9800"/>
+      <ellipse cx="611" cy="226" rx="17" ry="26" fill="#263238"/><ellipse cx="613" cy="232" rx="11" ry="19" fill="#fff"/>
+      <circle cx="618" cy="208" r="2.4" fill="#fff"/><circle cx="618.5" cy="208" r="1.2" fill="#000"/><path d="M624 212 L634 214 L624 217Z" fill="#ff9800"/>
+      <path d="M596 222 Q588 236 596 244" stroke="#263238" stroke-width="6" fill="none" stroke-linecap="round"/></g></svg>`,
   gem: c => `<svg viewBox="0 0 60 60"><path d="M14 8 H46 L58 24 L30 56 L2 24Z" fill="${c}"/><path d="M2 24 H58 M14 8 L22 24 L30 56 L38 24 L46 8" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/></svg>`,
 };
 
@@ -63,18 +79,30 @@ function decorate(stage, id){
   const add = (html, style, cls = '') => {
     const d = el('div', { class: 'decor ' + cls, style }); d.innerHTML = html; stage.append(d); return d;
   };
-  if (id === 'snake'){
+  const look = (stage.className.match(/\bl-(\w+)/) || [])[1];
+  if (id === 'snake' && look === 'snow'){
+    add(ART.pine, { left: '1%', bottom: '-6px', width: '120px' });
+    add(ART.pine, { right: '1%', bottom: '-6px', width: '150px' });
+    add(ART.pine, { right: '11%', bottom: '-6px', width: '90px' });
+  } else if (id === 'snake'){
     add(ART.leaf('#4caf50'), { left: '-20px', top: '-20px', width: '130px' });
     add(ART.leaf('#66bb6a'), { right: '-20px', bottom: '-20px', width: '150px', transform: 'rotate(180deg)' });
     add(ART.leaf('#388e3c'), { right: '-10px', top: '-24px', width: '110px', transform: 'rotate(90deg)' });
     add(ART.leaf('#81c784'), { left: '-24px', bottom: '-16px', width: '120px', transform: 'rotate(-90deg)' });
   } else if (id === 'honeycomb'){
-    add(ART.drips, { left: 0, top: 0, width: '100%', height: '46px' });
-    for (let i = 0; i < 4; i++){ const b = add(ART.bee, {}, 'bee'); b.style.animationDelay = `-${i * 4}s`; }
+    const col = (stage.className.match(/\bc-(\w+)/) || [])[1];
+    if (look === 'butterfly'){
+      // butterfly garden: flowers along the bottom and butterflies instead of bees
+      add(ART.flowers, { left: 0, right: 0, bottom: 0, height: '120px' });
+      for (let i = 0; i < 4; i++){ const b = add(ART.butterfly, {}, 'bee'); b.style.animationDelay = `-${i * 4}s`; }
+    } else {
+      add(ART.drips.replace('#f5a623', { blue: '#29b6f6', pink: '#ec407a', mint: '#2bbd6e' }[col] || '#f5a623'), { left: 0, top: 0, width: '100%', height: '46px' });
+      for (let i = 0; i < 4; i++){ const b = add(ART.bee, {}, 'bee'); b.style.animationDelay = `-${i * 4}s`; }
+    }
   } else if (id === 'crossword'){
     add(ART.pencil, { left: '70px', bottom: '14px', width: '200px', transform: 'rotate(-8deg)' });
   } else if (id === 'pyramid'){
-    add(ART.desert, { left: 0, right: 0, bottom: 0, height: '100%' });
+    add(look === 'snow' ? ART.icy : ART.desert, { left: 0, right: 0, bottom: 0, height: '100%' });
   } else if (id === 'kenken'){
     add(ART.chest, { right: '3%', top: '78px', width: 'min(200px,20vw)' }, 'kkChest');
     ['#ab47bc', '#29b6f6', '#66bb6a', '#ef5350', '#ffca28'].forEach((c, i) =>
@@ -93,6 +121,16 @@ function arrowInto(target){
 
 /* Big pictures that fill each game's tile on the home screen (Target Number uses its CSS rings). */
 const TILE_ART = {
+  // the Star Shop: a little shop front with a striped awning, a star in the window and stars floating up
+  shop: `<rect width="200" height="150" fill="#ffe7a3"/><circle cx="40" cy="30" r="40" fill="#fff3c4" opacity=".7"/>
+    <rect x="34" y="52" width="132" height="98" fill="#fff8e6" stroke="#c98a1c" stroke-width="4"/>
+    <g>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${30 + i * 23.3} 36 h23.3 v18 q-11.6 12 -23.3 0z" fill="${i % 2 ? '#fff' : '#7c4dff'}" stroke="#4a2fb0" stroke-width="2"/>`).join('')}</g>
+    <rect x="48" y="74" width="52" height="44" rx="6" fill="#bfe6ff" stroke="#4a2fb0" stroke-width="3"/>
+    <path d="M74 80 l5 10 l11 1.6 l-8 7.6 l2 11 l-10 -5.4 l-10 5.4 l2 -11 l-8 -7.6 l11 -1.6z" fill="#ffd600" stroke="#c98a1c" stroke-width="2"/>
+    <rect x="112" y="78" width="40" height="72" rx="4" fill="#8d5524" stroke="#5d3415" stroke-width="3"/><circle cx="144" cy="114" r="3.5" fill="#ffd600"/>
+    <g fill="#ffd600" stroke="#c98a1c" stroke-width="1.5" class="twinkle">
+      <path d="M170 18 l3 6 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1z"/><path d="M14 70 l2.4 5 l5.6 .8 l-4 4 l1 5.6 l-5 -2.6 l-5 2.6 l1 -5.6 l-4 -4 l5.6 -.8z"/>
+      <path d="M182 64 l2 4 l4.5 .6 l-3.2 3.2 l.8 4.5 l-4.1 -2.1 l-4 2.1 l.8 -4.5 l-3.3 -3.2 l4.5 -.6z"/></g>`,
   snake: `<rect width="200" height="150" fill="#9ccf62"/>${Array.from({ length: 30 }, (_, i) => `<rect x="${(i % 6) * 40 - ((i / 6 | 0) % 2) * 20}" y="${(i / 6 | 0) * 30}" width="20" height="30" fill="#a8d86f"/>`).join('')}
     <path d="M10 120 Q40 80 70 110 T130 100 T175 70" stroke="#1b6e34" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M10 120 Q40 80 70 110 T130 100 T175 70" stroke="#34b45c" stroke-width="20" fill="none" stroke-linecap="round"/>
     <circle cx="178" cy="66" r="16" fill="#3cc466" stroke="#1b6e34" stroke-width="3"/><circle cx="182" cy="60" r="4" fill="#fff"/><circle cx="183" cy="60" r="2" fill="#222"/>

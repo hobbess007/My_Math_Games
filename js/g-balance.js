@@ -69,7 +69,7 @@ MMG.games.push({
     const status = el('div', { class: 'prompt', style: { fontSize: '22px' } }, 'Make it balance!');
     // market stall: striped awning, wooden counter, fruit crates
     const crate = (fruit, side) => el('div', { class: 'blCrate', style: { [side]: '3%' } }, el('span', null, fruit.repeat(3)), el('span', null, fruit.repeat(2)));
-    stage.append(el('div', { class: 'scene blScene' }, el('div', { class: 'blAwning' }), el('div', { class: 'blCounter' }), crate('🍎', 'left'), crate('🍊', 'right')));
+    stage.append(el('div', { class: 'scene blScene' }, el('div', { class: 'blAwning' }), el('div', { class: 'blCounter' }), ...(Shop.skin('balance').look === 'candy' ? [crate('🧁', 'left'), crate('🍩', 'right')] : [crate('🍎', 'left'), crate('🍊', 'right')])));
     stage.append(el('div', { class: 'play' }, el('div', { class: 'board' }, sv), el('div', { class: 'side' }, status, kp.node)));
 
     function sideText(isUnknown){

@@ -66,7 +66,9 @@ MMG.games.push({
     for (const cg of cages) if (cg.op === '') { const [r, c] = cg.cells[0]; vals[r][c] = cg.target; cg.fixed = true; }
     let sel = null, mistakes = 0, over = false;
     // tint each cage a jewel color, never the same as a cage next to it
-    const JEWELS = ['#f3e5ff', '#e1f0ff', '#e3f6e5', '#fff1dc', '#ffe4ec', '#dff7f7'];
+    // cage tints; the Star Shop can swap in other sets
+    const JEWELS = { ocean: ['#d4f3fa', '#c9e7ff', '#d8f7ee', '#e0ecff', '#c8f0f5', '#e4f6ff'], candy: ['#ffd9ea', '#fff0c2', '#ead9ff', '#ffe0d1', '#d9f2ff', '#fde2ff'],
+      forest: ['#dff0d0', '#f0ead2', '#d3ecd9', '#ece2c8', '#e5f3c4', '#d9e8d0'] }[Shop.skin('kenken').color] || ['#f3e5ff', '#e1f0ff', '#e3f6e5', '#fff1dc', '#ffe4ec', '#dff7f7'];
     cages.forEach((cg, i) => {
       const near = new Set();
       for (const [r, c] of cg.cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){

@@ -31,9 +31,12 @@ MMG.games.push({
   start(stage, ctx){
     const Q = +Settings.get('raceLength') || 10;
     const ops = enabledOps();
+    // Star Shop: the player's car color, and the moon or volcano race
+    const sk = Shop.skin('race'), look = sk.look;
+    const MY = { blue: ['#1e88e5', 'BLUE'], gold: ['#ffc107', 'GOLD'], pink: ['#ec407a', 'PINK'] }[sk.color] || ['#e53935', 'RED'];
     const cars = [
-      { name: 'YOU', color: '#e53935', num: '1', you: true },
-      { name: 'Zoom', color: '#1e88e5', num: '7', skill: .87 },
+      { name: 'YOU', color: MY[0], num: '1', you: true },
+      { name: 'Zoom', color: sk.color === 'blue' ? '#e53935' : '#1e88e5', num: '7', skill: .87 },
       { name: 'Flash', color: '#43a047', num: '3', skill: .75 },
       { name: 'Turbo', color: '#8e24aa', num: '9', skill: .65 },
       { name: 'Bolt', color: '#fb8c00', num: '5', skill: .35 },
@@ -48,63 +51,97 @@ MMG.games.push({
     // The scene is drawn far past the edges of the viewBox, so it fills the whole screen on any shape of tablet.
     const XL = -1200, XR = 2200, YT = -700, YB = H + 700, RUN = 900; // RUN: how far the track scrolls over the race
     const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'raceSvg', style: 'width:100%;height:100%;overflow:visible' });
-    // sky with sun, clouds and far hills
-    sv.innerHTML = `<defs><linearGradient id="rcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0f5"/><stop offset=".75" stop-color="#bfe6ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient></defs>
-      <rect x="${XL}" y="${YT}" width="${XR - XL}" height="${TOP - YT}" fill="url(#rcSky)"/>
-      <circle cx="900" cy="60" r="34" fill="#ffe066"/><circle cx="900" cy="60" r="50" fill="#ffe066" opacity=".25"/>
-      <g fill="#fff" class="nlCloud"><ellipse cx="420" cy="50" rx="60" ry="18"/><ellipse cx="450" cy="38" rx="36" ry="20"/></g>
-      <g fill="#fff" opacity=".85" class="nlCloud2"><ellipse cx="700" cy="80" rx="50" ry="15"/><ellipse cx="724" cy="70" rx="30" ry="16"/></g>
-      <g fill="#fff" opacity=".8" class="nlCloud"><ellipse cx="-200" cy="40" rx="60" ry="18"/><ellipse cx="1250" cy="90" rx="60" ry="18"/></g>
-      <path d="M${XL} 150 Q${XL + 200} 90 -500 140 T-100 130 T260 140 T560 125 T1000 135 T1500 130 T${XR} 140 V160 H${XL}Z" fill="#a5d6a7"/>`;
-    const GS = 140; // grandstand top
-    sv.append(svg('rect', { x: XL, y: GS, width: XR - XL, height: 14, fill: '#37474f' }));
-    sv.append(svg('rect', { x: XL, y: GS + 14, width: XR - XL, height: 78, fill: '#90a4ae' }));
     const crowdCols = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#ffffff', '#ff7043', '#ab47bc', '#26c6da'];
-    for (let r = 0; r < 4; r++){
-      sv.append(svg('rect', { x: XL, y: GS + 20 + r * 18, width: XR - XL, height: 4, fill: '#78909c' }));
-      for (let x = XL + 10 + (r % 2) * 9; x < XR; x += 18){
-        const g = svg('g', { class: Math.random() < .3 ? 'fan' : '' },
-          svg('circle', { cx: x, cy: GS + 30 + r * 18, r: 6, fill: '#ffcc80' }),
-          svg('rect', { x: x - 6, y: GS + 35 + r * 18, width: 12, height: 6, rx: 3, fill: pick(crowdCols) }));
-        g.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's';
+    if (look === 'moon') drawMoonSky();
+    else if (look === 'volcano') drawVolcanoSky();
+    else drawNormalSky();
+    function drawNormalSky(){
+      // sky with sun, clouds and far hills
+      sv.innerHTML = `<defs><linearGradient id="rcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0f5"/><stop offset=".75" stop-color="#bfe6ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient></defs>
+        <rect x="${XL}" y="${YT}" width="${XR - XL}" height="${TOP - YT}" fill="url(#rcSky)"/>
+        <circle cx="900" cy="60" r="34" fill="#ffe066"/><circle cx="900" cy="60" r="50" fill="#ffe066" opacity=".25"/>
+        <g fill="#fff" class="nlCloud"><ellipse cx="420" cy="50" rx="60" ry="18"/><ellipse cx="450" cy="38" rx="36" ry="20"/></g>
+        <g fill="#fff" opacity=".85" class="nlCloud2"><ellipse cx="700" cy="80" rx="50" ry="15"/><ellipse cx="724" cy="70" rx="30" ry="16"/></g>
+        <g fill="#fff" opacity=".8" class="nlCloud"><ellipse cx="-200" cy="40" rx="60" ry="18"/><ellipse cx="1250" cy="90" rx="60" ry="18"/></g>
+        <path d="M${XL} 150 Q${XL + 200} 90 -500 140 T-100 130 T260 140 T560 125 T1000 135 T1500 130 T${XR} 140 V160 H${XL}Z" fill="#a5d6a7"/>`;
+      const GS = 140; // grandstand top
+      sv.append(svg('rect', { x: XL, y: GS, width: XR - XL, height: 14, fill: '#37474f' }));
+      sv.append(svg('rect', { x: XL, y: GS + 14, width: XR - XL, height: 78, fill: '#90a4ae' }));
+      for (let r = 0; r < 4; r++){
+        sv.append(svg('rect', { x: XL, y: GS + 20 + r * 18, width: XR - XL, height: 4, fill: '#78909c' }));
+        for (let x = XL + 10 + (r % 2) * 9; x < XR; x += 18){
+          const g = svg('g', { class: Math.random() < .3 ? 'fan' : '' },
+            svg('circle', { cx: x, cy: GS + 30 + r * 18, r: 6, fill: '#ffcc80' }),
+            svg('rect', { x: x - 6, y: GS + 35 + r * 18, width: 12, height: 6, rx: 3, fill: pick(crowdCols) }));
+          g.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's';
+          sv.append(g);
+        }
+      }
+      // fans holding up signs, cheering the racers on
+      // signs for the other cars by name (in that car's color), and lots of GO RED! for the player
+      const CAR_SIGNS = { [`GO ${MY[1]}!`]: MY[0], 'GO ZOOM!': cars[1].color, 'GO FLASH!': '#43a047', 'GO TURBO!': '#8e24aa', 'GO BOLT!': '#fb8c00' };
+      const CHEERS = [`GO ${MY[1]}!`, `GO ${MY[1]}!`, `GO ${MY[1]}!`, 'GO ZOOM!', 'GO FLASH!', 'GO TURBO!', 'GO BOLT!', 'GO!', 'YAY!', 'WOW', '★★★', 'FAST!', 'WIN!'];
+      let lastCheer = '';
+      for (let x = XL + 40; x < XR; x += rint(70, 110)){
+        const r = rint(0, 2), y = GS + 14 + r * 18;
+        let word; do word = pick(CHEERS); while (word === lastCheer); lastCheer = word;
+        const c = CAR_SIGNS[word] || pick(['#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00']);
+        const w = word.length * 9 + 14;
+        const g = svg('g', { class: 'rcSign' },
+          svg('line', { x1: x, y1: y + 10, x2: x, y2: y + 20, stroke: '#5d4037', 'stroke-width': 2 }),
+          svg('rect', { x: x - w / 2, y: y - 8, width: w, height: 19, rx: 3, fill: '#fff', stroke: c, 'stroke-width': 2.5 }),
+          svg('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: c }, word));
+        g.style.animationDelay = (Math.random() * 1.4).toFixed(2) + 's';
         sv.append(g);
       }
+      for (let x = XL + 40; x < XR; x += 160){
+        sv.append(svg('line', { x1: x, y1: GS, x2: x, y2: GS - 22, stroke: '#455a64', 'stroke-width': 3 }),
+          svg('path', { d: `M${x} ${GS - 22} L${x + 26} ${GS - 16} L${x} ${GS - 10} Z`, fill: pick(crowdCols), class: 'flag' }));
+      }
+      sv.append(svg('rect', { x: XL, y: GS + 92, width: XR - XL, height: TOP - GS - 92, fill: '#66bb6a' }));
     }
-    // fans holding up signs, cheering the racers on
-    // signs for the other cars by name (in that car's color), and lots of GO RED! for the player
-    const CAR_SIGNS = { 'GO RED!': '#e53935', 'GO ZOOM!': '#1e88e5', 'GO FLASH!': '#43a047', 'GO TURBO!': '#8e24aa', 'GO BOLT!': '#fb8c00' };
-    const CHEERS = ['GO RED!', 'GO RED!', 'GO RED!', 'GO ZOOM!', 'GO FLASH!', 'GO TURBO!', 'GO BOLT!', 'GO!', 'YAY!', 'WOW', '★★★', 'FAST!', 'WIN!'];
-    let lastCheer = '';
-    for (let x = XL + 40; x < XR; x += rint(70, 110)){
-      const r = rint(0, 2), y = GS + 14 + r * 18;
-      let word; do word = pick(CHEERS); while (word === lastCheer); lastCheer = word;
-      const c = CAR_SIGNS[word] || pick(['#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00']);
-      const w = word.length * 9 + 14;
-      const g = svg('g', { class: 'rcSign' },
-        svg('line', { x1: x, y1: y + 10, x2: x, y2: y + 20, stroke: '#5d4037', 'stroke-width': 2 }),
-        svg('rect', { x: x - w / 2, y: y - 8, width: w, height: 19, rx: 3, fill: '#fff', stroke: c, 'stroke-width': 2.5 }),
-        svg('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: c }, word));
-      g.style.animationDelay = (Math.random() * 1.4).toFixed(2) + 's';
-      sv.append(g);
+    function drawMoonSky(){
+      // black sky full of stars, the Earth, gray mountains and a moon base where the crowd would be
+      let stars = '';
+      for (let i = 0; i < 160; i++) stars += `<circle cx="${rint(XL, XR)}" cy="${rint(YT, 230)}" r="${pick([1, 1.5, 2, 2.5])}" fill="#fff" opacity="${(0.5 + Math.random() * .5).toFixed(2)}"/>`;
+      sv.innerHTML = `<rect x="${XL}" y="${YT}" width="${XR - XL}" height="${TOP - YT}" fill="#0b1026"/>${stars}
+        <g transform="translate(860 70)"><circle r="44" fill="#1e88e5"/><path d="M-30 -20 q14 -14 30 -6 q8 12 -6 18 q-14 4 -18 16 q-14 -6 -6 -28z M10 10 q16 -4 22 8 q-6 18 -22 14z" fill="#43a047"/><circle r="44" fill="none" stroke="#bbdefb" stroke-width="4" opacity=".6"/></g>
+        <path d="M${XL} 200 L-700 120 L-500 190 L-260 110 L-60 196 L160 124 L380 198 L620 116 L860 196 L1100 130 L1400 190 L1700 120 L${XR} 196 V${TOP} H${XL}Z" fill="#6d6d78"/>
+        <path d="M${XL} 230 Q0 196 500 222 T${XR} 220 V${TOP} H${XL}Z" fill="#9e9ea8"/>`;
+      for (const x of [-300, 300, 700, 1300]) sv.append(svg('g', { transform: `translate(${x} 214)` },
+        svg('path', { d: 'M-46 0 A46 40 0 0 1 46 0 Z', fill: '#e0e0e0', stroke: '#90a4ae', 'stroke-width': 3 }),
+        svg('rect', { x: -10, y: -18, width: 20, height: 18, rx: 4, fill: '#4fc3f7' }),
+        svg('line', { x1: 30, y1: -26, x2: 30, y2: -58, stroke: '#b0bec5', 'stroke-width': 3 }), svg('circle', { cx: 30, cy: -60, r: 5, fill: '#ff5252', class: 'twinkle' })));
     }
-    for (let x = XL + 40; x < XR; x += 160){
-      sv.append(svg('line', { x1: x, y1: GS, x2: x, y2: GS - 22, stroke: '#455a64', 'stroke-width': 3 }),
-        svg('path', { d: `M${x} ${GS - 22} L${x + 26} ${GS - 16} L${x} ${GS - 10} Z`, fill: pick(crowdCols), class: 'flag' }));
+    function drawVolcanoSky(){
+      // a smoky red sky, a volcano throwing out lava behind the start, and dark rocks
+      sv.innerHTML = `<defs><linearGradient id="rcHot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e1a12"/><stop offset=".6" stop-color="#d84315"/><stop offset="1" stop-color="#ffab40"/></linearGradient></defs>
+        <rect x="${XL}" y="${YT}" width="${XR - XL}" height="${TOP - YT}" fill="url(#rcHot)"/>
+        <g fill="#3e2723" opacity=".55" class="nlCloud"><ellipse cx="200" cy="40" rx="120" ry="30"/><ellipse cx="320" cy="22" rx="80" ry="26"/></g>
+        <path d="M40 ${TOP} L220 60 H330 L520 ${TOP}Z" fill="#3e2723"/><path d="M220 60 Q275 34 330 60 L300 104 Q275 88 250 104Z" fill="#ff5722"/>
+        <path d="M262 100 Q236 160 214 ${TOP}" stroke="#ff7043" stroke-width="14" fill="none"/><path d="M290 100 Q320 170 352 ${TOP}" stroke="#ff7043" stroke-width="10" fill="none"/>
+        <path d="M${XL} 210 L-80 170 L200 200 L480 160 L760 204 L1040 168 L1400 206 L${XR} 180 V${TOP} H${XL}Z" fill="#4e342e"/>
+        <path d="M${XL} 236 Q300 216 700 234 T${XR} 230 V${TOP} H${XL}Z" fill="#3e2723"/>`;
+      for (let i = 0; i < 6; i++){
+        const b = svg('circle', { cx: 275 + rint(-24, 24), cy: 62, r: rint(8, 16), fill: pick(['#ff5722', '#ffab00', '#ff7043']), class: 'rcBlob' });
+        b.style.animationDelay = (i * .45).toFixed(2) + 's'; b.style.setProperty('--dx', rint(-120, 160) + 'px'); sv.append(b);
+      }
     }
-    sv.append(svg('rect', { x: XL, y: GS + 92, width: XR - XL, height: TOP - GS - 92, fill: '#66bb6a' }));
     // your place, shown big in the sky
     const badgeWrap = svg('g', { transform: 'translate(70 70)' }), badge = svg('g'); badgeWrap.append(badge);
     const badgeTxt = svg('text', { y: 12, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 900, fill: '#1e286e' }, '');
     badge.append(svg('circle', { r: 52, fill: '#ffd600', stroke: '#fff', 'stroke-width': 6 }), badgeTxt,
       svg('text', { y: 38, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1e286e' }, 'PLACE'));
     // the track and everything beside it scrolls left as the race goes on
-    sv.append(svg('rect', { x: XL, y: TOP, width: XR - XL, height: LANE * 5, fill: '#4a4f5c' }));
-    sv.append(svg('rect', { x: XL, y: TOP + LANE * 5 + 10, width: XR - XL, height: YB - TOP - LANE * 5 - 10, fill: '#66bb6a' }));
+    sv.append(svg('rect', { x: XL, y: TOP, width: XR - XL, height: LANE * 5, fill: look === 'moon' ? '#8f8f99' : look === 'volcano' ? '#2b2b30' : '#4a4f5c' }));
+    sv.append(svg('rect', { x: XL, y: TOP + LANE * 5 + 10, width: XR - XL, height: YB - TOP - LANE * 5 - 10, fill: look === 'moon' ? '#b4b4bd' : look === 'volcano' ? '#3e2723' : '#66bb6a' }));
     const world = svg('g', { class: 'rcScroll' });
-    const curb = y => { for (let x = XL; x < XR + RUN; x += 28) world.append(svg('rect', { x, y, width: 28, height: 10, fill: ((x - XL) / 28) % 2 ? '#fff' : '#e53935' })); };
+    const curb = y => { for (let x = XL; x < XR + RUN; x += 28) world.append(svg('rect', { x, y, width: 28, height: 10, fill: ((x - XL) / 28) % 2 ? '#fff' : look === 'moon' ? '#5c6bc0' : look === 'volcano' ? '#ff6d00' : '#e53935' })); };
     curb(TOP - 10); curb(TOP + LANE * 5);
     for (let i = 1; i < 5; i++) world.append(svg('line', { x1: XL, y1: TOP + i * LANE, x2: XR + RUN, y2: TOP + i * LANE, stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '30 22', opacity: .8 }));
     world.append(svg('rect', { x: START - 6, y: TOP, width: 6, height: LANE * 5, fill: '#fff' }));
+    if (look === 'moon') for (let x = XL; x < XR + RUN; x += rint(90, 200)) world.append(svg('ellipse', { cx: x, cy: TOP + rint(10, LANE * 5 - 10), rx: rint(10, 22), ry: rint(4, 7), fill: '#7a7a84', opacity: .8 }));
+    if (look === 'volcano') for (let x = XL; x < XR + RUN; x += rint(120, 260)) world.append(svg('path', { d: `M${x} ${TOP + rint(10, LANE * 5 - 10)} l18 6 l-10 10 l22 4`, stroke: '#ff6d00', 'stroke-width': 3, fill: 'none', opacity: .7 }));
     // trackside trees and signs (a sign never says the same thing as the sign before it)
     const BY = TOP + LANE * 5 + 10;
     const WORDS = ['+ − × ÷', 'GO!', '1 2 3', 'ZOOM', 'FAST!', 'MATH!', '★★★', 'VROOM'];
@@ -114,7 +151,9 @@ MMG.games.push({
         let word; do word = pick(WORDS); while (word === lastWord); lastWord = word;
         let c; do c = pick(crowdCols.slice(0, 4)); while (c === lastCol); lastCol = c;
         world.append(svg('rect', { x, y: BY + 18, width: 120, height: 40, rx: 6, fill: '#fff', stroke: c, 'stroke-width': 5 }), svg('text', { x: x + 60, y: BY + 46, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: c }, word));
-      } else world.append(svg('rect', { x: x + 66, y: BY + 50, width: 12, height: 36, fill: '#795548' }), svg('circle', { cx: x + 72, cy: BY + 40, r: 28, fill: pick(['#2e7d32', '#388e3c', '#43a047']) }));
+      } else if (look === 'moon') world.append(svg('ellipse', { cx: x + 72, cy: BY + 60, rx: 44, ry: 13, fill: '#9a9aa4' }), svg('ellipse', { cx: x + 72, cy: BY + 57, rx: 36, ry: 9, fill: '#85858f' }));
+      else if (look === 'volcano') world.append(svg('path', { d: `M${x + 36} ${BY + 80} L${x + 52} ${BY + 34} L${x + 84} ${BY + 26} L${x + 108} ${BY + 80} Z`, fill: '#212121' }), svg('path', { d: `M${x + 56} ${BY + 50} L${x + 70} ${BY + 64} L${x + 84} ${BY + 46}`, stroke: '#ff6d00', 'stroke-width': 4, fill: 'none', class: 'twinkle' }));
+      else world.append(svg('rect', { x: x + 66, y: BY + 50, width: 12, height: 36, fill: '#795548' }), svg('circle', { cx: x + 72, cy: BY + 40, r: 28, fill: pick(['#2e7d32', '#388e3c', '#43a047']) }));
     }
     sv.append(world);
     // the finish line waits off to the right, then slides in over the second half of the race
@@ -132,9 +171,30 @@ MMG.games.push({
     }
     const fx = svg('g'); // speed lines and exhaust sit under the cars
     sv.append(fx);
+    // volcano: a wall of lava creeps in from the left as the race goes on
+    let lava = null;
+    if (look === 'volcano'){
+      lava = svg('g', { class: 'rcLava' });
+      lava.append(svg('path', { d: `M${XL} ${TOP - 40} H-20 Q20 ${TOP + 40} -10 ${TOP + 120} Q30 ${TOP + 200} -10 ${TOP + 280} Q30 ${TOP + 360} -10 ${TOP + 440} Q20 ${TOP + 480} -20 ${YB} H${XL}Z`, fill: '#ff5722' }),
+        svg('path', { d: `M-40 ${TOP} Q-10 ${TOP + 60} -36 ${TOP + 120} Q-6 ${TOP + 200} -36 ${TOP + 280} Q-6 ${TOP + 360} -36 ${TOP + 440}`, stroke: '#ffd54f', 'stroke-width': 10, fill: 'none', opacity: .8 }),
+        svg('path', { d: `M-80 ${TOP + 30} q14 -10 28 0 M-120 ${TOP + 180} q14 -10 28 0 M-90 ${TOP + 330} q14 -10 28 0`, stroke: '#ffeb3b', 'stroke-width': 5, fill: 'none' }));
+      sv.append(lava);
+    }
+    function lavaTo(t){ if (lava){ lava.style.transition = 'transform 1s ease-in-out'; lava.style.transform = `translateX(${10 + 150 * t}px)`; } }
+    // volcano: every wrong answer leaves a scorch mark, a crack or more smoke on your car
+    const dmg = svg('g'); let hurt = 0;
+    function damage(){
+      hurt++;
+      const spots = [[-40, -4, 'scorch'], [20, 2, 'crack'], [-6, -16, 'scorch'], [44, -4, 'scorch'], [-20, 6, 'crack'], [6, -6, 'scorch']];
+      const [x, y, kind] = spots[(hurt - 1) % spots.length];
+      if (kind === 'scorch') dmg.append(svg('ellipse', { cx: x, cy: y, rx: 14, ry: 8, fill: 'rgba(25,15,5,.8)' }), svg('ellipse', { cx: x - 3, cy: y - 2, rx: 6, ry: 3, fill: 'rgba(255,120,0,.55)' }));
+      else dmg.append(svg('path', { d: `M${x - 10} ${y - 6} l6 6 l-4 4 l8 6`, stroke: '#111', 'stroke-width': 4, fill: 'none', 'stroke-linejoin': 'round' }));
+      if (hurt === 1 || hurt === 3 || hurt === 5){ const sm = svg('g', { class: 'rcSmoke' }); for (let j = 0; j < 3; j++){ const c = svg('circle', { cx: -50, cy: -14, r: 10 + j * 4, fill: '#bdbdbd' }); c.style.animationDelay = j * .3 + 's'; sm.append(c); } dmg.append(sm); }
+    }
     const laneY = c => TOP + c.lane * LANE + LANE / 2 + 2;
     const xOf = c => START + c.pos * (END - START) - 60;
     const carG = cars.map(c => { const g = raceCar(c.color, c.name, c.num, c.you); sv.append(g); return g; });
+    carG[0].append(dmg);
     // start lights
     const lights = [];
     const gantry = svg('g', { transform: `translate(${W / 2 - 110} ${TOP + 40})` },
@@ -143,11 +203,31 @@ MMG.games.push({
     const goText = svg('text', { x: W / 2, y: TOP + 220, 'text-anchor': 'middle', 'font-size': 110, 'font-weight': 900, fill: '#ffd600', stroke: '#1e286e', 'stroke-width': 6, 'paint-order': 'stroke', opacity: 0 }, 'GO!');
     sv.append(gantry, goText);
 
+    const lastXY = [];
     function place(animate){
       cars.forEach((c, i) => {
+        const x = c.x ?? xOf(c), y = laneY(c), to = `translate(${x}px, ${y}px) scale(1.2)`;
+        const from = lastXY[i]; lastXY[i] = [x, y];
+        if (look === 'moon' && animate && from && Math.abs(from[0] - x) > 1){
+          // a slow hop: up and over, then a soft little bounce on landing
+          const mx = (from[0] + x) / 2, top = y - 70 - Math.min(60, Math.abs(x - from[0]) * .4);
+          carG[i].style.transition = 'none';
+          carG[i].animate([
+            { transform: `translate(${from[0]}px, ${y}px) scale(1.2)`, easing: 'ease-out' },
+            { transform: `translate(${mx}px, ${top}px) scale(1.2) rotate(-7deg)`, easing: 'ease-in' },
+            { transform: `translate(${x}px, ${y}px) scale(1.2) rotate(3deg)`, offset: .86, easing: 'ease-out' },
+            { transform: `translate(${x}px, ${y - 10}px) scale(1.2)`, offset: .93, easing: 'ease-in' },
+            { transform: to }], { duration: 1500 });
+          carG[i].style.transform = to;
+          later(() => moonDust(x, y), 1290);
+          return;
+        }
         carG[i].style.transition = animate ? 'transform .9s ease-in-out' : 'none';
-        carG[i].style.transform = `translate(${c.x ?? xOf(c)}px, ${laneY(c)}px) scale(1.2)`;
+        carG[i].style.transform = to;
       });
+    }
+    function moonDust(x, y){
+      for (const d of [-1, 1]){ const p = svg('circle', { cx: x + d * 30, cy: y + 26, r: 10, fill: '#cfcfd6', class: 'puff' }); fx.append(p); later(() => p.remove(), 1000); }
     }
     function moving(i, on){ carG[i].classList.toggle('moving', on); }
     function puff(c){
@@ -200,7 +280,7 @@ MMG.games.push({
       k++;
       const right = v === prob.ans;
       if (right){ correct++; cheer(pick(['good', 'good', 'great'])); }
-      else { toast(`${prob.text} = ${prob.ans}`, 'try', 1600); Sound.play('bad'); }
+      else { toast(`${prob.text} = ${prob.ans}`, 'try', 1600); Sound.play('bad'); if (look === 'volcano') damage(); }
       const t = k / Q;
       cars.forEach((c, i) => {
         const before = c.pos;
@@ -210,7 +290,7 @@ MMG.games.push({
       });
       place(true);
       if (right){ later(() => speedLines(cars[0]), 350); flame(); }
-      scroll(t, true);
+      scroll(t, true); lavaTo(t);
       later(showPlace, 950);
       if (k >= Q) later(finishRace, 1200); else later(ask, 1100);
     }
@@ -237,6 +317,7 @@ MMG.games.push({
           svg('text', { x: cx, y: base - h + 60, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 900, fill: '#1e286e' }, String(place)));
         const c = order[place - 1];
         const car = raceCar(c.color, c.name, c.num, c.you);
+        if (c.you) car.append(dmg.cloneNode(true));
         car.setAttribute('transform', `translate(${cx} ${base - h - 28})`);
         g.append(car);
       }
@@ -261,7 +342,7 @@ MMG.games.push({
         ctx.finish(stars, `You got ${correct} of ${Q} right (${Math.round(pct * 100)}%) and came in ${word} place!${extra}`);
       }, 3200);
     }
-    place(false); scroll(0, false); showPlace(); Music.setRate(0.8); countdown();
+    place(false); scroll(0, false); showPlace(); if (lava) lava.style.transform = 'translateX(10px)'; Music.setRate(0.8); countdown();
     return () => timers.forEach(clearTimeout);
   },
 });

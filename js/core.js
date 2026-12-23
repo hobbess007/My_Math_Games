@@ -27,6 +27,8 @@ function svg(tag, attrs, ...kids){
 }
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+// true on phones (short side under 520px); tablets are never matched
+const isPhone = () => matchMedia('(max-width:520px),(max-height:520px)').matches;
 function shuffle(arr){ for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = n => n.toLocaleString('en-US');

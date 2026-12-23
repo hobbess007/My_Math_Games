@@ -54,24 +54,28 @@ MMG.games.push({
     const vals = sol.map((v, i) => given.has(i) ? v : null);
     let sel = null, mistakes = 0;
 
+    // Star Shop colors: [honey top, honey bottom, empty cell, edge, finished top, finished bottom]
+    const sk = Shop.skin('honeycomb');
+    const HC = { blue: ['#81d4fa', '#0288d1', '#e8f6ff', '#0277bd', '#e1f5fe', '#4fc3f7'], pink: ['#f8bbd0', '#ec407a', '#fff0f6', '#c2185b', '#fce4ec', '#f48fb1'], mint: ['#b9f6ca', '#00c853', '#effff4', '#00a152', '#e8ffd0', '#76e04a'] }[sk.color]
+      || ['#ffd54f', '#ffa000', '#fff6d6', '#c78a00', '#fff176', '#ffb300'];
     const S = 60, W = Math.sqrt(3) * S; // pointy-top hexes
     const vbW = W * cols + W / 2 + 8, vbH = S * 1.5 * (rows - 1) + 2 * S + 8;
     const sv = svg('svg', { viewBox: `-4 -4 ${vbW} ${vbH}`, style: 'width:100%;height:100%;max-height:100%' });
     const center = i => { const r = Math.floor(i / cols), c = i % cols; return [W / 2 + c * W + (r % 2 ? W / 2 : 0), S + r * S * 1.5]; };
     const hexPts = (x, y) => [0, 1, 2, 3, 4, 5].map(k => { const a = Math.PI / 180 * (60 * k - 30); return `${x + (S - 3) * Math.cos(a)},${y + (S - 3) * Math.sin(a)}`; }).join(' ');
-    sv.innerHTML = '<defs><linearGradient id="hcHoney" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54f"/><stop offset="1" stop-color="#ffa000"/></linearGradient>'
-      + '<linearGradient id="hcGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset="1" stop-color="#ffb300"/></linearGradient></defs>';
+    sv.innerHTML = `<defs><linearGradient id="hcHoney" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HC[0]}"/><stop offset="1" stop-color="${HC[1]}"/></linearGradient>`
+      + `<linearGradient id="hcGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HC[4]}"/><stop offset="1" stop-color="${HC[5]}"/></linearGradient></defs>`;
     const cells = [];
     for (let i = 0; i < N; i++){
       const [x, y] = center(i);
-      const poly = svg('polygon', { points: hexPts(x, y), fill: given.has(i) ? 'url(#hcHoney)' : '#fff6d6', stroke: '#c78a00', 'stroke-width': 4 });
+      const poly = svg('polygon', { points: hexPts(x, y), fill: given.has(i) ? 'url(#hcHoney)' : HC[2], stroke: HC[3], 'stroke-width': 4 });
       const txt = svg('text', { x, y: y + 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': String(sol[i]).length > 3 ? 26 : 32, 'font-weight': 700, fill: given.has(i) ? '#1e286e' : '#2b7de9' }, given.has(i) ? fmt(sol[i]) : '');
       const gr = svg('g', { style: given.has(i) ? '' : 'cursor:pointer', onclick: () => select(i) }, poly, txt);
       cells.push({ poly, txt }); sv.append(gr);
     }
     // a bee that flies to whichever hexagon is picked
     const bee = svg('g', { class: 'hcBee' });
-    bee.innerHTML = ART.bee.replace('<svg ', '<svg x="-34" y="-25" width="68" height="50" ');
+    bee.innerHTML = (sk.look === 'butterfly' ? ART.butterfly : ART.bee).replace('<svg ', '<svg x="-34" y="-25" width="68" height="50" ');
     sv.append(bee);
     function beeTo(i, fast){
       const [x, y] = center(i);
@@ -100,7 +104,7 @@ MMG.games.push({
         if (!given.has(i)){
           c.txt.textContent = vals[i] == null ? '' : fmt(vals[i]);
           c.txt.setAttribute('font-size', String(vals[i] ?? '').length > 3 ? 26 : 32);
-          c.poly.setAttribute('fill', i === sel ? '#bfe0ff' : bad.has(i) ? '#ffd2d2' : '#fff6d6');
+          c.poly.setAttribute('fill', i === sel ? '#bfe0ff' : bad.has(i) ? '#ffd2d2' : HC[2]);
           c.txt.setAttribute('fill', bad.has(i) ? '#dc323c' : '#2b7de9');
         }
       }

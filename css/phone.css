@@ -1,0 +1,81 @@
+/* ===== Phones only =====
+   Every rule here sits inside a media query that matches only when the
+   screen's short side is under 520px, so tablets look exactly as before. */
+@media (max-width:520px),(max-height:520px){
+  /* slimmer top bar: back, score, music and help only */
+  #game > .bar{padding:6px 8px;gap:6px}
+  #game > .bar button.icon{min-width:44px;min-height:44px;font-size:20px;padding:2px 8px;border-radius:14px}
+  #game > .bar #gameTitle,#game > .bar #gameLevel{display:none}
+  #game > .bar .pill{font-size:16px;padding:5px 10px;border-radius:14px}
+  #stage .play{padding-top:60px}
+  .play{gap:8px;padding:8px}
+  .play .side{gap:8px}
+  button{min-height:44px;border-radius:14px}
+  .keypad{grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px}
+  .keypad button{min-height:46px;font-size:22px;padding:2px}
+  .prompt{font-size:22px;padding:6px 12px;min-width:0}
+  .answer{min-height:48px;font-size:26px;min-width:100px}
+}
+
+/* ----- Cross Stitch: square frame filling the space, compact spools ----- */
+@media (max-width:520px),(max-height:520px){
+  .csHoop{border-radius:14px;box-shadow:0 0 0 5px #d7a86e,0 0 0 8px #8a5a30,0 6px 0 8px rgba(60,30,10,.3)}
+  .csClasp,.csCushion,.csBtn1,.csBtn2,.csBtn3,.csScissors{display:none}
+  .theme-stitch .stitchGrid{margin-top:0!important;gap:2px!important}
+  .theme-stitch .cell{padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1!important;font-weight:700}
+  .csRest{display:block}
+  .theme-stitch .side > div:last-child{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important;gap:6px!important;max-width:none!important}
+  .theme-stitch .csSw{min-height:58px!important;font-size:22px!important;padding:2px 4px;gap:0}
+  .theme-stitch .csSpool{width:38px;height:26px}
+  .theme-stitch .side .prompt{font-size:15px!important}
+  .csNeedle{width:60px;height:60px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #stage.theme-stitch .play{padding-top:8px}
+  .theme-stitch .play .side{padding-top:52px;justify-content:flex-start}
+}
+
+/* ----- Target Number: smaller arrows and target so it all fits ----- */
+@media (max-width:520px),(max-height:520px){
+  .tgTitle{font-size:15px;padding:3px 10px}
+  .tgLeft{gap:8px}
+  .tgCards{gap:8px}
+  button.tgArrow{min-width:96px;min-height:50px;font-size:28px;padding:2px 22px 2px 32px}
+  button.tgArrow .fl{left:6px;top:10px;bottom:10px;width:14px}
+  button.tgArrow .tip{right:-12px;border-width:12px;border-left-width:14px}
+  button.tgShield{width:54px;height:54px;font-size:28px}
+  .tgWork{min-height:0;font-size:20px;padding:0 12px;border-width:4px}
+  .tgTools button{min-height:40px;font-size:15px;padding:4px 10px}
+  .tgHits{font-size:22px}
+  .tgFace span{font-size:min(8vmin,40px)}
+}
+@media (orientation:portrait) and (max-width:520px){
+  .tgPlay{padding:58px 0 0!important}
+  .tgRight{padding-bottom:3vh}
+  .tgFace{width:min(24vh,58vw)!important}
+  .tgLegs{height:30px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #stage .tgPlay{padding:56px 8px 0}
+  .tgFace{width:min(40vh,40vw)}
+  .tgLegs{height:min(9vh,40px)}
+}
+
+/* ----- Number Line: Dig button tucked in a corner when the phone lies flat ----- */
+@media (max-width:520px),(max-height:520px){
+  button.nlDig{min-height:52px!important;font-size:24px!important;min-width:180px!important}
+  .nlPlay{padding:58px 4px 10px!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .nlPlay > div:last-child{position:absolute!important;right:10px;top:58px}
+  .nlPlay{padding:56px 4px 4px!important}
+  button.nlDig{min-width:140px!important}
+}
+
+/* ----- Menu: shorter tiles when the phone lies flat ----- */
+@media (orientation:landscape) and (max-height:520px){
+  #home .tile .nm{font-size:15px;white-space:nowrap;padding:1px 8px}
+  #home .tile{padding-bottom:6px;gap:3px;border-radius:18px}
+  #home .tile .st{font-size:12px;padding:0 8px}
+  #home .tiles{gap:10px;padding:4px 14px 12px}
+}

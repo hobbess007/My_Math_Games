@@ -105,7 +105,12 @@ MMG.games.push({
         n.innerHTML = `<svg viewBox="0 0 20 20" class="csX"><g stroke-linecap="round"><path d="M3 3 L17 17" stroke="rgba(0,0,0,.25)" stroke-width="6.5"/><path d="M3 3 L17 17" stroke="${col}" stroke-width="5"/><path d="M17 3 L3 17" stroke="rgba(0,0,0,.25)" stroke-width="6.5"/><path d="M17 3 L3 17" stroke="${col}" stroke-width="5"/><path d="M5 4.5 L15.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M15 4.5 L4.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></g></svg>`;
         n.style.background = 'transparent'; n.classList.add('csDone');
         n.style.boxShadow = 'none';
-      } else { n.textContent = c.p.text.replace(' ', '').replace(' ', ''); }
+      } else {
+        // first number, then the rest; on phones the rest drops to a second line so it fits the bigger square
+        const t = c.p.text, i = t.indexOf(' ');
+        if (!isPhone()) n.textContent = t.replace(' ', '').replace(' ', '');
+        else { n.textContent = ''; n.append(t.slice(0, i), el('span', { class: 'csRest' }, t.slice(i).replace(/ /g, ''))); }
+      }
     }
     cells.forEach((c, i) => paintCell(c, nodes[i]));
     function tap(c, n){
@@ -128,6 +133,15 @@ MMG.games.push({
     }
     function resize(){
       const r = board.getBoundingClientRect();
+      if (isPhone()){
+        // phones: a square frame that fills the space, so every answer is big enough to read and tap
+        const d = Math.floor(Math.min(r.width - 12, r.height - 12));
+        hoop.style.width = hoop.style.height = d + 'px';
+        const s = d - 10;
+        grid.style.width = grid.style.height = s + 'px';
+        grid.style.fontSize = Math.max(12, Math.floor(s / 10 * .36)) + 'px';
+        return;
+      }
       const d = Math.floor(Math.min(r.width - 60, r.height - 90));
       hoop.style.width = hoop.style.height = d + 'px';
       const s = Math.floor(d * .7);

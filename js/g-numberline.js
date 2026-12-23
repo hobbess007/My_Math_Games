@@ -13,10 +13,18 @@ MMG.games.push({
 
     const W = 1000, H = 600, X0 = 120, X1 = 880, Y = 390;
     const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', style: 'width:100%;height:100%;touch-action:none;display:block;overflow:visible' });
-    const digBtn = el('button', { class: 'go', style: { fontSize: '30px', minWidth: '240px', minHeight: '70px' }, onclick: drop }, '⛏️ Dig!');
-    stage.append(el('div', { class: 'play', style: { flexDirection: 'column', gap: '8px', padding: '80px 8px 12px' } },
+    const digBtn = el('button', { class: 'go nlDig', style: { fontSize: '30px', minWidth: '240px', minHeight: '70px' }, onclick: drop }, '⛏️ Dig!');
+    stage.append(el('div', { class: 'play nlPlay', style: { flexDirection: 'column', gap: '8px', padding: '80px 8px 12px' } },
       el('div', { class: 'board' }, sv),
       el('div', { style: { display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 } }, digBtn)));
+
+    // phones: crop the empty sky and sea so the island and its numbers are bigger
+    const board = sv.parentNode;
+    const fitView = () => {
+      const r = board.getBoundingClientRect();
+      sv.setAttribute('viewBox', !isPhone() ? `0 0 ${W} ${H}` : r.height > r.width ? '70 96 860 424' : '30 96 940 424');
+    };
+    new ResizeObserver(fitView).observe(board); fitView();
 
     const toX = v => X0 + (v - lo) / (hi - lo) * (X1 - X0);
     const toV = x => lo + clamp((x - X0) / (X1 - X0), 0, 1) * (hi - lo);
@@ -49,6 +57,14 @@ MMG.games.push({
         </g>`).join('')}
       <g fill="#7cb342">${[200, 330, 470, 610, 760].map(x => `<path d="M${x} ${Y - 60} l6 -16 l4 14 l6 -12 l2 14 z"/>`).join('')}</g>`;
     sv.append(scene);
+    // Star Shop: snowy island
+    const sk = Shop.skin('numberline');
+    if (sk.look === 'snow'){
+      scene.innerHTML = scene.innerHTML.replace(/#f3d58e/g, '#fbfdff').replace(/#e5c070/g, '#cfe3f2').replace(/#7cb342/g, '#ffffff')
+        .replace('stop-color="#7fd0ff"', 'stop-color="#9cc3e6"').replace('stop-color="#c9ecff"', 'stop-color="#e8f3fc"').replace(/#ffd54f/g, '#fffde7')
+        + Array.from({ length: 40 }, (_, i) => `<circle class="nlSnow" cx="${(i * 137) % 1000}" cy="${(i * 71) % 330}" r="${2 + i % 3}" fill="#fff" opacity=".9"/>`).join('');
+    }
+    const FLAG = { blue: ['#1e88e5', '#0d3c75'], purple: ['#8e24aa', '#4a148c'], gold: ['#ffb300', '#a86b00'] }[sk.color] || ['#e53935', '#8e1b1b'];
     const lineG = svg('g'), markG = svg('g'), topG = svg('g');
     sv.append(lineG, markG, topG);
     sv.append(svg('rect', { x: X0 - 50, y: Y - 160, width: X1 - X0 + 100, height: 260, fill: 'transparent' }));
@@ -120,7 +136,7 @@ MMG.games.push({
         flagG.append(svg('g', { class: locked || !dropIn ? '' : 'nlFlag' },
           svg('ellipse', { cx: 0, cy: 4, rx: 16, ry: 5, fill: 'rgba(0,0,0,.25)' }),
           svg('line', { x1: 0, y1: 4, x2: 0, y2: -120, stroke: '#5d4037', 'stroke-width': 7, 'stroke-linecap': 'round' }),
-          svg('path', { d: 'M3 -120 Q36 -132 66 -116 Q46 -102 66 -86 Q36 -98 3 -90 Z', fill: '#e53935', stroke: '#8e1b1b', 'stroke-width': 2 }),
+          svg('path', { d: 'M3 -120 Q36 -132 66 -116 Q46 -102 66 -86 Q36 -98 3 -90 Z', fill: FLAG[0], stroke: FLAG[1], 'stroke-width': 2 }),
           svg('circle', { cx: 0, cy: -122, r: 7, fill: '#ffd600' }),
           answer != null ? svg('text', { x: 0, y: 140, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#fff', stroke: '#8e1b1b', 'stroke-width': 5, 'paint-order': 'stroke' }, `your flag: ${fmt(Math.round(pin))}`) : null));
         dropIn = false;
