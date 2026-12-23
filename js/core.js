@@ -113,7 +113,7 @@ try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschang
 /* Spoken feedback. Fixed praise lines play recorded clips (audio/voice/*.mp3) in one natural voice.
    Lines with changing numbers, like "6 × 7 = 42", use the device's text-to-speech.
    Pass an array to say several lines in a row. */
-const VOICE_CLIPS = new Set(["awesome", "amazing", "super-star", "fantastic", "wow", "perfect", "great-job", "nice-work", "well-done", "good-thinking", "nice-try", "almost", "keep-going", "try-again", "good-effort", "check-the-red-boxes", "not-quite-check-the-red-ones", "something-does-not-fit-yet", "check-the-red-bricks", "bullseye", "right-on", "amazing-estimate", "great-estimate", "so-close", "nice-one", "good-try-see-where-it-goes", "right-on-target", "perfect-shot", "too-heavy", "too-light", "you-made-a-heart", "you-made-a-house", "you-made-a-tree", "you-made-a-sword", "you-made-a-diamond", "you-made-a-race-car", "you-made-a-rocket", "you-made-an-apple", "you-made-a-sun"]);
+const VOICE_CLIPS = new Set(["awesome", "amazing", "super-star", "fantastic", "wow", "perfect", "great-job", "nice-work", "well-done", "good-thinking", "nice-try", "almost", "keep-going", "try-again", "good-effort", "check-the-red-boxes", "not-quite-check-the-red-ones", "something-does-not-fit-yet", "check-the-red-bricks", "bullseye", "right-on", "amazing-estimate", "great-estimate", "so-close", "nice-one", "good-try-see-where-it-goes", "right-on-target", "perfect-shot", "too-heavy", "too-light", "you-made-a-heart", "you-made-a-house", "you-made-a-tree", "you-made-a-sword", "you-made-a-diamond", "you-made-a-race-car", "you-made-a-rocket", "you-made-an-apple", "you-made-a-sun"].concat(typeof END_CLIPS !== 'undefined' ? END_CLIPS : []));
 const clipSlug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const clipCache = {};
 let sayToken = 0, sayAudio = null;
@@ -133,10 +133,15 @@ function say(parts){
     if (VOICE_CLIPS.has(slug)){
       const a = clipCache[slug] || (clipCache[slug] = new Audio(`audio/voice/${slug}.mp3`));
       a.currentTime = 0; sayAudio = a;
-      a.onended = next; a.onerror = next;
-      a.play().catch(next);
+      let fell = false; const fallback = () => { if (!fell){ fell = true; tts(text); } };   // clip not saved yet and no internet: use the tablet's voice
+      a.onended = next; a.onerror = fallback;
+      a.play().catch(fallback);
       return;
     }
+    tts(text);
+  };
+  const tts = text => {
+    if (my !== sayToken) return;
     try {
       const u = new SpeechSynthesisUtterance(text);
       const v = bestVoice();

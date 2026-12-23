@@ -69,7 +69,7 @@ function startGame(g, level, opt = {}){
   const ctx = {
     level, opt,
     info: t => { $('gameInfo').textContent = t; },
-    finish: (stars, msg) => showResult(g, level, stars, msg),
+    finish: (stars, msg, spoken) => showResult(g, level, stars, msg, spoken),
   };
   $('stage').className = 'theme-' + g.id;
   decorate($('stage'), g.id);
@@ -79,14 +79,14 @@ function startGame(g, level, opt = {}){
   if (!Store.get('seenHelp', {})[g.id]){ const s = Store.get('seenHelp', {}); s[g.id] = 1; Store.set('seenHelp', s); showHelp(); }
 }
 
-function showResult(g, level, stars, msg){
+function showResult(g, level, stars, msg, spoken){
   stars = clamp(stars, 1, 3);
   Stars.add(g.id, stars);
   $('rStars').innerHTML = '★'.repeat(stars) + `<span class="off">${'★'.repeat(3 - stars)}</span>`;
   $('rTitle').textContent = stars === 3 ? 'Awesome!' : stars === 2 ? 'Great job!' : 'Good effort!';
   $('rMsg').textContent = msg || '';
   $('result').hidden = false;
-  Sound.play('great'); say([$('rTitle').textContent, msg]);
+  Sound.play('great'); say([$('rTitle').textContent, spoken || msg]);
 }
 
 let updateReady = false;

@@ -122,7 +122,7 @@ MMG.games.push({
       cheerAt = centerOf(sv); cheer('great');
       // the bee flies the whole path in counting order, turning each hexagon gold
       path.forEach((cell, k) => setTimeout(() => { beeTo(cell, true); cells[cell].poly.setAttribute('fill', 'url(#hcGold)'); cells[cell].txt.setAttribute('fill', '#5d3a00'); }, 150 * k));
-      setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You counted by ${step}s all the way to ${fmt(startVal + (N - 1) * step)}!`), 150 * N + 700);
+      setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You counted by ${step}s all the way to ${fmt(startVal + (N - 1) * step)}!`, `You counted by ${step}s all the way!`), 150 * N + 700);
     }
     ctx.cheat = () => { for (let i = 0; i < N; i++) vals[i] = sol[i]; check(); };
     ctx.info(`${N} hexagons`);

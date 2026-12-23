@@ -71,15 +71,12 @@ function decorate(stage, id){
   } else if (id === 'honeycomb'){
     add(ART.drips, { left: 0, top: 0, width: '100%', height: '46px' });
     for (let i = 0; i < 4; i++){ const b = add(ART.bee, {}, 'bee'); b.style.animationDelay = `-${i * 4}s`; }
-  } else if (id === 'stitch'){
-    add(ART.needle, { right: '8px', top: '8px', width: '110px' });
-    add(ART.spool, { left: '10px', bottom: '10px', width: '64px' });
   } else if (id === 'crossword'){
     add(ART.pencil, { left: '70px', bottom: '14px', width: '200px', transform: 'rotate(-8deg)' });
   } else if (id === 'pyramid'){
     add(ART.desert, { left: 0, right: 0, bottom: 0, height: '100%' });
   } else if (id === 'kenken'){
-    add(ART.chest, { right: '3%', top: '2%', width: 'min(230px,22vw)' }, 'kkChest');
+    add(ART.chest, { right: '3%', top: '78px', width: 'min(200px,20vw)' }, 'kkChest');
     ['#ab47bc', '#29b6f6', '#66bb6a', '#ef5350', '#ffca28'].forEach((c, i) =>
       add(ART.gem(c), { width: '46px', left: i % 2 ? 'auto' : `${10 + i * 6}px`, right: i % 2 ? `${10 + i * 6}px` : 'auto', top: `${8 + i * 18}%`, opacity: .9 }));
   } else if (id === 'match'){

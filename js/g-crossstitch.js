@@ -54,16 +54,37 @@ MMG.games.push({
     const todo = () => cells.filter(c => !c.bg && !c.done).length;
 
     const grid = el('div', { class: 'stitchGrid', style: { display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: '3px', background: '#e7dcc4', padding: '6px', borderRadius: '14px' } });
-    const board = el('div', { class: 'board' }, grid);
+    // a round wooden embroidery hoop holds the fabric
+    const hoop = el('div', { class: 'csHoop' }, el('div', { class: 'csClasp' }), grid);
+    const board = el('div', { class: 'board' }, hoop);
+    const needle = el('div', { class: 'csNeedle' });
+    needle.innerHTML = '<svg viewBox="0 0 120 120"><path d="M14 106 L100 20" stroke="#90a4ae" stroke-width="6" stroke-linecap="round"/><path d="M14 106 L100 20" stroke="#eceff1" stroke-width="2" stroke-linecap="round"/><ellipse cx="94" cy="26" rx="4" ry="9" transform="rotate(45 94 26)" fill="none" stroke="#78909c" stroke-width="3"/><path class="thr" d="M94 26 C120 40 96 70 116 96" fill="none" stroke-width="4" stroke-linecap="round"/></svg>';
     const swatches = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '10px', width: '100%', maxWidth: '320px' } });
     const swBtns = {};
     for (const k of letters){
-      swBtns[k] = el('button', { style: { flexDirection: 'column', fontSize: '28px', minHeight: '84px' }, onclick: () => { color = k; Sound.play('tap'); paintSwatches(); } },
-        el('span', { style: { width: '44px', height: '26px', borderRadius: '8px', background: pic.pal[k], boxShadow: 'inset 0 0 0 2px rgba(0,0,0,.2)' } }), String(targets[k]));
+      // each color is a spool of thread
+      const spool = el('span', { class: 'csSpool' });
+      spool.innerHTML = `<svg viewBox="0 0 60 44"><rect x="4" y="2" width="52" height="7" rx="3" fill="#c4935a"/><rect x="4" y="35" width="52" height="7" rx="3" fill="#c4935a"/><rect x="10" y="9" width="40" height="26" fill="${pic.pal[k]}"/><path d="M10 15H50M10 21H50M10 27H50" stroke="rgba(0,0,0,.18)" stroke-width="2"/><path d="M10 12H50" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>`;
+      swBtns[k] = el('button', { class: 'csSw', style: { flexDirection: 'column', fontSize: '28px', minHeight: '92px' }, onclick: () => { color = k; Sound.play('tap'); paintSwatches(); needleColor(); } },
+        spool, String(targets[k]));
       swatches.append(swBtns[k]);
     }
     const tip = el('div', { class: 'prompt', style: { fontSize: '20px' } }, 'Pick a color, then tap its answers');
+    // sewing table odds and ends around the edges
+    const table = el('div', { class: 'scene csTable' });
+    table.innerHTML = `<div class="csTape"></div>
+      <svg class="csBtn1" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#ef5350"/><circle cx="20" cy="20" r="13" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="2"/><g fill="#b71c1c"><circle cx="15" cy="15" r="3"/><circle cx="25" cy="15" r="3"/><circle cx="15" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></g></svg>
+      <svg class="csBtn2" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#42a5f5"/><g fill="#0d47a1"><circle cx="16" cy="20" r="3"/><circle cx="24" cy="20" r="3"/></g></svg>
+      <svg class="csBtn3" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#ffca28"/><g fill="#e65100"><circle cx="15" cy="15" r="3"/><circle cx="25" cy="15" r="3"/><circle cx="15" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></g></svg>
+      <svg class="csCushion" viewBox="0 0 100 90"><ellipse cx="50" cy="56" rx="44" ry="30" fill="#e53935"/><path d="M50 26 V86 M14 44 Q50 70 86 44" stroke="#b71c1c" stroke-width="3" fill="none"/><path d="M40 28 l10 -10 l10 10 l-10 4z" fill="#43a047"/><g stroke="#90a4ae" stroke-width="3"><line x1="30" y1="40" x2="22" y2="10"/><line x1="66" y1="42" x2="78" y2="12"/></g><circle cx="22" cy="10" r="5" fill="#ffd600"/><circle cx="78" cy="12" r="5" fill="#1e88e5"/></svg>
+      <svg class="csScissors" viewBox="0 0 120 70"><g fill="none" stroke="#e91e63" stroke-width="8"><circle cx="20" cy="18" r="13"/><circle cx="20" cy="52" r="13"/></g><path d="M31 24 L112 44 L108 48 L30 30Z M31 46 L112 26 L108 22 L30 40Z" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><circle cx="62" cy="35" r="4" fill="#546e7a"/></svg>`;
+    stage.append(table, needle);
     stage.append(el('div', { class: 'play' }, board, el('div', { class: 'side' }, tip, swatches)));
+    function needleColor(){ needle.querySelector('.thr').setAttribute('stroke', pic.pal[color]); }
+    function needleTo(n){
+      const r = n.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      needle.style.transform = `translate(${r.left - sr.left + r.width * .5}px, ${r.top - sr.top + r.height * .5 - 70}px)`;
+    }
 
     function paintSwatches(){
       for (const k of letters) swBtns[k].style.outline = k === color ? '5px solid #1e286e' : 'none';
@@ -78,8 +99,11 @@ MMG.games.push({
     function paintCell(c, n){
       if (c.bg) return;
       if (c.done){
+        // a real cross stitch: two strands of thread crossing in an X
         n.textContent = '';
-        n.style.background = `linear-gradient(45deg,transparent 42%,rgba(255,255,255,.35) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,rgba(0,0,0,.12) 42% 58%,transparent 58%),${pic.pal[c.k]}`;
+        const col = pic.pal[c.k];
+        n.innerHTML = `<svg viewBox="0 0 20 20" class="csX"><g stroke-linecap="round"><path d="M3 3 L17 17" stroke="rgba(0,0,0,.25)" stroke-width="6.5"/><path d="M3 3 L17 17" stroke="${col}" stroke-width="5"/><path d="M17 3 L3 17" stroke="rgba(0,0,0,.25)" stroke-width="6.5"/><path d="M17 3 L3 17" stroke="${col}" stroke-width="5"/><path d="M5 4.5 L15.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M15 4.5 L4.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></g></svg>`;
+        n.style.background = 'transparent'; n.classList.add('csDone');
         n.style.boxShadow = 'none';
       } else { n.textContent = c.p.text.replace(' ', '').replace(' ', ''); }
     }
@@ -87,12 +111,13 @@ MMG.games.push({
     function tap(c, n){
       if (c.done) return;
       if (c.p.ans === targets[color]){
-        c.done = true; paintCell(c, n); pop(n); Sound.play('good');
+        c.done = true; paintCell(c, n); needleTo(n); n.classList.add('csNew'); Sound.play('good');
         const left = todo();
         ctx.info(`${left} left`);
         if (left === 0){
           cheer('great', `You made ${an(pic.name)}!`);
           grid.style.gap = '0'; nodes.forEach(x => x.style.borderRadius = '0');
+          hoop.classList.add('csWin'); needle.style.opacity = 0;
           setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 1, 4), `You stitched ${an(pic.name)}!`), 1600);
         }
       } else {
@@ -103,13 +128,15 @@ MMG.games.push({
     }
     function resize(){
       const r = board.getBoundingClientRect();
-      const s = Math.floor(Math.min(r.width, r.height) - 40);
+      const d = Math.floor(Math.min(r.width - 60, r.height - 90));
+      hoop.style.width = hoop.style.height = d + 'px';
+      const s = Math.floor(d * .7);
       grid.style.width = grid.style.height = s + 'px';
-      grid.style.fontSize = Math.max(10, Math.floor(s / 10 * .2)) + 'px';
+      grid.style.fontSize = Math.max(11, Math.floor(s / 10 * .25)) + 'px';
     }
     const ro = new ResizeObserver(resize); ro.observe(board);
     ctx.cheat = () => cells.forEach((c, i) => { if (!c.bg && !c.done){ color = letters.find(k => targets[k] === c.p.ans); tap(c, nodes[i]); } });
-    paintSwatches(); ctx.info(`${todo()} left`);
+    paintSwatches(); needleColor(); ctx.info(`${todo()} left`);
     return () => ro.disconnect();
   },
 });

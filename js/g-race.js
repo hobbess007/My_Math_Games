@@ -45,21 +45,24 @@ MMG.games.push({
     const later = (f, ms) => timers.push(setTimeout(f, ms));
 
     const W = 1000, TOP = 262, LANE = 86, H = TOP + LANE * 5 + 120, START = 140, END = 860, FINISH = 920;
-    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'raceSvg', style: 'width:100%;height:100%' });
+    // The scene is drawn far past the edges of the viewBox, so it fills the whole screen on any shape of tablet.
+    const XL = -1200, XR = 2200, YT = -700, YB = H + 700, RUN = 900; // RUN: how far the track scrolls over the race
+    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'raceSvg', style: 'width:100%;height:100%;overflow:visible' });
     // sky with sun, clouds and far hills
-    sv.innerHTML = `<defs><linearGradient id="rcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec1ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient></defs>
-      <rect width="${W}" height="${TOP}" fill="url(#rcSky)"/>
+    sv.innerHTML = `<defs><linearGradient id="rcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0f5"/><stop offset=".75" stop-color="#bfe6ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient></defs>
+      <rect x="${XL}" y="${YT}" width="${XR - XL}" height="${TOP - YT}" fill="url(#rcSky)"/>
       <circle cx="900" cy="60" r="34" fill="#ffe066"/><circle cx="900" cy="60" r="50" fill="#ffe066" opacity=".25"/>
       <g fill="#fff" class="nlCloud"><ellipse cx="420" cy="50" rx="60" ry="18"/><ellipse cx="450" cy="38" rx="36" ry="20"/></g>
       <g fill="#fff" opacity=".85" class="nlCloud2"><ellipse cx="700" cy="80" rx="50" ry="15"/><ellipse cx="724" cy="70" rx="30" ry="16"/></g>
-      <path d="M0 150 Q120 95 260 140 T560 125 T1000 135 V160 H0Z" fill="#a5d6a7"/>`;
+      <g fill="#fff" opacity=".8" class="nlCloud"><ellipse cx="-200" cy="40" rx="60" ry="18"/><ellipse cx="1250" cy="90" rx="60" ry="18"/></g>
+      <path d="M${XL} 150 Q${XL + 200} 90 -500 140 T-100 130 T260 140 T560 125 T1000 135 T1500 130 T${XR} 140 V160 H${XL}Z" fill="#a5d6a7"/>`;
     const GS = 140; // grandstand top
-    sv.append(svg('rect', { x: 0, y: GS, width: W, height: 14, fill: '#37474f' }));
-    sv.append(svg('rect', { x: 0, y: GS + 14, width: W, height: 78, fill: '#90a4ae' }));
+    sv.append(svg('rect', { x: XL, y: GS, width: XR - XL, height: 14, fill: '#37474f' }));
+    sv.append(svg('rect', { x: XL, y: GS + 14, width: XR - XL, height: 78, fill: '#90a4ae' }));
     const crowdCols = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#ffffff', '#ff7043', '#ab47bc', '#26c6da'];
     for (let r = 0; r < 4; r++){
-      sv.append(svg('rect', { x: 0, y: GS + 20 + r * 18, width: W, height: 4, fill: '#78909c' }));
-      for (let x = 10 + (r % 2) * 9; x < W; x += 18){
+      sv.append(svg('rect', { x: XL, y: GS + 20 + r * 18, width: XR - XL, height: 4, fill: '#78909c' }));
+      for (let x = XL + 10 + (r % 2) * 9; x < XR; x += 18){
         const g = svg('g', { class: Math.random() < .3 ? 'fan' : '' },
           svg('circle', { cx: x, cy: GS + 30 + r * 18, r: 6, fill: '#ffcc80' }),
           svg('rect', { x: x - 6, y: GS + 35 + r * 18, width: 12, height: 6, rx: 3, fill: pick(crowdCols) }));
@@ -67,34 +70,64 @@ MMG.games.push({
         sv.append(g);
       }
     }
-    for (let x = 40; x < W; x += 160){
+    // fans holding up signs, cheering the racers on
+    const CHEERS = ['GO!', 'YAY!', '#1', 'ZOOM', 'WOW', '★★★', 'GO 1!', 'FAST!', 'GO 7!', 'GO 3!', 'GO 9!', 'GO 5!', '10/10', 'WIN!'];
+    let lastCheer = '';
+    for (let x = XL + 40; x < XR; x += rint(70, 110)){
+      const r = rint(0, 2), y = GS + 14 + r * 18;
+      let word; do word = pick(CHEERS); while (word === lastCheer); lastCheer = word;
+      const c = pick(['#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00']);
+      const w = word.length * 9 + 14;
+      const g = svg('g', { class: 'rcSign' },
+        svg('line', { x1: x, y1: y + 10, x2: x, y2: y + 20, stroke: '#5d4037', 'stroke-width': 2 }),
+        svg('rect', { x: x - w / 2, y: y - 8, width: w, height: 19, rx: 3, fill: '#fff', stroke: c, 'stroke-width': 2.5 }),
+        svg('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: c }, word));
+      g.style.animationDelay = (Math.random() * 1.4).toFixed(2) + 's';
+      sv.append(g);
+    }
+    for (let x = XL + 40; x < XR; x += 160){
       sv.append(svg('line', { x1: x, y1: GS, x2: x, y2: GS - 22, stroke: '#455a64', 'stroke-width': 3 }),
         svg('path', { d: `M${x} ${GS - 22} L${x + 26} ${GS - 16} L${x} ${GS - 10} Z`, fill: pick(crowdCols), class: 'flag' }));
     }
-    sv.append(svg('rect', { x: 0, y: GS + 92, width: W, height: TOP - GS - 92, fill: '#66bb6a' }));
+    sv.append(svg('rect', { x: XL, y: GS + 92, width: XR - XL, height: TOP - GS - 92, fill: '#66bb6a' }));
     // your place, shown big in the sky
     const badgeWrap = svg('g', { transform: 'translate(70 70)' }), badge = svg('g'); badgeWrap.append(badge);
     const badgeTxt = svg('text', { y: 12, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 900, fill: '#1e286e' }, '');
     badge.append(svg('circle', { r: 52, fill: '#ffd600', stroke: '#fff', 'stroke-width': 6 }), badgeTxt,
       svg('text', { y: 38, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1e286e' }, 'PLACE'));
-    sv.append(badgeWrap);
-    // trackside scenery that scrolls a little with every question
-    const scenery = svg('g', { class: 'rcScroll' });
+    // the track and everything beside it scrolls left as the race goes on
+    sv.append(svg('rect', { x: XL, y: TOP, width: XR - XL, height: LANE * 5, fill: '#4a4f5c' }));
+    sv.append(svg('rect', { x: XL, y: TOP + LANE * 5 + 10, width: XR - XL, height: YB - TOP - LANE * 5 - 10, fill: '#66bb6a' }));
+    const world = svg('g', { class: 'rcScroll' });
+    const curb = y => { for (let x = XL; x < XR + RUN; x += 28) world.append(svg('rect', { x, y, width: 28, height: 10, fill: ((x - XL) / 28) % 2 ? '#fff' : '#e53935' })); };
+    curb(TOP - 10); curb(TOP + LANE * 5);
+    for (let i = 1; i < 5; i++) world.append(svg('line', { x1: XL, y1: TOP + i * LANE, x2: XR + RUN, y2: TOP + i * LANE, stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '30 22', opacity: .8 }));
+    world.append(svg('rect', { x: START - 6, y: TOP, width: 6, height: LANE * 5, fill: '#fff' }));
+    // trackside trees and signs (a sign never says the same thing as the sign before it)
     const BY = TOP + LANE * 5 + 10;
-    for (let x = 0; x < 3000; x += 150){
-      if ((x / 150) % 3 === 1){ const c = pick(crowdCols.slice(0, 4)); scenery.append(svg('rect', { x, y: BY + 18, width: 120, height: 40, rx: 6, fill: '#fff', stroke: c, 'stroke-width': 5 }), svg('text', { x: x + 60, y: BY + 46, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: c }, pick(['+ − × ÷', 'GO!', '1 2 3', 'ZOOM']))); }
-      else scenery.append(svg('rect', { x: x + 66, y: BY + 50, width: 12, height: 36, fill: '#795548' }), svg('circle', { cx: x + 72, cy: BY + 40, r: 28, fill: pick(['#2e7d32', '#388e3c', '#43a047']) }));
+    const WORDS = ['+ − × ÷', 'GO!', '1 2 3', 'ZOOM', 'FAST!', 'MATH!', '★★★', 'VROOM'];
+    let lastWord = '', lastCol = '';
+    for (let x = XL; x < XR + RUN; x += 150){
+      if (Math.round((x - XL) / 150) % 3 === 1){
+        let word; do word = pick(WORDS); while (word === lastWord); lastWord = word;
+        let c; do c = pick(crowdCols.slice(0, 4)); while (c === lastCol); lastCol = c;
+        world.append(svg('rect', { x, y: BY + 18, width: 120, height: 40, rx: 6, fill: '#fff', stroke: c, 'stroke-width': 5 }), svg('text', { x: x + 60, y: BY + 46, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: c }, word));
+      } else world.append(svg('rect', { x: x + 66, y: BY + 50, width: 12, height: 36, fill: '#795548' }), svg('circle', { cx: x + 72, cy: BY + 40, r: 28, fill: pick(['#2e7d32', '#388e3c', '#43a047']) }));
     }
-    // curbs and track
-    const curb = y => { for (let x = 0; x < W; x += 28) sv.append(svg('rect', { x, y, width: 28, height: 10, fill: (x / 28) % 2 ? '#fff' : '#e53935' })); };
-    curb(TOP - 10);
-    sv.append(svg('rect', { x: 0, y: TOP, width: W, height: LANE * 5, fill: '#4a4f5c' }));
-    for (let i = 1; i < 5; i++) sv.append(svg('line', { x1: 0, y1: TOP + i * LANE, x2: W, y2: TOP + i * LANE, stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '30 22', opacity: .8 }));
-    curb(TOP + LANE * 5);
-    sv.append(svg('rect', { x: 0, y: TOP + LANE * 5 + 10, width: W, height: 120, fill: '#66bb6a' }), scenery);
-    sv.append(svg('rect', { x: START - 6, y: TOP, width: 6, height: LANE * 5, fill: '#fff' }));
+    sv.append(world);
+    // the finish line waits off to the right, then slides in over the second half of the race
+    const finishG = svg('g', { class: 'rcScroll' });
     for (let r = 0; r < LANE * 5 / 15; r++) for (let c = 0; c < 3; c++)
-      sv.append(svg('rect', { x: FINISH + c * 15, y: TOP + r * 15, width: 15, height: 15, fill: (r + c) % 2 ? '#fff' : '#111' }));
+      finishG.append(svg('rect', { x: FINISH + c * 15, y: TOP + r * 15, width: 15, height: 15, fill: (r + c) % 2 ? '#fff' : '#111' }));
+    finishG.append(svg('rect', { x: FINISH + 18, y: TOP - 120, width: 8, height: 112, fill: '#455a64' }),
+      svg('rect', { x: FINISH - 40, y: TOP - 150, width: 124, height: 38, rx: 8, fill: '#111' }),
+      svg('text', { x: FINISH + 22, y: TOP - 123, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#fff' }, 'FINISH'));
+    sv.append(finishG, badgeWrap);
+    function scroll(t, animate){
+      world.style.transition = finishG.style.transition = animate ? '' : 'none';
+      world.style.transform = `translateX(${-t * RUN}px)`;
+      finishG.style.transform = `translateX(${t < .5 ? 1300 : 1300 * (1 - t) / .5}px)`;
+    }
     const fx = svg('g'); // speed lines and exhaust sit under the cars
     sv.append(fx);
     const laneY = c => TOP + c.lane * LANE + LANE / 2 + 2;
@@ -175,7 +208,7 @@ MMG.games.push({
       });
       place(true);
       if (right){ later(() => speedLines(cars[0]), 350); flame(); }
-      scenery.style.transform = `translateX(${-k * 90}px)`;
+      scroll(t, true);
       later(showPlace, 950);
       if (k >= Q) later(finishRace, 1200); else later(ask, 1100);
     }
@@ -189,7 +222,7 @@ MMG.games.push({
     }
     function podium(order, rank, pct){
       const g = svg('g');
-      g.append(svg('rect', { width: W, height: H, fill: 'rgba(20,30,80,.72)' }));
+      g.append(svg('rect', { x: XL, y: YT, width: XR - XL, height: YB - YT, fill: 'rgba(20,30,80,.72)' }));
       for (let i = 0; i < 40; i++){
         const cf = svg('rect', { x: rint(0, W), y: -20, width: 8, height: 14, fill: pick(crowdCols), class: 'confetti' });
         cf.style.animationDelay = (Math.random() * 2.5).toFixed(2) + 's'; cf.style.animationDuration = (2 + Math.random() * 2).toFixed(2) + 's';
@@ -226,7 +259,7 @@ MMG.games.push({
         ctx.finish(stars, `You got ${correct} of ${Q} right (${Math.round(pct * 100)}%) and came in ${word} place!${extra}`);
       }, 3200);
     }
-    place(false); showPlace(); Music.setRate(0.8); countdown();
+    place(false); scroll(0, false); showPlace(); Music.setRate(0.8); countdown();
     return () => timers.forEach(clearTimeout);
   },
 });

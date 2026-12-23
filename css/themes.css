@@ -38,8 +38,8 @@
 @keyframes buzz{to{transform:scaleY(.55)}}
 
 /* ---------- Cross Stitch: linen, wooden hoop frame, needle ---------- */
-#stage.theme-stitch{background:#efe6d6;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.07) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(150,120,80,.07) 0 2px,transparent 2px 5px)}
-.theme-stitch .stitchGrid{border:12px solid #c4935a;border-radius:22px;box-shadow:0 0 0 4px #9a6b3a,0 8px 0 4px rgba(80,50,20,.25)}
+#stage.theme-stitch{background:#b9875a;background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 8px,transparent 8px 30px),linear-gradient(#c49264,#a8764a)}
+.theme-stitch .stitchGrid{background:transparent!important;padding:0!important;margin-top:22px}
 .theme-stitch .cell{background-color:#fff;background-image:radial-gradient(rgba(120,100,80,.25) 1px,transparent 1.3px);background-size:6px 6px}
 
 /* ---------- Crossword: notebook paper ---------- */
@@ -120,7 +120,7 @@
 .tgLeft{flex:1.2;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:640px}
 .tgRight{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
 @media (orientation:portrait){.tgPlay{flex-direction:column-reverse}}
-.tgTitle{font-size:clamp(22px,3vw,30px);font-weight:800;color:#1e286e;background:rgba(255,255,255,.85);border-radius:16px;padding:4px 16px}
+.tgTitle{text-align:center;font-size:clamp(20px,2.6vw,28px);font-weight:800;color:#1e286e;background:rgba(255,255,255,.85);border-radius:16px;padding:4px 16px}
 .tgHits{display:flex;gap:10px;font-size:34px}
 .tgHits span{filter:grayscale(1);opacity:.45;transition:.3s}
 .tgHits span.on{filter:none;opacity:1;transform:scale(1.15)}
@@ -195,8 +195,33 @@ button.tgShield.on{background:radial-gradient(circle,#fff59d 0 55%,#ffca28 56%);
 .kkChest .twinkle{animation:pulse 1.2s ease-in-out infinite alternate}
 @media (orientation:portrait){.kkChest{top:63%!important;right:auto!important;left:50%;translate:-50% 0;width:min(150px,20vw)!important}}
 
-/* ===== Race Car makeover ===== */
+/* ===== preview: Race Car makeover ===== */
 .rcScroll{transition:transform 1s ease-in-out}
+.rcSign{animation:cheerUp .5s ease-in-out infinite alternate}
+.theme-race .play{padding:80px 0 0;gap:0}
+.theme-race .play .board{overflow:visible}
+.theme-race .play .side{position:relative;z-index:1;background:rgba(255,255,255,.6);margin:12px;border-radius:22px;padding:12px;align-self:center}
 .rcFlame{animation:flick .12s linear infinite alternate}
 @keyframes flick{to{transform:scaleX(.75)}}
 .theme-race .prompt{background:#1e2533;color:#ffd600;font-family:"Courier New",monospace;font-weight:900;border:5px solid #455a64;box-shadow:0 6px 0 #263238,inset 0 0 0 3px #000;letter-spacing:0;white-space:nowrap;font-size:clamp(24px,3vw,36px)}
+
+/* ===== Cross Stitch (preview): hoop, X stitches, spools, needle, sewing table ===== */
+.csHoop{position:relative;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f4ecda;background-image:repeating-linear-gradient(0deg,rgba(150,120,80,.09) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(150,120,80,.09) 0 2px,transparent 2px 5px);box-shadow:0 0 0 14px #d7a86e,0 0 0 18px #a8723c,0 0 0 24px #d7a86e,0 0 0 27px #8a5a30,0 14px 0 27px rgba(60,30,10,.3)}
+.csClasp{position:absolute;top:-46px;left:50%;translate:-50% 0;width:46px;height:34px;border-radius:8px;background:linear-gradient(#ffe082,#c79100);border:3px solid #8a6414;z-index:1}
+.csClasp::after{content:'';position:absolute;left:50%;top:-16px;translate:-50% 0;width:14px;height:18px;border-radius:4px;background:#c79100;border:3px solid #8a6414}
+.theme-stitch .cell{background-color:rgba(255,255,255,.75);background-image:radial-gradient(rgba(120,100,80,.25) 1px,transparent 1.3px);background-size:6px 6px}
+.theme-stitch .cell.csDone{padding:0!important}
+.csX{width:100%;height:100%;display:block}
+.csNew .csX path{stroke-dasharray:30;stroke-dashoffset:30;animation:csDraw .35s ease-out forwards}
+.csNew .csX path:nth-child(n+3){animation-delay:.18s}
+@keyframes csDraw{to{stroke-dashoffset:0}}
+.csNeedle{position:absolute;left:0;top:0;width:90px;height:90px;z-index:5;pointer-events:none;transition:transform .35s cubic-bezier(.4,1.3,.6,1),opacity .4s;transform:translate(-200px,-200px)}
+.csSpool{width:60px;height:44px;display:block}
+.csSpool svg{width:100%;height:100%}
+.csWin{animation:wobble .8s}
+.csTable > *{position:absolute}
+.csTape{left:0;right:0;bottom:0;height:34px;background:#fdd835;background-image:repeating-linear-gradient(90deg,#5d4037 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,#5d4037 0 3px,transparent 3px 100px);background-size:100% 12px,100% 22px;background-repeat:no-repeat;border-top:3px solid #c6a700}
+.csBtn1{width:44px;left:3%;bottom:60px}.csBtn2{width:34px;left:7%;bottom:110px}.csBtn3{width:38px;left:2%;bottom:150px}
+.csCushion{width:96px;left:2%;top:96px}
+.csScissors{width:120px;right:2%;bottom:50px;transform:rotate(-20deg)}
+@media (orientation:portrait){.csCushion,.csBtn2,.csBtn3{display:none}}

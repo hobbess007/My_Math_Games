@@ -1,4 +1,4 @@
-/* Number Line Drop: estimate where a number goes on the line. (Preview: treasure island scene) */
+/* Number Line Drop: estimate where a number goes on the line, on a treasure island. */
 'use strict';
 
 MMG.games.push({
@@ -8,15 +8,15 @@ MMG.games.push({
   levels: [['0 to 10', 'A tick mark for every number'], ['0 to 100', 'Tick marks every 10'], ['0 to 1,000', 'Tick marks every 100'], ['Zoomed in', 'Lines like 300 to 400 or 2,000 to 3,000']],
   start(stage, ctx){
     const ROUNDS = 10, L = ctx.level;
-    let n = 0, points = 0, lo, hi, tick, labelEvery, target, pin = null, locked = false;
+    let n = 0, points = 0, lo, hi, tick, labelEvery, target, pin = null, locked = false, flagG = null, dropIn = false;
     const results = [];
 
     const W = 1000, H = 600, X0 = 120, X1 = 880, Y = 390;
-    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', style: 'width:100%;height:100%;touch-action:none;display:block' });
+    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', style: 'width:100%;height:100%;touch-action:none;display:block;overflow:visible' });
     const digBtn = el('button', { class: 'go', style: { fontSize: '30px', minWidth: '240px', minHeight: '70px' }, onclick: drop }, '⛏️ Dig!');
-    stage.append(el('div', { class: 'play', style: { flexDirection: 'column', gap: '8px', padding: '8px' } },
+    stage.append(el('div', { class: 'play', style: { flexDirection: 'column', gap: '8px', padding: '80px 8px 12px' } },
       el('div', { class: 'board' }, sv),
-      el('div', { style: { display: 'flex', justifyContent: 'center' } }, digBtn)));
+      el('div', { style: { display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 } }, digBtn)));
 
     const toX = v => X0 + (v - lo) / (hi - lo) * (X1 - X0);
     const toV = x => lo + clamp((x - X0) / (X1 - X0), 0, 1) * (hi - lo);
@@ -28,15 +28,15 @@ MMG.games.push({
         <linearGradient id="nlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#c9ecff"/></linearGradient>
         <linearGradient id="nlSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa4d9"/><stop offset="1" stop-color="#1b6fa8"/></linearGradient>
       </defs>
-      <rect width="${W}" height="${H}" fill="url(#nlSky)"/>
+      <rect x="-1500" y="-900" width="4000" height="1130" fill="url(#nlSky)"/>
       <circle cx="900" cy="80" r="46" fill="#ffd54f"/><circle cx="900" cy="80" r="64" fill="#ffd54f" opacity=".25"/>
       <g fill="#fff" opacity=".95" class="nlCloud"><ellipse cx="160" cy="80" rx="60" ry="22"/><ellipse cx="200" cy="66" rx="40" ry="24"/><ellipse cx="120" cy="70" rx="30" ry="18"/></g>
       <g fill="#fff" opacity=".85" class="nlCloud2"><ellipse cx="640" cy="60" rx="50" ry="18"/><ellipse cx="672" cy="48" rx="32" ry="20"/></g>
       <path d="M520 120 q8 -8 16 0 q8 -8 16 0 M580 100 q6 -6 12 0 q6 -6 12 0" stroke="#37474f" stroke-width="3" fill="none"/>
-      <rect y="230" width="${W}" height="${H - 230}" fill="url(#nlSea)"/>
+      <rect x="-1500" y="230" width="4000" height="${H + 900}" fill="url(#nlSea)"/><rect x="-1500" y="520" width="4000" height="${H + 900}" fill="#1b6fa8"/>
       <g class="nlWaves" stroke="#bfe9ff" stroke-width="4" fill="none" opacity=".7">
-        <path d="M0 260 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
-        <path d="M-25 560 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
+        <path d="M-1500 260 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
+        <path d="M-1525 560 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/><path d="M-1500 700 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
       </g>
       <g class="nlBoat" transform="translate(860 280)"><path d="M-40 0 H40 L28 18 H-28 Z" fill="#8d5524"/><path d="M0 0 V-46" stroke="#5d4037" stroke-width="4"/><path d="M2 -44 L30 -8 H2 Z" fill="#fff"/></g>
       <path d="M40 ${Y + 10} Q60 ${Y - 90} 500 ${Y - 96} Q940 ${Y - 90} 960 ${Y + 10} Q960 ${Y + 110} 500 ${Y + 118} Q40 ${Y + 110} 40 ${Y + 10} Z" fill="#f3d58e"/>
@@ -95,7 +95,7 @@ MMG.games.push({
           const x = px + Math.sign(ax - px) * i * 26;
           markG.append(svg('ellipse', { cx: x, cy: Y - 40 + (i % 2 ? -6 : 6), rx: 6, ry: 4, fill: '#8d6e3a', opacity: .6 }));
         }
-        const chest = svg('g', { class: 'nlChest', transform: `translate(${ax} ${Y - 18})` },
+        const chest = svg('g', { class: 'nlChest' },
           svg('rect', { x: -30, y: -30, width: 60, height: 36, rx: 6, fill: '#a0522d', stroke: '#5d2e0f', 'stroke-width': 3 }),
           svg('rect', { x: -30, y: -30, width: 60, height: 8, fill: '#ffca28' }),
           grade > 0 ? svg('g', null,
@@ -105,7 +105,7 @@ MMG.games.push({
             svg('circle', { cx: 0, cy: -28, r: 9, fill: '#ffe082', stroke: '#c79100', 'stroke-width': 2 }))
             : svg('path', { d: 'M-30 -30 L30 -30 L26 -44 L-26 -44 Z', fill: '#b5652e', stroke: '#5d2e0f', 'stroke-width': 3 }),
           svg('text', { x: 0, y: -84, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 900, fill: '#fff', stroke: '#5d2e0f', 'stroke-width': 6, 'paint-order': 'stroke' }, fmt(answer)));
-        markG.append(chest);
+        markG.append(svg('g', { transform: `translate(${ax} ${Y - 18})` }, chest));
         if (grade === 2) for (let i = 0; i < 8; i++){
           const a = i / 8 * Math.PI * 2;
           const s = svg('path', { class: 'nlSpark', d: 'M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z', fill: '#fff59d',
@@ -115,13 +115,17 @@ MMG.games.push({
       }
       if (pin != null){
         const x = toX(pin);
-        markG.append(svg('g', { transform: `translate(${x} ${Y})`, class: locked ? '' : 'nlFlag' },
+        flagG = svg('g', { transform: `translate(${x} ${Y})` });
+        markG.append(flagG);
+        flagG.append(svg('g', { class: locked || !dropIn ? '' : 'nlFlag' },
           svg('ellipse', { cx: 0, cy: 4, rx: 16, ry: 5, fill: 'rgba(0,0,0,.25)' }),
           svg('line', { x1: 0, y1: 4, x2: 0, y2: -120, stroke: '#5d4037', 'stroke-width': 7, 'stroke-linecap': 'round' }),
           svg('path', { d: 'M3 -120 Q36 -132 66 -116 Q46 -102 66 -86 Q36 -98 3 -90 Z', fill: '#e53935', stroke: '#8e1b1b', 'stroke-width': 2 }),
           svg('circle', { cx: 0, cy: -122, r: 7, fill: '#ffd600' }),
           answer != null ? svg('text', { x: 0, y: 140, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#fff', stroke: '#8e1b1b', 'stroke-width': 5, 'paint-order': 'stroke' }, `your flag: ${fmt(Math.round(pin))}`) : null));
+        dropIn = false;
       } else {
+        flagG = null;
         markG.append(svg('text', { x: 500, y: Y - 110, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#7a5320', class: 'nlHint' }, '👆 Tap the path to plant your flag'));
       }
     }
@@ -139,7 +143,11 @@ MMG.games.push({
       if (locked) return;
       const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const p = pt.matrixTransform(sv.getScreenCTM().inverse());
-      pin = toV(p.x); digBtn.disabled = false; drawMarks();
+      const first = pin == null;
+      pin = toV(p.x); digBtn.disabled = false;
+      // while dragging, just slide the flag that is already there
+      if (!first && flagG) flagG.setAttribute('transform', `translate(${toX(pin)} ${Y})`);
+      else { dropIn = true; drawMarks(); }
     }
     let dragging = false;
     sv.addEventListener('pointerdown', e => { dragging = true; sv.setPointerCapture(e.pointerId); place(e); });

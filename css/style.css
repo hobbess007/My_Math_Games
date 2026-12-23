@@ -97,7 +97,7 @@ main#stage{flex:1;position:relative;margin:0 12px 12px;border-radius:24px;overfl
 .levels .chips button.chip.on{background:var(--sky);color:#fff}
 .levels button.go{background:var(--green);color:#fff;margin-top:6px}
 
-/* ===== home screen scene ===== */
+/* ===== preview: home screen scene ===== */
 #home{position:relative}
 .homeScene{position:absolute;inset:0;z-index:0;pointer-events:none}
 .homeScene svg{width:100%;height:100%;display:block}
@@ -117,3 +117,13 @@ main#stage{flex:1;position:relative;margin:0 12px 12px;border-radius:24px;overfl
 @keyframes iconBob{to{transform:translateY(-6px) rotate(-4deg)}}
 #home .tile.trophy{background:linear-gradient(160deg,#fff6c7,#ffd54f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:24px;cursor:default}
 #home .tile.trophy .big{font-size:clamp(24px,3.4vw,38px);font-weight:900;color:#b26a00}
+
+/* ===== games fill the whole screen; the top buttons float over the artwork ===== */
+#game.screen{position:relative}
+#game > .bar{position:absolute;top:0;left:0;right:0;z-index:10;pointer-events:none;padding:10px 12px}
+#game > .bar > *{pointer-events:auto}
+#game > .bar button,#game > .bar .pill{border:3px solid #1e286e;box-shadow:0 4px 0 rgba(30,40,110,.45)}
+#game > .bar h2{background:#fff;color:#1e286e;text-shadow:none;border:3px solid #1e286e;border-radius:18px;padding:6px 14px;box-shadow:0 4px 0 rgba(30,40,110,.45);font-size:clamp(18px,2.6vw,24px)}
+main#stage{margin:0;border-radius:0;box-shadow:none}
+#stage .play{padding-top:80px}
+#stage .play .side button,#stage .keypad button,#stage .prompt{border:3px solid rgba(30,40,110,.85)}

@@ -66,7 +66,7 @@ MMG.games.push({
       el('button', { onclick: undo }, '↶ Undo'),
       el('button', { class: 'ghost', onclick: () => load() }, '⟲ Start over'),
       el('button', { class: 'ghost', onclick: hint }, '💡 Hint'));
-    const left = el('div', { class: 'tgLeft' }, el('div', { class: 'tgTitle' }, 'Make the target number'), cardRow, opRow, work, tools);
+    const left = el('div', { class: 'tgLeft' }, el('div', { class: 'tgTitle' }, 'Use all the numbers to make the target number'), cardRow, opRow, work, tools);
     stage.append(bg, el('div', { class: 'play tgPlay' }, left, el('div', { class: 'tgRight' }, hits, targetBox)));
 
     function paintHits(){

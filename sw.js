@@ -1,7 +1,8 @@
 // Keeps My Math Games working offline. Bump VERSION after changing any file.
-const VERSION = 'my-math-games-v9';
+importScripts('js/voiceclips.js');   // END_CLIPS: the recorded end-of-game lines
+const VERSION = 'my-math-games-v10';
 const FILES = ['./', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/core.js', './js/music.js', './js/themes.js', './css/themes.css', './js/app.js', './js/g-snake.js', './js/g-honeycomb.js', './js/g-crossstitch.js',
+  './js/voiceclips.js', './js/core.js', './js/music.js', './js/themes.js', './css/themes.css', './js/app.js', './js/g-snake.js', './js/g-honeycomb.js', './js/g-crossstitch.js',
   './js/g-crossword.js', './js/g-pyramid.js', './js/g-kenken.js', './js/g-target.js', './js/g-balance.js',
   './js/g-numberline.js', './js/g-race.js', './js/g-match.js',
   './icon-192.png',
@@ -14,6 +15,8 @@ const MUSIC = ['menu', 'snake', 'honeycomb', 'stitch', 'crossword', 'pyramid', '
 // Songs live in their own cache that is kept from one version to the next,
 // so an app update never has to download 25 MB of music again.
 const MUSIC_CACHE = 'my-math-games-music-1';
+// The end-of-game lines (about 320 small clips) are saved in the background the same way.
+const EXTRAS = MUSIC.concat(END_CLIPS.map(s => `./audio/voice/${s}.mp3`));
 
 // cache: 'reload' skips the browser's own short-term cache, so a new version
 // always saves the new files and never a leftover copy of the old ones.
@@ -35,7 +38,7 @@ self.addEventListener('activate', e => {
 // Download any song that is not saved yet, one at a time, after the app is already updated.
 async function saveSongs(){
   const c = await caches.open(MUSIC_CACHE);
-  for (const u of MUSIC){
+  for (const u of EXTRAS){
     if (await c.match(u)) continue;
     try { const res = await fetch(fresh(u)); if (res.ok) await c.put(u, res); } catch (err) {}
   }
@@ -44,7 +47,7 @@ async function saveSongs(){
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  const isSong = url.pathname.includes('/audio/music/');
+  const isSong = url.pathname.includes('/audio/music/') || END_CLIPS.some(s => url.pathname.endsWith(`/audio/voice/${s}.mp3`));
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     // keep a copy of anything new from this site (such as a song that is not saved yet)
     if (res.ok && res.status === 200 && url.origin === location.origin){
