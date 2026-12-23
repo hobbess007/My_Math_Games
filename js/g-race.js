@@ -2,25 +2,42 @@
 'use strict';
 
 /* A side-view race car facing right, about 120 wide, centered on 0,0. */
-function raceCar(color, label, num, you){
+function raceCar(color, label, num, you, opt = {}){
   const dark = 'rgba(0,0,0,.28)';
-  const wheel = x => svg('g', { transform: `translate(${x} 13)` }, svg('g', { class: 'wheel' },
-    svg('circle', { r: 13, fill: '#1b1b1b' }), svg('circle', { r: 7, fill: '#cfd8dc' }),
+  // Star Shop extras: big monster wheels lift the car up; flame paint adds flames down the side
+  const big = opt.monster, WR = big ? 21 : 13;
+  const wheel = x => svg('g', { transform: `translate(${x} ${big ? 20 : 13})` }, svg('g', { class: 'wheel' },
+    svg('circle', { r: WR, fill: '#1b1b1b' }), big ? svg('circle', { r: WR, fill: 'none', stroke: '#424242', 'stroke-width': 4, 'stroke-dasharray': '5 4' }) : null, svg('circle', { r: big ? 9 : 7, fill: '#cfd8dc' }),
     svg('path', { d: 'M-6 0 H6 M0 -6 V6', stroke: '#607d8b', 'stroke-width': 2.5 })));
+  const lift = big ? 'translate(0 -10)' : '';
   return svg('g', { class: 'car' },
-    svg('ellipse', { cx: 0, cy: 26, rx: 58, ry: 6, fill: 'rgba(0,0,0,.25)' }),
+    svg('ellipse', { cx: 0, cy: big ? 40 : 26, rx: 58, ry: 6, fill: 'rgba(0,0,0,.25)' }), svg('g', { transform: lift },
     svg('path', { d: 'M-58 -24 H-40 V-19 H-46 L-44 -6 H-50 L-54 -19 H-58 Z', fill: '#263238' }),
     svg('path', { d: 'M-56 10 V-6 Q-56 -12 -48 -12 H-26 L-12 -25 H14 L30 -12 H44 Q60 -10 62 2 V10 Z', fill: color, stroke: dark, 'stroke-width': 2 }),
-    svg('path', { d: 'M-56 0 H62', stroke: 'rgba(255,255,255,.75)', 'stroke-width': 4 }),
+    opt.flame ? svg('path', { d: 'M-54 6 Q-40 -10 -30 2 Q-24 -14 -12 0 Q-6 -12 4 0 Q8 -8 16 2 Q18 -4 24 4 L24 8 H-54Z', fill: '#ffca28', stroke: '#ff6f00', 'stroke-width': 2 }) : svg('path', { d: 'M-56 0 H62', stroke: 'rgba(255,255,255,.75)', 'stroke-width': 4 }),
     svg('path', { d: 'M-9 -22 H12 L25 -12 H-20 Z', fill: '#b3e5fc', stroke: '#455a64', 'stroke-width': 1.5 }),
     svg('path', { d: 'M54 -6 h7 v5 h-7 z', fill: '#fff59d' }),
     svg('circle', { cx: -30, cy: -3, r: 9, fill: '#fff', stroke: dark, 'stroke-width': 1.5 }),
     svg('text', { x: -30, y: 1, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#222' }, num),
-    wheel(-34), wheel(38),
-    you ? svg('g', { transform: 'translate(0 -40)' },
+    ), wheel(-34), wheel(38),
+    you ? svg('g', { transform: `translate(0 ${big ? -50 : -40})` },
       svg('path', { d: 'M-24 -14 H24 V4 H6 L0 11 L-6 4 H-24 Z', fill: '#ffd600', stroke: '#1e286e', 'stroke-width': 2 }),
       svg('text', { x: 0, y: 0, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1e286e' }, 'YOU'))
       : svg('text', { x: 14, y: 8, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff', 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.35)', 'stroke-width': 2 }, label));
+}
+
+/* Star Shop adventure: a speedboat instead of a car, about 120 wide, centered on 0,0 at the waterline. */
+function raceBoat(color, label, num, you){
+  const g = svg('g', { class: 'car rcBoat' });
+  const body = svg('g', { class: 'rcBob', transform: 'translate(0 8) scale(.78)' }); body.innerHTML = ADV_ART.boat(color);
+  g.append(svg('ellipse', { cx: 0, cy: 14, rx: 62, ry: 6, fill: 'rgba(255,255,255,.45)' }), body,
+    svg('circle', { cx: -26, cy: -2, r: 9, fill: '#fff', stroke: 'rgba(0,0,0,.3)', 'stroke-width': 1.5 }),
+    svg('text', { x: -26, y: 2, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#222' }, num),
+    you ? svg('g', { transform: 'translate(0 -48)' },
+      svg('path', { d: 'M-24 -14 H24 V4 H6 L0 11 L-6 4 H-24 Z', fill: '#ffd600', stroke: '#1e286e', 'stroke-width': 2 }),
+      svg('text', { x: 0, y: 0, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1e286e' }, 'YOU'))
+      : svg('text', { x: 18, y: 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff', 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.4)', 'stroke-width': 2 }, label));
+  return g;
 }
 
 MMG.games.push({
@@ -34,6 +51,10 @@ MMG.games.push({
     // Star Shop: the player's car color, and the moon or volcano race
     const sk = Shop.skin('race'), look = sk.look;
     const MY = { blue: ['#1e88e5', 'BLUE'], gold: ['#ffc107', 'GOLD'], pink: ['#ec407a', 'PINK'] }[sk.color] || ['#e53935', 'RED'];
+    const myOpt = { flame: sk.color === 'flame', monster: sk.wheels === 'monster' };
+    // Star Shop adventure: speedboats on the sea, with a shark chasing you. Right answers pull you ahead.
+    const sea = look === 'shark';
+    const vehicle = (c, opt) => sea ? raceBoat(c.color === 'flame' ? '#e53935' : c.color, c.name, c.num, c.you) : raceCar(c.color, c.name, c.num, c.you, opt);
     const cars = [
       { name: 'YOU', color: MY[0], num: '1', you: true },
       { name: 'Zoom', color: sk.color === 'blue' ? '#e53935' : '#1e88e5', num: '7', skill: .87 },
@@ -54,7 +75,27 @@ MMG.games.push({
     const crowdCols = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#ffffff', '#ff7043', '#ab47bc', '#26c6da'];
     if (look === 'moon') drawMoonSky();
     else if (look === 'volcano') drawVolcanoSky();
+    else if (sea) drawSeaSky();
     else drawNormalSky();
+    function drawSeaSky(){
+      // bright sky, a far island with a lighthouse, seagulls, and the sea right up to the race lanes
+      sv.innerHTML = `<defs><linearGradient id="rcSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0f5"/><stop offset="1" stop-color="#c8ecff"/></linearGradient></defs>
+        <rect x="${XL}" y="${YT}" width="${XR - XL}" height="${TOP - YT}" fill="url(#rcSea)"/>
+        <circle cx="900" cy="60" r="34" fill="#ffe066"/><circle cx="900" cy="60" r="50" fill="#ffe066" opacity=".25"/>
+        <g fill="#fff" class="nlCloud"><ellipse cx="420" cy="50" rx="60" ry="18"/><ellipse cx="450" cy="38" rx="36" ry="20"/></g>
+        <path d="M${XL} 170 H${XR} V${TOP} H${XL}Z" fill="#29b6f6"/>
+        <path d="M560 172 Q640 120 760 172Z" fill="#81c784"/><rect x="680" y="112" width="16" height="50" fill="#fff"/><rect x="680" y="124" width="16" height="10" fill="#e53935"/><rect x="680" y="144" width="16" height="10" fill="#e53935"/><path d="M676 112 L688 98 L700 112Z" fill="#e53935"/>
+        <path d="M200 172 L230 120 L232 172Z M236 172 L232 128 L256 172Z" fill="#fff"/><path d="M196 172 H262 L254 180 H204Z" fill="#8d5524"/>
+        <g stroke="#37474f" stroke-width="3" fill="none"><path d="M340 70 q8 -8 16 0 q8 -8 16 0"/><path d="M-80 100 q8 -8 16 0 q8 -8 16 0"/><path d="M1100 80 q8 -8 16 0 q8 -8 16 0"/></g>
+        <g stroke="#e1f5fe" stroke-width="3" fill="none" opacity=".8">${[0, 1, 2].map(r => `<path d="M${XL} ${190 + r * 22} ${'q20 -8 40 0 t40 0 '.repeat(90)}"/>`).join('')}</g>`;
+      // a dock full of cheering fans
+      sv.append(svg('rect', { x: XL, y: 222, width: XR - XL, height: 16, fill: '#a1887f' }));
+      for (let x = XL + 20; x < XR; x += 34){
+        sv.append(svg('rect', { x: x - 2, y: 236, width: 6, height: 26, fill: '#6d4c41' }));
+        const f = svg('g', { class: Math.random() < .4 ? 'fan' : '' }, svg('circle', { cx: x, cy: 206, r: 7, fill: '#ffcc80' }), svg('rect', { x: x - 7, y: 212, width: 14, height: 11, rx: 4, fill: pick(crowdCols) }));
+        f.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's'; sv.append(f);
+      }
+    }
     function drawNormalSky(){
       // sky with sun, clouds and far hills
       sv.innerHTML = `<defs><linearGradient id="rcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0f5"/><stop offset=".75" stop-color="#bfe6ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient></defs>
@@ -112,6 +153,29 @@ MMG.games.push({
         svg('path', { d: 'M-46 0 A46 40 0 0 1 46 0 Z', fill: '#e0e0e0', stroke: '#90a4ae', 'stroke-width': 3 }),
         svg('rect', { x: -10, y: -18, width: 20, height: 18, rx: 4, fill: '#4fc3f7' }),
         svg('line', { x1: 30, y1: -26, x2: 30, y2: -58, stroke: '#b0bec5', 'stroke-width': 3 }), svg('circle', { cx: 30, cy: -60, r: 5, fill: '#ff5252', class: 'twinkle' })));
+      // astronauts and goofy aliens cheering between the habitat modules, hopping in low gravity
+      const FANS = {
+        astro: c => `<path d="M-9 0 V-14 M9 0 V-14" stroke="#eceff1" stroke-width="9" stroke-linecap="round"/><rect x="-13" y="-34" width="26" height="24" rx="9" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>
+          <rect x="-7" y="-28" width="14" height="8" rx="2" fill="${c}"/><path d="M11 -30 L24 -50 M-11 -30 L-22 -40" stroke="#eceff1" stroke-width="7" stroke-linecap="round"/>
+          <path d="M24 -50 V-74 L44 -68 L24 -62" fill="${c}" stroke="#90a4ae" stroke-width="2"/>
+          <circle cy="-46" r="14" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><rect x="-10" y="-53" width="20" height="13" rx="6" fill="#ffb300"/><rect x="-7" y="-51" width="6" height="4" rx="2" fill="#fff" opacity=".8"/>`,
+        green: () => `<path d="M-8 0 V-10 M8 0 V-10" stroke="#43a047" stroke-width="7" stroke-linecap="round"/><ellipse cy="-26" rx="18" ry="20" fill="#66bb6a" stroke="#2e7d32" stroke-width="2"/>
+          <path d="M-16 -30 L-32 -50 M16 -30 L32 -50" stroke="#66bb6a" stroke-width="6" stroke-linecap="round"/>
+          ${[-10, 0, 10].map((x, i) => `<path d="M${x} -42 L${x * 1.6} -60" stroke="#2e7d32" stroke-width="3"/><circle cx="${x * 1.6}" cy="-62" r="6" fill="#fff" stroke="#2e7d32" stroke-width="2"/><circle cx="${x * 1.6 + (i - 1)}" cy="-62" r="3" fill="#222"/>`).join('')}
+          <path d="M-9 -20 Q0 -8 9 -20Z" fill="#1b5e20"/><path d="M-4 -19 h8 v4 h-8z" fill="#fff"/>`,
+        purple: () => `<path d="M-16 0 Q-18 -10 -10 -12 M0 0 V-12 M16 0 Q18 -10 10 -12" stroke="#8e24aa" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M-20 -10 Q-22 -46 0 -48 Q22 -46 20 -10Z" fill="#ab47bc" stroke="#6a1b9a" stroke-width="2"/>
+          <circle cy="-32" r="11" fill="#fff" stroke="#6a1b9a" stroke-width="2"/><circle cy="-30" r="5" fill="#222"/><circle cx="2" cy="-32" r="1.6" fill="#fff"/>
+          <path d="M-8 -16 Q0 -10 8 -16" stroke="#4a148c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-18 -30 Q-34 -40 -30 -58 M18 -30 Q34 -40 30 -58" stroke="#ab47bc" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M-6 -48 Q-12 -62 -4 -66 M6 -48 Q12 -62 4 -66" stroke="#6a1b9a" stroke-width="3" fill="none"/><circle cx="-4" cy="-67" r="4" fill="#ffeb3b"/><circle cx="4" cy="-67" r="4" fill="#ffeb3b"/>`,
+      };
+      const crowd = [[-720, 'astro', '#e53935'], [-660, 'green'], [-130, 'purple'], [-70, 'astro', '#1e88e5'], [-10, 'green'], [440, 'astro', '#43a047'], [500, 'purple'], [560, 'green'],
+        [960, 'green'], [1020, 'astro', '#ffb300'], [1080, 'purple'], [1560, 'purple'], [1620, 'astro', '#8e24aa']];
+      crowd.forEach(([x, kind, c], i) => {
+        const fan = svg('g', { transform: `translate(${x} 226) scale(1.15)` }), hop = svg('g', { class: 'rcHop' });
+        hop.innerHTML = FANS[kind](c); hop.style.animationDelay = `-${(i * .37 % 1.6).toFixed(2)}s`; fan.append(hop); sv.append(fan);
+      });
     }
     function drawVolcanoSky(){
       // a smoky red sky, a volcano throwing out lava behind the start, and dark rocks
@@ -133,13 +197,14 @@ MMG.games.push({
     badge.append(svg('circle', { r: 52, fill: '#ffd600', stroke: '#fff', 'stroke-width': 6 }), badgeTxt,
       svg('text', { y: 38, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1e286e' }, 'PLACE'));
     // the track and everything beside it scrolls left as the race goes on
-    sv.append(svg('rect', { x: XL, y: TOP, width: XR - XL, height: LANE * 5, fill: look === 'moon' ? '#8f8f99' : look === 'volcano' ? '#2b2b30' : '#4a4f5c' }));
-    sv.append(svg('rect', { x: XL, y: TOP + LANE * 5 + 10, width: XR - XL, height: YB - TOP - LANE * 5 - 10, fill: look === 'moon' ? '#b4b4bd' : look === 'volcano' ? '#3e2723' : '#66bb6a' }));
+    sv.append(svg('rect', { x: XL, y: TOP, width: XR - XL, height: LANE * 5, fill: sea ? '#1e88e5' : look === 'moon' ? '#8f8f99' : look === 'volcano' ? '#2b2b30' : '#4a4f5c' }));
+    sv.append(svg('rect', { x: XL, y: TOP + LANE * 5 + 10, width: XR - XL, height: YB - TOP - LANE * 5 - 10, fill: sea ? '#f3d58e' : look === 'moon' ? '#b4b4bd' : look === 'volcano' ? '#3e2723' : '#66bb6a' }));
     const world = svg('g', { class: 'rcScroll' });
-    const curb = y => { for (let x = XL; x < XR + RUN; x += 28) world.append(svg('rect', { x, y, width: 28, height: 10, fill: ((x - XL) / 28) % 2 ? '#fff' : look === 'moon' ? '#5c6bc0' : look === 'volcano' ? '#ff6d00' : '#e53935' })); };
+    const curb = y => { for (let x = XL; x < XR + RUN; x += 28) world.append(svg('rect', { x, y, width: 28, height: 10, fill: ((x - XL) / 28) % 2 ? '#fff' : sea ? '#ff7043' : look === 'moon' ? '#5c6bc0' : look === 'volcano' ? '#ff6d00' : '#e53935' })); };
     curb(TOP - 10); curb(TOP + LANE * 5);
     for (let i = 1; i < 5; i++) world.append(svg('line', { x1: XL, y1: TOP + i * LANE, x2: XR + RUN, y2: TOP + i * LANE, stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '30 22', opacity: .8 }));
     world.append(svg('rect', { x: START - 6, y: TOP, width: 6, height: LANE * 5, fill: '#fff' }));
+    if (sea) for (let x = XL; x < XR + RUN; x += rint(80, 160)) world.append(svg('path', { d: `M${x} ${TOP + rint(12, LANE * 5 - 12)} q10 -6 20 0 t20 0`, stroke: '#bbdefb', 'stroke-width': 3, fill: 'none', opacity: .8 }));
     if (look === 'moon') for (let x = XL; x < XR + RUN; x += rint(90, 200)) world.append(svg('ellipse', { cx: x, cy: TOP + rint(10, LANE * 5 - 10), rx: rint(10, 22), ry: rint(4, 7), fill: '#7a7a84', opacity: .8 }));
     if (look === 'volcano') for (let x = XL; x < XR + RUN; x += rint(120, 260)) world.append(svg('path', { d: `M${x} ${TOP + rint(10, LANE * 5 - 10)} l18 6 l-10 10 l22 4`, stroke: '#ff6d00', 'stroke-width': 3, fill: 'none', opacity: .7 }));
     // trackside trees and signs (a sign never says the same thing as the sign before it)
@@ -151,7 +216,9 @@ MMG.games.push({
         let word; do word = pick(WORDS); while (word === lastWord); lastWord = word;
         let c; do c = pick(crowdCols.slice(0, 4)); while (c === lastCol); lastCol = c;
         world.append(svg('rect', { x, y: BY + 18, width: 120, height: 40, rx: 6, fill: '#fff', stroke: c, 'stroke-width': 5 }), svg('text', { x: x + 60, y: BY + 46, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: c }, word));
-      } else if (look === 'moon') world.append(svg('ellipse', { cx: x + 72, cy: BY + 60, rx: 44, ry: 13, fill: '#9a9aa4' }), svg('ellipse', { cx: x + 72, cy: BY + 57, rx: 36, ry: 9, fill: '#85858f' }));
+      } else if (sea) world.append(svg('path', { d: `M${x + 72} ${BY + 86} Q${x + 66} ${BY + 50} ${x + 80} ${BY + 26}`, stroke: '#8d6e3a', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' }),
+        svg('path', { d: `M${x + 80} ${BY + 26} q-26 -10 -40 10 M${x + 80} ${BY + 26} q-6 -26 22 -26 M${x + 80} ${BY + 26} q28 -4 34 22 M${x + 80} ${BY + 26} q-20 6 -26 26`, stroke: '#2e9d4a', 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }));
+      else if (look === 'moon') world.append(svg('ellipse', { cx: x + 72, cy: BY + 60, rx: 44, ry: 13, fill: '#9a9aa4' }), svg('ellipse', { cx: x + 72, cy: BY + 57, rx: 36, ry: 9, fill: '#85858f' }));
       else if (look === 'volcano') world.append(svg('path', { d: `M${x + 36} ${BY + 80} L${x + 52} ${BY + 34} L${x + 84} ${BY + 26} L${x + 108} ${BY + 80} Z`, fill: '#212121' }), svg('path', { d: `M${x + 56} ${BY + 50} L${x + 70} ${BY + 64} L${x + 84} ${BY + 46}`, stroke: '#ff6d00', 'stroke-width': 4, fill: 'none', class: 'twinkle' }));
       else world.append(svg('rect', { x: x + 66, y: BY + 50, width: 12, height: 36, fill: '#795548' }), svg('circle', { cx: x + 72, cy: BY + 40, r: 28, fill: pick(['#2e7d32', '#388e3c', '#43a047']) }));
     }
@@ -193,7 +260,20 @@ MMG.games.push({
     }
     const laneY = c => TOP + c.lane * LANE + LANE / 2 + 2;
     const xOf = c => START + c.pos * (END - START) - 60;
-    const carG = cars.map(c => { const g = raceCar(c.color, c.name, c.num, c.you); sv.append(g); return g; });
+    // a shark swims along behind every boat; yours closes in when you miss and falls back when you answer right
+    const sharks = [];
+    if (sea) cars.forEach(() => { const sh = svg('g', { class: 'rcShark' }); const fin = svg('g', { class: 'rcFin' }); fin.innerHTML = `<ellipse cx="0" cy="6" rx="70" ry="10" fill="rgba(13,71,161,.45)"/>${ADV_ART.fin}`; fin.style.animationDelay = `-${(Math.random() * 1.6).toFixed(2)}s`; sh.append(fin); sv.append(sh); sharks.push(sh); });
+    const shark = sharks[0] || null;
+    function sharkTo(animate){
+      cars.forEach((c, i) => {
+        const sh = sharks[i]; if (!sh) return;
+        const px = c.x ?? xOf(c);
+        const x = c.you ? Math.min(START - 150 + (k / Q) * (END - START) * .62, px - 112) : px - 118;
+        sh.style.transition = animate ? 'transform 1.1s ease-in-out' : 'none';
+        sh.style.transform = `translate(${x}px, ${laneY(c) + 10}px) scale(.8)`;
+      });
+    }
+    const carG = cars.map(c => { const g = vehicle(c, c.you ? myOpt : {}); sv.append(g); return g; });
     carG[0].append(dmg);
     // start lights
     const lights = [];
@@ -233,7 +313,7 @@ MMG.games.push({
     function puff(c){
       const x = (c.x ?? xOf(c)) - 64, y = laneY(c) + 4;
       for (let j = 0; j < 3; j++){
-        const p = svg('circle', { cx: x - j * 12, cy: y - j * 3, r: 6 + j * 2, fill: '#cfd8dc', class: 'puff' });
+        const p = svg('circle', { cx: x - j * 12, cy: y - j * 3, r: 6 + j * 2, fill: sea ? '#e3f2fd' : '#cfd8dc', class: 'puff' });
         p.style.animationDelay = j * .08 + 's'; fx.append(p); later(() => p.remove(), 1000);
       }
     }
@@ -280,7 +360,7 @@ MMG.games.push({
       k++;
       const right = v === prob.ans;
       if (right){ correct++; cheer(pick(['good', 'good', 'great'])); }
-      else { toast(`${prob.text} = ${prob.ans}`, 'try', 1600); Sound.play('bad'); if (look === 'volcano') damage(); }
+      else { toast(sea ? `${prob.text} = ${prob.ans}. Chomp! The shark got closer!` : `${prob.text} = ${prob.ans}`, 'try', 1600); Sound.play('bad'); if (look === 'volcano') damage(); }
       const t = k / Q;
       cars.forEach((c, i) => {
         const before = c.pos;
@@ -290,7 +370,8 @@ MMG.games.push({
       });
       place(true);
       if (right){ later(() => speedLines(cars[0]), 350); flame(); }
-      scroll(t, true); lavaTo(t);
+      scroll(t, true); lavaTo(t); sharkTo(true);
+      if (shark && !right){ shark.firstChild.classList.remove('snap'); void shark.getBBox(); shark.firstChild.classList.add('snap'); }
       later(showPlace, 950);
       if (k >= Q) later(finishRace, 1200); else later(ask, 1100);
     }
@@ -300,6 +381,7 @@ MMG.games.push({
       const score = c => c.you ? pct : c.skill;
       const order = cars.slice().sort((a, b) => score(b) - score(a));
       order.forEach((c, i) => later(() => { c.x = FINISH; moving(cars.indexOf(c), true); puff(c); place(true); Sound.play('eat'); }, i * 450));
+      sharks.forEach(sh => later(() => { sh.style.transition = 'transform 1.5s ease-in, opacity 1.5s'; sh.style.opacity = 0; sh.style.transform += ' translateY(60px)'; }, 400));
       later(() => podium(order, rank, pct), order.length * 450 + 1000);
     }
     function podium(order, rank, pct){
@@ -316,7 +398,7 @@ MMG.games.push({
         g.append(svg('rect', { x: cx - 90, y: base - h, width: 180, height: h, rx: 8, fill: col, stroke: '#1e286e', 'stroke-width': 3 }),
           svg('text', { x: cx, y: base - h + 60, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 900, fill: '#1e286e' }, String(place)));
         const c = order[place - 1];
-        const car = raceCar(c.color, c.name, c.num, c.you);
+        const car = vehicle(c, c.you ? myOpt : {});
         if (c.you) car.append(dmg.cloneNode(true));
         car.setAttribute('transform', `translate(${cx} ${base - h - 28})`);
         g.append(car);
@@ -342,7 +424,7 @@ MMG.games.push({
         ctx.finish(stars, `You got ${correct} of ${Q} right (${Math.round(pct * 100)}%) and came in ${word} place!${extra}`);
       }, 3200);
     }
-    place(false); scroll(0, false); showPlace(); if (lava) lava.style.transform = 'translateX(10px)'; Music.setRate(0.8); countdown();
+    place(false); scroll(0, false); sharkTo(false); showPlace(); if (lava) lava.style.transform = 'translateX(10px)'; Music.setRate(0.8); countdown();
     return () => timers.forEach(clearTimeout);
   },
 });

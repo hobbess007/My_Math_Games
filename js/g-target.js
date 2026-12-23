@@ -57,7 +57,14 @@ MMG.games.push({
 
     // the quiver is its own picture so it stays in the bottom corner on every screen shape
     const quiver = el('div', { class: 'tgQuiver' }); quiver.innerHTML = `<svg viewBox="-34 -64 68 120" style="width:100%;display:block"><g><rect x="-26" y="-10" width="52" height="60" rx="10" fill="#8d5524"/><g stroke="#6d4c41" stroke-width="4"><line x1="-12" y1="-10" x2="-18" y2="-50"/><line x1="0" y1="-10" x2="0" y2="-56"/><line x1="12" y1="-10" x2="18" y2="-50"/></g><path d="M-26 -52 l12 -6 l-2 14z M-6 -58 l12 -2 l-6 14z M14 -52 l12 -4 l-6 14z" fill="#e53935"/></g></svg>`;
+    // Star Shop rainbow arrows: every fletching a different color
+    if (Shop.skin('target').arrows === 'rainbow') quiver.innerHTML = quiver.innerHTML.replace('<path d="M-26 -52 l12 -6 l-2 14z M-6 -58 l12 -2 l-6 14z M14 -52 l12 -4 l-6 14z" fill="#e53935"',
+      '<path d="M-26 -52 l12 -6 l-2 14z" fill="#43a047"/><path d="M14 -52 l12 -4 l-6 14z" fill="#1e88e5"/><path d="M-6 -58 l12 -2 l-6 14z" fill="#fdd835"');
     bg.append(quiver);
+    // Star Shop adventure: a spaceship flies past asteroids instead of shooting arrows
+    const ship = Shop.skin('target').look === 'ship';
+    const shipEl = el('div', { class: 'tgShip' }); shipEl.innerHTML = `<svg viewBox="-90 -40 170 80" style="width:100%;display:block;overflow:visible">${ADV_ART.ship}</svg>`;
+    if (ship) bg.append(shipEl);
 
     const targetFace = el('div', { class: 'tgFace' }, el('span'));
     const targetBox = el('div', { class: 'tgStand' }, targetFace, el('div', { class: 'tgLegs' }));
@@ -69,12 +76,12 @@ MMG.games.push({
       el('button', { onclick: undo }, '↶ Undo'),
       el('button', { class: 'ghost', onclick: () => load() }, '⟲ Start over'),
       el('button', { class: 'ghost', onclick: hint }, '💡 Hint'));
-    const left = el('div', { class: 'tgLeft' }, el('div', { class: 'tgTitle' }, 'Use all the numbers to make the target number'), cardRow, opRow, work, tools);
+    const left = el('div', { class: 'tgLeft' }, el('div', { class: 'tgTitle' }, ship ? 'Use all the numbers to make the asteroid\'s number' : 'Use all the numbers to make the target number'), cardRow, opRow, work, tools);
     stage.append(bg, el('div', { class: 'play tgPlay' }, left, el('div', { class: 'tgRight' }, hits, targetBox)));
 
     function paintHits(){
       hits.innerHTML = '';
-      for (let i = 0; i < ROUNDS; i++) hits.append(el('span', { class: i < round ? 'on' : '' }, '🎯'));
+      for (let i = 0; i < ROUNDS; i++) hits.append(el('span', { class: i < round ? 'on' : '' }, ship ? '☄️' : '🎯'));
     }
     function newPuzzle(){ puz = makeTarget(ctx.level); ctx.answer = puz; load(); ctx.info(`Target ${round + 1} / ${ROUNDS}`); paintHits(); }
     function load(){
@@ -106,12 +113,45 @@ MMG.games.push({
       if (cards.length === 1){
         if (r === puz.target){
           round++; paintHits();
-          arrowInto(targetFace);
-          setTimeout(() => { targetFace.classList.add('hit'); cheerAt = centerOf(targetFace); cheer('great', pick(['Bullseye!', 'Right on target!', 'Perfect shot!'])); }, 480);
-          if (round >= ROUNDS) setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You hit ${ROUNDS} bullseyes!`), 1700);
-          else setTimeout(newPuzzle, 1900);
-        } else { mistakes++; cheer('try', `That made ${r}. Try another way!`); setTimeout(load, 1600); }
+          if (ship){
+            // dodge early, then the "camera" follows the ship to the right: the stars and the old asteroid slide away left
+            shipPass();
+            setTimeout(() => { cheerAt = centerOf(targetFace); cheer('great', pick(['Zoom! You flew right past it!', 'Great flying!', 'Safe! Nice dodge!'])); }, 450);
+            setTimeout(() => { targetFace.classList.add('hit'); const st = $('stage'); st.classList.remove('advPan'); void st.offsetWidth; st.classList.add('advPan'); }, 950);
+          }
+          else {
+            arrowInto(targetFace);
+            setTimeout(() => { targetFace.classList.add('hit'); cheerAt = centerOf(targetFace); cheer('great', pick(['Bullseye!', 'Right on target!', 'Perfect shot!'])); }, 480);
+          }
+          if (round >= ROUNDS) setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), ship ? `You flew past ${ROUNDS} asteroids!` : `You hit ${ROUNDS} bullseyes!`), 1700);
+          else setTimeout(newPuzzle, ship ? 1850 : 1900);
+        } else {
+          mistakes++; cheer('try', ship ? `That made ${r}. Bonk! Your shield held. Try another way!` : `That made ${r}. Try another way!`);
+          if (ship){ for (const x of [targetFace, shipEl]){ x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); } }
+          setTimeout(load, 1600);
+        }
       }
+    }
+    // the ship veers up early on a steep angle, clears the asteroid with room to spare,
+    // cruises while the view pans after it, then glides back to its corner as the next asteroid arrives
+    function shipPass(){
+      const s = shipEl.getBoundingClientRect(), a = targetFace.getBoundingClientRect();
+      const sx = s.left + s.width / 2, sy = s.top + s.height / 2, ax = a.left + a.width / 2, ay = a.top + a.height / 2, r = a.width / 2;
+      const fly = el('div', { class: 'tgShipFly', style: { width: s.width + 'px', left: sx - s.width / 2 + 'px', top: sy - s.height / 2 + 'px' } }); fly.innerHTML = shipEl.innerHTML;
+      document.body.append(fly); shipEl.style.transition = 'none'; shipEl.style.opacity = 0;
+      const hi = Math.max(s.height * .7, ay - r * 1.55), cruise = Math.min(innerWidth - s.width * .8, ax + r * 1.1);
+      const at = (x, y, deg, offset, easing = 'ease-in-out') => ({ transform: `translate(${x - sx}px, ${y - sy}px) rotate(${deg}deg)`, offset, easing });
+      const anim = fly.animate([
+        at(sx, sy, 0, 0, 'ease-out'),
+        at(sx + (ax - sx) * .25, sy - (sy - hi) * .55, -38, .12),          // sharp early turn upward
+        at(ax - r * .9, hi, -14, .26),                                     // already above the asteroid's height
+        at(ax + r * .2, hi - 8, 0, .36),                                   // sails over it with room to spare
+        at(cruise, hi + r * .35, 8, .48),                                  // levels off on the right
+        at(cruise - 20, hi + r * .45, 4, .66),                             // cruising while the view pans
+        at((cruise + sx) / 2, (hi + sy) / 2 + r * .3, -6, .84),            // the view catches up: ship glides back
+        at(sx, sy, 0, 1)], { duration: 2300, fill: 'forwards' });
+      Sound.play('tap');
+      anim.onfinish = () => { fly.remove(); shipEl.style.opacity = 1; };
     }
     function undo(){ if (!history.length) return; cards = history.pop(); first = null; op = null; work.textContent = ''; paint(); }
     function hint(){ mistakes++; load(); toast(`Try: ${puz.steps[0]}`, 'good', 3000); say(`Try ${puz.steps[0].replace('−', 'minus').replace('×', 'times').replace('÷', 'divided by')}`); }

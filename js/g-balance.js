@@ -44,11 +44,29 @@ MMG.games.push({
     const W = 720, H = 380, ARM = 230;
     const beam = svg('g', { class: 'blSwing' });
     const panL = svg('g', { class: 'blSwing' }), panR = svg('g', { class: 'blSwing' });
-    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;height:100%' },
+    // Star Shop adventure: a tightrope walker in the circus; the scale's beam is their balance pole
+    const rope = Shop.skin('balance').look === 'rope';
+    const walker = svg('g', { class: 'blSwing' }), rig = svg('g', { class: 'advRig' });
+    if (rope){
+      const cx = W / 2, cy = H - 200, fy = cy + 84;
+      walker.innerHTML = `<path d="M${cx - 4} ${fy} L${cx - 10} ${cy + 40} M${cx + 4} ${fy} L${cx + 10} ${cy + 40}" stroke="#1e286e" stroke-width="9" stroke-linecap="round"/>
+        <path d="M${cx - 16} ${cy + 46} L${cx - 20} ${cy - 18} Q${cx} ${cy - 26} ${cx + 20} ${cy - 18} L${cx + 16} ${cy + 46}Z" fill="#1e88e5" stroke="#0d47a1" stroke-width="3"/>
+        <path d="M${cx - 16} ${cy + 46} L${cx} ${cy + 20} L${cx + 16} ${cy + 46}Z" fill="#ffca28"/>
+        <path d="M${cx - 18} ${cy - 12} L${cx - 46} ${cy} M${cx + 18} ${cy - 12} L${cx + 46} ${cy}" stroke="#ffcc80" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy - 42}" r="18" fill="#ffcc80" stroke="#c17d3c" stroke-width="2"/><circle cx="${cx - 6}" cy="${cy - 44}" r="2.6" fill="#222"/><circle cx="${cx + 6}" cy="${cy - 44}" r="2.6" fill="#222"/>
+        <path d="M${cx - 7} ${cy - 35} Q${cx} ${cy - 30} ${cx + 7} ${cy - 35}" stroke="#a0522d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M${cx - 20} ${cy - 54} Q${cx} ${cy - 92} ${cx + 20} ${cy - 54}Z" fill="#e53935"/><circle cx="${cx}" cy="${cy - 78}" r="6" fill="#fff"/>`;
+      walker.style.transformOrigin = `${cx}px ${fy}px`;
+    }
+    const sv = svg('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;height:100%' + (rope ? ';overflow:visible' : '') },
       svg('defs', null, svg('linearGradient', { id: 'brass', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('stop', { offset: 0, 'stop-color': '#f7d774' }), svg('stop', { offset: 1, 'stop-color': '#b8860b' }))),
-      svg('rect', { x: W / 2 - 90, y: H - 24, width: 180, height: 18, rx: 8, fill: '#8a6414' }),
-      svg('polygon', { points: `${W / 2 - 34},${H - 24} ${W / 2 + 34},${H - 24} ${W / 2 + 8},${H - 200} ${W / 2 - 8},${H - 200}`, fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 3 }),
-      beam, panL, panR);
+      ...(rope ? [
+        svg('line', { x1: -600, y1: H - 116, x2: W + 600, y2: H - 116, stroke: '#6d4c41', 'stroke-width': 6 }),
+        svg('line', { x1: -600, y1: H - 118, x2: W + 600, y2: H - 118, stroke: '#bcaaa4', 'stroke-width': 2 })]
+      : [svg('rect', { x: W / 2 - 90, y: H - 24, width: 180, height: 18, rx: 8, fill: '#8a6414' }),
+        svg('polygon', { points: `${W / 2 - 34},${H - 24} ${W / 2 + 34},${H - 24} ${W / 2 + 8},${H - 200} ${W / 2 - 8},${H - 200}`, fill: 'url(#brass)', stroke: '#8a6414', 'stroke-width': 3 })]),
+      rig);
+    rig.append(...(rope ? [walker] : []), beam, panL, panR);
     const textL = svg('text', { 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: '#1e286e' });
     const textR = svg('text', { 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: '#1e286e' });
     const drawPan = (g, text) => { g.append(
@@ -69,7 +87,12 @@ MMG.games.push({
     const status = el('div', { class: 'prompt', style: { fontSize: '22px' } }, 'Make it balance!');
     // market stall: striped awning, wooden counter, fruit crates
     const crate = (fruit, side) => el('div', { class: 'blCrate', style: { [side]: '3%' } }, el('span', null, fruit.repeat(3)), el('span', null, fruit.repeat(2)));
-    stage.append(el('div', { class: 'scene blScene' }, el('div', { class: 'blAwning' }), el('div', { class: 'blCounter' }), ...(Shop.skin('balance').look === 'candy' ? [crate('🧁', 'left'), crate('🍩', 'right')] : [crate('🍎', 'left'), crate('🍊', 'right')])));
+    stage.append(el('div', { class: 'scene blScene' }, el('div', { class: 'blAwning' }), el('div', { class: 'blCounter' }), ...(rope ? [el('div', { class: 'advPost' }), el('div', { class: 'advPost r' })] : Shop.skin('balance').look === 'candy' ? [crate('🧁', 'left'), crate('🍩', 'right')] : [crate('🍎', 'left'), crate('🍊', 'right')])));
+    const BAL = rope ? 'Help them balance!' : 'Make it balance!';
+    // clapping hands that pop up from the audience
+    const hands = el('div', { class: 'advHands' });
+    if (rope){ for (let i = 0; i < 12; i++) hands.append(el('span', { style: { left: (4 + i * 8 + (i % 2) * 2) + '%', animationDelay: (i % 4) * .09 + 's' } }, '👏')); stage.querySelector('.blScene').append(hands); }
+    function clapHands(){ hands.classList.remove('on'); void hands.offsetWidth; hands.classList.add('on'); }
     stage.append(el('div', { class: 'play' }, el('div', { class: 'board' }, sv), el('div', { class: 'side' }, status, kp.node)));
 
     function sideText(isUnknown){
@@ -100,6 +123,7 @@ MMG.games.push({
       const rad = ang * Math.PI / 180, arm = ARM;
       panL.style.transform = `translate(${cx - arm * Math.cos(rad)}px, ${cy - arm * Math.sin(rad) + 90}px)`;
       panR.style.transform = `translate(${cx + arm * Math.cos(rad)}px, ${cy + arm * Math.sin(rad) + 90}px)`;
+      if (rope) walker.style.transform = `rotate(${ang * .8}deg)`;
     }
     function hideTotals(){ panL.tot.setAttribute('display', 'none'); panR.tot.setAttribute('display', 'none'); }
     // after a wrong answer: pop up each side's total, so he can see which way to change his guess
@@ -114,25 +138,31 @@ MMG.games.push({
       status.append(el('div', null, `${tL} = ${vL}`), el('div', null, `${tR} = ${vR}`));
     }
     function next(){
-      if (n >= ROUNDS){ ctx.finish(starsFromMistakes(mistakes, 1, 3), `You balanced ${ROUNDS} scales!`); return; }
+      if (n >= ROUNDS){ ctx.finish(starsFromMistakes(mistakes, 1, 3), rope ? `You walked ${ROUNDS} tightropes!` : `You balanced ${ROUNDS} scales!`); return; }
       p = makeBalance(ctx.level, ops); typed = null; tries = 0; busy = false; kp.clear(); hideTotals();
-      status.textContent = 'Make it balance!';
+      status.textContent = BAL;
+      if (rope && n){ rig.classList.remove('walkOff'); rig.classList.remove('walkIn'); void rig.getBBox(); rig.classList.add('walkIn'); }
       ctx.info(`Scale ${n + 1} / ${ROUNDS}`); show();
       ctx.answer = p.q;
     }
     function check(){
       if (busy || typed == null) return;
       if (typed === p.q){
-        busy = true; n++; cheerAt = centerOf(beam); cheer(tries ? 'good' : 'great');
+        busy = true; n++; cheerAt = centerOf(beam);
+        if (rope){
+          // the circus crowd cheers and claps instead of the voice
+          toast(pick(['Ta-da!', 'The crowd goes wild!', 'Bravo!', 'Perfect balance!']), tries ? 'good' : 'great'); Sound.play('crowd'); celebrateAt(tries ? 'good' : 'great'); clapHands();
+        } else cheer(tries ? 'good' : 'great');
         status.textContent = `${p.left.text} = ${sideText()} = ${fmt(p.V)}`;
-        setTimeout(next, 1500); return;
+        if (rope) setTimeout(() => rig.classList.add('walkOff'), 500);
+        setTimeout(next, rope ? 1700 : 1500); return;
       }
       mistakes++; tries++;
       const rv = p.calc(typed);
       if (tries >= 2){
         busy = true; typed = p.q; show(); kp.set(p.q);
         cheer('try', `It was ${p.q}`); status.textContent = `${p.left.text} = ${sideText()}`;
-        n++; setTimeout(next, 2600); return;
+        n++; if (rope) setTimeout(() => rig.classList.add('walkOff'), 1500); setTimeout(next, 2600); return;
       }
       cheer('try', rv > p.V ? 'Too heavy!' : 'Too light!');
       showTotals(rv);

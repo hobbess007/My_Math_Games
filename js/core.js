@@ -58,6 +58,8 @@ const Settings = {
   get(k){ const s = Store.get('settings', {}); return k in s ? s[k] : structuredClone(DEFAULTS[k]); },
   set(k, v){ const s = Store.get('settings', {}); s[k] = v; Store.set('settings', s); },
 };
+// 2026-12-23: music volume goes back to the 40% default once, even if it was changed before
+if (!Store.get('volume40', false)){ const s = Store.get('settings', {}); delete s.musicVolume; Store.set('settings', s); Store.set('volume40', true); }
 const Stars = {
   get(id){ return Store.get('stars', {})[id] || 0; },
   add(id, n){ const s = Store.get('stars', {}); s[id] = (s[id] || 0) + n; Store.set('stars', s); },
@@ -86,7 +88,31 @@ const Sound = (() => {
       else if (kind === 'bad'){ tone(220, 0, .25, 'triangle', .12); }
       else if (kind === 'tap'){ tone(520, 0, .05, 'sine', .06); }
       else if (kind === 'eat'){ tone(400, 0, .06); tone(800, .05, .08); }
+      else if (kind === 'crowd') crowd();
     } catch (e) {}
+  }
+  // a crowd cheering: a swelling "yaaay" made of filtered noise, with lots of hands clapping
+  function noise(dur){ const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function crowd(){
+    const t = ctx.currentTime, roar = ctx.createBufferSource(); roar.buffer = noise(2.4);
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1100, t + .6); f.frequency.linearRampToValueAtTime(800, t + 2.2); f.Q.value = .9;
+    const g = ctx.createGain(); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.22, t + .35); g.gain.setValueAtTime(.22, t + 1.1); g.gain.exponentialRampToValueAtTime(.001, t + 2.3);
+    roar.connect(f).connect(g).connect(ctx.destination); roar.start(t); roar.stop(t + 2.4);
+    // "woo!" voices: a few rising whistly tones inside the roar
+    for (let k = 0; k < 4; k++){
+      const o = ctx.createOscillator(), og = ctx.createGain(), s = t + .1 + Math.random() * .6, base = 500 + Math.random() * 300;
+      o.type = 'triangle'; o.frequency.setValueAtTime(base, s); o.frequency.exponentialRampToValueAtTime(base * 1.6, s + .35); o.frequency.exponentialRampToValueAtTime(base * 1.2, s + .7);
+      og.gain.setValueAtTime(.001, s); og.gain.exponentialRampToValueAtTime(.035, s + .08); og.gain.exponentialRampToValueAtTime(.001, s + .75);
+      o.connect(og).connect(ctx.destination); o.start(s); o.stop(s + .8);
+    }
+    // claps: short bright bursts of noise at random times
+    const clap = noise(.05);
+    for (let k = 0; k < 40; k++){
+      const s = t + .05 + Math.random() * 1.9, src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), cg = ctx.createGain();
+      src.buffer = clap; hp.type = 'bandpass'; hp.frequency.value = 1200 + Math.random() * 1400; hp.Q.value = 1.2;
+      cg.gain.setValueAtTime(.18 * (1 - (s - t) / 2.4), s); cg.gain.exponentialRampToValueAtTime(.001, s + .045);
+      src.connect(hp).connect(cg).connect(ctx.destination); src.start(s); src.stop(s + .05);
+    }
   }
   return { play };
 })();

@@ -58,6 +58,10 @@ MMG.games.push({
     const sk = Shop.skin('honeycomb');
     const HC = { blue: ['#81d4fa', '#0288d1', '#e8f6ff', '#0277bd', '#e1f5fe', '#4fc3f7'], pink: ['#f8bbd0', '#ec407a', '#fff0f6', '#c2185b', '#fce4ec', '#f48fb1'], mint: ['#b9f6ca', '#00c853', '#effff4', '#00a152', '#e8ffd0', '#76e04a'] }[sk.color]
       || ['#ffd54f', '#ffa000', '#fff6d6', '#c78a00', '#fff176', '#ffb300'];
+    // Star Shop adventure: a frozen river. Each number freezes a stepping stone so a penguin can cross.
+    const peng = sk.look === 'penguin';
+    if (peng) HC.splice(0, 6, '#ffffff', '#b3e5fc', '#3d9be0', '#0b5c9e', '#ffffff', '#80deea');
+    const typedFill = peng ? '#e1f5fe' : HC[2];
     const S = 60, W = Math.sqrt(3) * S; // pointy-top hexes
     const vbW = W * cols + W / 2 + 8, vbH = S * 1.5 * (rows - 1) + 2 * S + 8;
     const sv = svg('svg', { viewBox: `-4 -4 ${vbW} ${vbH}`, style: 'width:100%;height:100%;max-height:100%' });
@@ -75,15 +79,16 @@ MMG.games.push({
     }
     // a bee that flies to whichever hexagon is picked
     const bee = svg('g', { class: 'hcBee' });
-    bee.innerHTML = (sk.look === 'butterfly' ? ART.butterfly : ART.bee).replace('<svg ', '<svg x="-34" y="-25" width="68" height="50" ');
+    bee.innerHTML = peng ? `<g class="advHop"><g transform="translate(0 ${S * .35}) scale(1.2)">${ADV_ART.penguin}</g></g>` : (sk.look === 'butterfly' ? ART.butterfly : ART.bee).replace('<svg ', '<svg x="-34" y="-25" width="68" height="50" ');
     sv.append(bee);
     function beeTo(i, fast){
       const [x, y] = center(i);
       bee.style.transition = fast ? 'transform .14s linear' : '';
-      bee.style.transform = `translate(${x + S * .55}px, ${y - S * .55}px)`;
+      bee.style.transform = peng ? `translate(${x + S * .72}px, ${y - S * .05}px)` : `translate(${x + S * .55}px, ${y - S * .55}px)`;
+      if (peng){ const h = bee.firstChild; h.classList.remove('go'); void h.getBBox(); h.classList.add('go'); }
     }
     const kp = Keypad({ max: 4, onInput: v => { if (sel == null) return; vals[sel] = v === '' ? null : +v; paint(); }, onEnter: () => nextBlank() });
-    const hint = el('div', { class: 'prompt', style: { fontSize: '22px' } }, `Count by ${step}s`, el('br'), `${fmt(startVal)} → ${fmt(startVal + (N - 1) * step)}`);
+    const hint = el('div', { class: 'prompt', style: { fontSize: '22px' } }, peng ? `Freeze the river! Count by ${step}s` : `Count by ${step}s`, el('br'), `${fmt(startVal)} → ${fmt(startVal + (N - 1) * step)}`);
     const checkBtn = el('button', { class: 'go', style: { fontSize: '24px', width: '100%', maxWidth: '320px' }, onclick: check }, 'Check');
     stage.append(el('div', { class: 'play' }, el('div', { class: 'board' }, sv), el('div', { class: 'side' }, hint, kp.node, checkBtn)));
 
@@ -104,7 +109,7 @@ MMG.games.push({
         if (!given.has(i)){
           c.txt.textContent = vals[i] == null ? '' : fmt(vals[i]);
           c.txt.setAttribute('font-size', String(vals[i] ?? '').length > 3 ? 26 : 32);
-          c.poly.setAttribute('fill', i === sel ? '#bfe0ff' : bad.has(i) ? '#ffd2d2' : HC[2]);
+          c.poly.setAttribute('fill', i === sel ? '#bfe0ff' : bad.has(i) ? '#ffd2d2' : vals[i] != null ? typedFill : HC[2]);
           c.txt.setAttribute('fill', bad.has(i) ? '#dc323c' : '#2b7de9');
         }
       }
@@ -124,9 +129,10 @@ MMG.games.push({
       if (bad.size){ mistakes++; cheer('try', 'Not quite. Check the red ones'); return; }
       if (!full){ toast('Fill every hexagon first', 'good'); nextBlank(); return; }
       cheerAt = centerOf(sv); cheer('great');
-      // the bee flies the whole path in counting order, turning each hexagon gold
+      // the bee flies the whole path in counting order, turning each hexagon gold (the penguin hops across)
       path.forEach((cell, k) => setTimeout(() => { beeTo(cell, true); cells[cell].poly.setAttribute('fill', 'url(#hcGold)'); cells[cell].txt.setAttribute('fill', '#5d3a00'); }, 150 * k));
-      setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You counted by ${step}s all the way to ${fmt(startVal + (N - 1) * step)}!`, `You counted by ${step}s all the way!`), 150 * N + 700);
+      setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), peng ? `The penguin made it home! You counted by ${step}s to ${fmt(startVal + (N - 1) * step)}!` : `You counted by ${step}s all the way to ${fmt(startVal + (N - 1) * step)}!`, `You counted by ${step}s all the way!`), 150 * N + (peng ? 1300 : 700));
+      if (peng) setTimeout(() => { bee.style.transition = 'transform .8s ease-in'; bee.style.transform += ' translate(0px, 0px)'; const last = center(path[N - 1]); bee.style.transform = `translate(${vbW + 60}px, ${last[1]}px)`; }, 150 * N + 200);
     }
     ctx.cheat = () => { for (let i = 0; i < N; i++) vals[i] = sol[i]; check(); };
     ctx.info(`${N} hexagons`);

@@ -6,7 +6,9 @@
 
 const Music = (() => {
   // Recorded songs (audio/music/<id>.mp3) play when there is one; the tunes below are the backup.
-  const TRACKS = new Set(['menu', 'snake', 'honeycomb', 'stitch', 'crossword', 'pyramid', 'kenken', 'target', 'balance', 'numberline', 'race', 'match']);
+  const TRACKS = new Set(['menu', 'snake', 'honeycomb', 'stitch', 'crossword', 'pyramid', 'kenken', 'target', 'balance', 'numberline', 'race', 'match',
+    'race-shark', 'target-ship', 'numberline-sub', 'pyramid-rocket', 'snake-dragon', 'balance-rope', 'honeycomb-penguin', 'stitch-stars', 'crossword-city', 'kenken-vault', 'match-dino', 'race-volcano', 'race-moon',
+    'look-snow', 'look-space', 'kenken-cave', 'balance-candy', 'honeycomb-butterfly', 'crossword-chalk', 'stitch-picnic', 'menu-night']); // extra songs for Star Shop adventures (game-look)
   let track = null; // the <audio> element playing a recorded song
   let ctx = null, master = null, bus = null, noise = null;
   let song = null, songId = null, timer = null, step = 0, nextTime = 0, rate = 1, ducked = false;
@@ -130,7 +132,7 @@ const Music = (() => {
   }
   function playTune(id){
     if (track){ track.pause(); track = null; }
-    const s = SONGS[id]; if (!s) return;
+    const s = SONGS[id] || SONGS[id.split('-')[0]]; if (!s) return;
     if (!setup()) return;
     if (ctx.state === 'suspended') ctx.resume();
     song = s.len ? s : parse(s); step = 0; rate = 1; nextTime = ctx.currentTime + .1;

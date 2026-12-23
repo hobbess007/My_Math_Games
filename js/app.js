@@ -7,15 +7,28 @@ function rainbowTitle(){
   const h = document.querySelector('#home h1.rainbow'); if (!h || h.dataset.done) return; h.dataset.done = 1;
   const cols = ['#ff5252', '#ff9800', '#ffd600', '#4caf50', '#29b6f6', '#7c4dff'];
   let i = 0; h.innerHTML = '';
-  for (const ch of 'My Math Games') h.append(ch === ' ' ? ' ' : el('span', { style: { color: cols[i++ % cols.length] } }, ch));
+  // letters stay together in two groups, so a narrow screen breaks the title as "My Math" / "Games" and never inside a word
+  ['My Math', 'Games'].forEach((part, n) => {
+    if (n) h.append(' ');
+    const w = el('span', { class: 'titleWords' });
+    for (const ch of part) w.append(ch === ' ' ? ' ' : el('span', { style: { color: cols[i++ % cols.length] } }, ch));
+    h.append(w);
+  });
 }
+// an adventure with its own song plays that song instead of the game's usual one
+const ADV_SONGS = { menu: ['night'], race: ['shark', 'volcano', 'moon'], target: ['ship'], numberline: ['sub'], pyramid: ['rocket'], snake: ['dragon'], balance: ['rope', 'candy'], honeycomb: ['penguin', 'butterfly'], stitch: ['stars', 'picnic'], crossword: ['city', 'chalk'], kenken: ['vault', 'cave'], match: ['dino'] };
+// a picture look shared by several games (all the snow looks) can share one song too
+const LOOK_SONGS = { snow: 'look-snow', space: 'look-space' };
+function songFor(gid){ const look = Shop.skin(gid).look; return (ADV_SONGS[gid] || []).includes(look) ? `${gid}-${look}` : LOOK_SONGS[look] || gid; }
 function renderHome(){
-  rainbowTitle();
+  rainbowTitle(); paintMenuLook();
   $('totalStars').textContent = Stars.total();
   const tiles = $('tiles'); tiles.innerHTML = '';
   MMG.games.forEach((g, i) => {
-    const art = TILE_ART[g.id] ? el('span', { class: 'tileArt' }) : null;
-    if (art) art.innerHTML = `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${TILE_ART[g.id]}</svg>`;
+    // the tile shows what is turned on in the Star Shop (an adventure or picture first, then a color, then an extra)
+    const custom = Shop.tileArt(g.id);
+    const art = custom || TILE_ART[g.id] ? el('span', { class: 'tileArt' }) : null;
+    if (art) art.innerHTML = custom || `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${TILE_ART[g.id]}</svg>`;
     const t = el('button', { class: 'tile t-' + g.id + (art ? ' hasArt' : ''), onclick: () => pickLevel(g) },
       art, el('span', { class: 'ic' }, g.icon), el('span', { class: 'nm' }, g.name), el('span', { class: 'st' }, `★ ${Stars.get(g.id)}`));
     t.style.setProperty('--d', i * 45 + 'ms'); t.style.setProperty('--b', (i % 4) * .35 + 's');
@@ -76,10 +89,10 @@ function startGame(g, level, opt = {}){
     finish: (stars, msg, spoken) => showResult(g, level, stars, msg, spoken),
   };
   // looks bought in the Star Shop: c-<color> and l-<picture> classes, read by CSS and by each game
-  const sk = Shop.skin(g.id);
-  $('stage').className = 'theme-' + g.id + (sk.color ? ' c-' + sk.color : '') + (sk.look ? ' l-' + sk.look : '');
+  const extra = Shop.classes(g.id);
+  $('stage').className = 'theme-' + g.id + (extra ? ' ' + extra : '');
   decorate($('stage'), g.id);
-  Music.play(g.id);
+  Music.play(songFor(g.id));
   current.cleanup = g.start($('stage'), ctx);
   window.__ctx = ctx; // lets automated tests peek at answers
   if (!Store.get('seenHelp', {})[g.id]){ const s = Store.get('seenHelp', {}); s[g.id] = 1; Store.set('seenHelp', s); showHelp(); }
@@ -100,7 +113,7 @@ function goHome(){
   if (updateReady){ location.reload(); return; }   // a new version arrived during the game
   stopGame(); current = null;
   $('result').hidden = true; $('game').hidden = true; $('home').hidden = false;
-  renderHome(); Music.play('menu');
+  renderHome(); Music.play(songFor('menu'));
 }
 
 function showHelp(){
@@ -188,7 +201,7 @@ function toggleMusic(){ Settings.set('music', !Settings.get('music')); Music.ref
 $('musicBtn').onclick = $('musicBtn2').onclick = toggleMusic;
 paintMusicBtns();
 // tablets only allow sound after a tap, so start the menu song on the first one
-document.addEventListener('pointerdown', () => { if (!Music.current()) Music.play(current ? current.game.id : 'menu'); }, { once: true, capture: true });
+document.addEventListener('pointerdown', () => { if (!Music.current()) Music.play(songFor(current ? current.game.id : 'menu')); }, { once: true, capture: true });
 $('gateCancel').onclick = () => $('gate').hidden = true;
 $('setClose').onclick = () => { $('settings').hidden = true; renderHome(); };
 $('lpCancel').onclick = () => $('levelPick').hidden = true;
@@ -209,3 +222,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && location.h
     if (!current) location.reload();   // on the menu: reload now. In a game: wait for goHome()
   });
 }
+
+// Ask the browser to keep saved stars and Star Shop unlocks even if the tablet runs low on space.
+// (The browser may say no; that is fine, nothing else changes.)
+if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});

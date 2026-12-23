@@ -106,6 +106,23 @@ MMG.games.push({
       grid.append(node || el('div'));
     }
     const board = el('div', { class: 'board' }, grid);
+    // Star Shop adventure: a dark city; each solved equation turns on the lights in one part of town
+    const city = Shop.skin('crossword').look === 'city';
+    const D = eqs.length, districts = [];
+    if (city){
+      const cv = svg('svg', { viewBox: '0 0 1000 260', preserveAspectRatio: 'xMidYMax slice', style: 'width:100%;height:100%;display:block' });
+      const B = 16, bw = 1000 / B;
+      for (let i = 0; i < B; i++){
+        const d = Math.floor(i * D / B), h = 90 + ((i * 53) % 130), x = i * bw;
+        const g = svg('g'); (districts[d] = districts[d] || []).push(g);
+        g.append(svg('rect', { x: x + 2, y: 260 - h, width: bw - 4, height: h, fill: '#1c2452', stroke: '#2e3a78', 'stroke-width': 2 }));
+        for (let y = 260 - h + 12; y < 248; y += 22) for (const c of [0, 1]) g.append(svg('rect', { class: 'advWin', x: x + 10 + c * (bw / 2 - 6), y, width: bw / 2 - 14, height: 11, rx: 2 }));
+        if (i % 5 === 2) g.append(svg('path', { d: `M${x + bw / 2} ${260 - h} v-26`, stroke: '#2e3a78', 'stroke-width': 4 }), svg('circle', { class: 'advWin', cx: x + bw / 2, cy: 260 - h - 28, r: 6 }));
+        cv.append(g);
+      }
+      stage.append(el('div', { class: 'advCity' }, cv));
+    }
+    const lightUp = k => districts.slice(0, k).forEach(gs => gs.forEach(g => g.classList.add('on')));
     const kp = Keypad({ max: 4, onInput: v => { if (sel == null) return; vals[sel] = v === '' ? null : +v; paint(); eqPops(); }, onEnter: () => next() });
     const checkBtn = el('button', { class: 'go', style: { fontSize: '24px', width: '100%', maxWidth: '320px' }, onclick: check }, 'Check');
     stage.append(el('div', { class: 'play' }, board, el('div', { class: 'side' }, kp.node, checkBtn)));
@@ -138,6 +155,7 @@ MMG.games.push({
           solvedEqs.add(e);
           ks.forEach(k => { const b = boxes[k]; b.classList.remove('cagePop'); void b.offsetWidth; b.classList.add('cagePop'); });
           const [x, y] = centerOf(boxes[ks[1]]); burst(x, y, { n: 8, dist: 70 }); Sound.play('good');
+          if (city){ lightUp(solvedEqs.size); toast('⚡ Lights on!', 'good', 1200); }
         } else if (!ok) solvedEqs.delete(e);
       }
     }
@@ -155,7 +173,7 @@ MMG.games.push({
       }
       for (const k of bad) good.delete(k);
       sel = null; paint();
-      if (allOk){ cheerAt = centerOf(grid); cheer('great'); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `You solved all ${eqs.length} equations!`), 900); return; }
+      if (allOk){ cheerAt = centerOf(grid); cheer('great'); if (city) lightUp(D); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), city ? `You powered up the whole city!` : `You solved all ${eqs.length} equations!`), city ? 1500 : 900); return; }
       if (bad.size){ mistakes++; cheer('try', 'Check the red boxes'); return; }
       if (empty){ toast('Fill every box first', 'good'); next(); }
     }

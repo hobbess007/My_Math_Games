@@ -25,6 +25,16 @@ const STITCH_PICS = [
     '....Y.....', '.Y..Y..Y..', '..YOOOOY..', '..OORROO..', 'YYORRRROYY', '..ORRRRO..', '..OOOOOO..', '..Y.OO.Y..', '.Y..Y..Y..', '....Y.....'] },
 ];
 
+// Star Shop picture pack: three more pictures to stitch
+const STITCH_PACK = [
+  { name: 'Dinosaur', pal: { G: '#43a047', D: '#1b5e20', Y: '#fdd835', W: '#fafafa' }, rows: [
+    '......GGG.', '.....GWGGG', '.....GGGGG', '.....GGDD.', 'D...GGGG..', 'DD.GGYGGG.', '.DGGYYGGG.', '..GGGYGGG.', '...GD..GD.', '...DD..DD.'] },
+  { name: 'Robot', pal: { S: '#90a4ae', D: '#455a64', Y: '#ffeb3b', R: '#e53935' }, rows: [
+    '....RR....', '....DD....', '..SSSSSS..', '..SYSSYS..', '..SSDDSS..', '.DSSSSSSD.', 'D.SRSSRS.D', '..SSSSSS..', '..DD..DD..', '..DD..DD..'] },
+  { name: 'Castle', pal: { G: '#9e9e9e', D: '#616161', B: '#8d5524', F: '#e53935' }, rows: [
+    '.F......F.', '.G......G.', 'G.G.GG.G.G', 'GGGGGGGGGG', 'GGDGGGGDGG', 'GGGGGGGGGG', 'GGGGBBGGGG', 'GGGBBBBGGG', 'DGGBBBBGGD', 'DDDBBBBDDD'] },
+];
+
 MMG.games.push({
   id: 'stitch', name: 'Math Cross Stitch', icon: '🧵', color: '#ffc6d9',
   desc: 'Solve the squares to stitch a secret picture.',
@@ -32,7 +42,10 @@ MMG.games.push({
   levels: [['Easy', 'Answers up to 18, part of the picture is done'], ['Medium', 'Answers up to 60'], ['Hard', 'Answers up to 99, the whole picture']],
   start(stage, ctx){
     const L = ctx.level;
-    const pic = pick(STITCH_PICS);
+    const sk = Shop.skin('stitch'), gold = sk.thread === 'gold';
+    // Star Shop adventure: stitching on the night sky, every stitch lights up, and a finished picture sets off fireworks
+    const night = sk.look === 'stars';
+    const pic = pick(sk.pics === 'pack' ? STITCH_PACK : STITCH_PICS);
     const ops = enabledOps();
     const letters = Object.keys(pic.pal);
     const [lo, hi] = L === 1 ? [3, 18] : L === 2 ? [10, 60] : [20, 99];
@@ -69,7 +82,7 @@ MMG.games.push({
         spool, String(targets[k]));
       swatches.append(swBtns[k]);
     }
-    const tip = el('div', { class: 'prompt', style: { fontSize: '20px' } }, 'Pick a color, then tap its answers');
+    const tip = el('div', { class: 'prompt', style: { fontSize: '20px' } }, night ? 'Pick a color, then tap its answers to light up the stars' : 'Pick a color, then tap its answers');
     // sewing table odds and ends around the edges
     const table = el('div', { class: 'scene csTable' });
     table.innerHTML = `<div class="csTape"></div>
@@ -87,11 +100,11 @@ MMG.games.push({
     }
 
     function paintSwatches(){
-      for (const k of letters) swBtns[k].style.outline = k === color ? '5px solid #1e286e' : 'none';
+      for (const k of letters) swBtns[k].style.outline = k === color ? (night ? '3px solid #ffeb3b' : '5px solid #1e286e') : 'none';
     }
     const nodes = cells.map(c => {
       const n = el('div', { class: 'cell', style: { borderRadius: '6px', aspectRatio: '1', lineHeight: '1.05', textAlign: 'center', padding: '1px' } });
-      if (c.bg){ n.style.background = '#fbf6ea'; n.style.boxShadow = 'none'; }
+      if (c.bg){ n.style.background = night ? '#0b1530' : '#fbf6ea'; n.style.boxShadow = 'none'; }
       else n.addEventListener('click', () => tap(c, n));
       return n;
     });
@@ -102,7 +115,7 @@ MMG.games.push({
         // a real cross stitch: two strands of thread crossing in an X
         n.textContent = '';
         const col = pic.pal[c.k];
-        n.innerHTML = `<svg viewBox="0 0 20 20" class="csX"><g stroke-linecap="round"><path d="M3 3 L17 17" stroke="rgba(0,0,0,.25)" stroke-width="6.5"/><path d="M3 3 L17 17" stroke="${col}" stroke-width="5"/><path d="M17 3 L3 17" stroke="rgba(0,0,0,.25)" stroke-width="6.5"/><path d="M17 3 L3 17" stroke="${col}" stroke-width="5"/><path d="M5 4.5 L15.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M15 4.5 L4.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></g></svg>`;
+        n.innerHTML = `<svg viewBox="0 0 20 20" class="csX"><g stroke-linecap="round"><path d="M3 3 L17 17" stroke="${gold ? '#ffc107' : 'rgba(0,0,0,.25)'}" stroke-width="6.5"/><path d="M3 3 L17 17" stroke="${col}" stroke-width="5"/><path d="M17 3 L3 17" stroke="${gold ? '#ffc107' : 'rgba(0,0,0,.25)'}" stroke-width="6.5"/><path d="M17 3 L3 17" stroke="${col}" stroke-width="5"/><path d="M5 4.5 L15.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M15 4.5 L4.5 15" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></g></svg>`;
         n.style.background = 'transparent'; n.classList.add('csDone');
         n.style.boxShadow = 'none';
       } else {
@@ -123,7 +136,12 @@ MMG.games.push({
           cheer('great', `You made ${an(pic.name)}!`);
           grid.style.gap = '0'; nodes.forEach(x => x.style.borderRadius = '0');
           hoop.classList.add('csWin'); needle.style.opacity = 0;
-          setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 1, 4), `You stitched ${an(pic.name)}!`), 1600);
+          if (night) for (let i = 0; i < 8; i++) setTimeout(() => {
+            const f = el('div', { class: 'advBoom', style: { left: rint(8, 88) + '%', top: rint(10, 70) + '%', color: pick(['#ff4081', '#40c4ff', '#ffeb3b', '#69f0ae', '#e040fb']) } });
+            for (let k = 0; k < 12; k++) f.append(el('i', { style: { transform: `rotate(${k * 30}deg)` } }));
+            stage.append(f); Sound.play('tap'); setTimeout(() => f.remove(), 1400);
+          }, i * 220);
+          setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 1, 4), `You stitched ${an(pic.name)}!`), night ? 2600 : 1600);
         }
       } else {
         mistakes++; shake(n);

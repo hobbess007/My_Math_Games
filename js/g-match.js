@@ -44,6 +44,11 @@ MMG.games.push({
     // matched pairs fly into this tray
     const tray = el('div', { class: 'mTray' }, el('div', { class: 'mTrayTitle' }, 'Pairs'));
     const slots = Array.from({ length: pairs }, () => el('div', { class: 'mSlot' }));
+    // Star Shop adventure: a dinosaur dig. Cards are dirt tiles, and each pair uncovers part of a skeleton.
+    const dig = Shop.skin('match').look === 'dino';
+    const bones = el('div', { class: 'advBones' });
+    const paintBones = () => { const k = Math.round(found * ADV_ART.dino.length / pairs); bones.innerHTML = `<svg viewBox="0 0 220 120"><rect width="220" height="120" rx="12" fill="#a1835a"/>${ADV_ART.dino.map((p, i) => `<g opacity="${i < k ? 1 : .13}"${i === k - 1 ? ' class="advNew"' : ''}>${p}</g>`).join('')}</svg>`; };
+    if (dig){ tray.firstChild.textContent = 'Fossil'; tray.append(bones); }
     tray.append(...slots);
     // a dice-table layout on green felt, with math in the betting boxes
     const felt = el('div', { class: 'scene mFelt' });
@@ -73,6 +78,11 @@ MMG.games.push({
       ${die(905, 545, -14, 6)}${die(955, 528, 18, 3)}
       ${[['#e53935', 60, 548], ['#1e88e5', 92, 556], ['#212121', 124, 548]].map(([c, x, y]) => [0, 1, 2].map(k => `<g transform="translate(${x} ${y - k * 6})"><ellipse rx="16" ry="7" fill="${c}"/><ellipse rx="16" ry="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/></g>`).join('')).join('')}
     </svg>`;
+    if (dig) felt.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice"><rect width="1000" height="600" fill="#b08d5e"/>
+      ${Array.from({ length: 60 }, (_, i) => `<ellipse cx="${(i * 173) % 1000}" cy="${(i * 97) % 600}" rx="${6 + i % 9}" ry="${4 + i % 5}" fill="${['#8d6e4a', '#9c7b52', '#c8a878'][i % 3]}"/>`).join('')}
+      <path d="M0 40 H1000 M0 560 H1000" stroke="#ffd600" stroke-width="10" stroke-dasharray="40 30"/>
+      <g transform="translate(930 520) rotate(30)"><rect x="-6" y="-70" width="12" height="80" rx="4" fill="#8d5524"/><path d="M-24 10 H24 L16 44 Q0 54 -16 44Z" fill="#90a4ae" stroke="#546e7a" stroke-width="3"/></g>
+      <g transform="translate(60 520) rotate(-20)"><path d="M-30 0 H30 M0 -10 V-50" stroke="#795548" stroke-width="10" stroke-linecap="round"/><path d="M-36 -2 Q0 -26 36 -2" stroke="#9e9e9e" stroke-width="8" fill="none"/></g></svg>`;
     stage.append(felt);
     stage.append(el('div', { class: 'play' }, board, tray));
     function toTray(p, q, si){
@@ -110,10 +120,11 @@ MMG.games.push({
       if (p.c.pair === q.c.pair){
         p.c.done = q.c.done = true; up = []; found++;
         [p, q].forEach(x => setTimeout(() => { x.n.style.background = '#dff5e7'; pop(x.n); }, 160));
-        const si = found - 1; setTimeout(() => toTray(p, q, si), 650);
+        const si = found - 1; setTimeout(() => { toTray(p, q, si); if (dig) paintBones(); }, 650);
+        if (dig && found === pairs) setTimeout(() => { const big = el('div', { class: 'advBigBones' }); big.innerHTML = `<svg viewBox="0 0 220 120">${ADV_ART.dino.join('')}</svg>`; board.append(big); }, 900);
         cheer(found === pairs ? 'great' : 'good', `${p.c.f.a} × ${p.c.f.b} = ${p.c.f.a * p.c.f.b}`);
         ctx.info(`${found} / ${pairs} pairs`);
-        if (found === pairs) setTimeout(() => ctx.finish(misses <= pairs * 2 ? 3 : 2, `You found all ${pairs} pairs!`), 1700);
+        if (found === pairs) setTimeout(() => ctx.finish(misses <= pairs * 2 ? 3 : 2, dig ? `You dug up a whole dinosaur!` : `You found all ${pairs} pairs!`), dig ? 2200 : 1700);
       } else {
         misses++; lock = true;
         setTimeout(() => { hide(p.c, p.n); hide(q.c, q.n); up = []; setTimeout(() => lock = false, 160); }, 1100);
@@ -130,6 +141,7 @@ MMG.games.push({
     const ro = new ResizeObserver(resize); ro.observe(board);
     ctx.cheat = () => { lock = false; up = []; for (let i = 0; i < pairs; i++){ const two = cards.map((c, j) => [c, j]).filter(([c]) => c.pair === i); two.forEach(([c, j]) => flip(c, nodes[j])); } };
     ctx.info(`0 / ${pairs} pairs`);
+    if (dig) paintBones();
     return () => ro.disconnect();
   },
 });

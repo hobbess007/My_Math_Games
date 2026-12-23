@@ -1,0 +1,162 @@
+/* Star Shop adventures: each one tells a new story around a game. No timers, the math is the same. */
+.shopItem.adv{box-shadow:0 0 0 3px #7c4dff,0 4px 0 rgba(0,0,0,.15)}
+.advFlame{animation:advFlicker .18s steps(2) infinite alternate;transform-origin:-58px 0}
+@keyframes advFlicker{to{transform:scaleX(1.35)}}
+
+/* ---------- Target Number: asteroid dodge ---------- */
+#stage.theme-target.l-ship{background:radial-gradient(#fff 1.2px,transparent 1.8px) 0 0/70px 70px,radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.5px) 30px 40px/53px 53px,radial-gradient(circle at 80% 20%,#4527a0,#0b1026 62%)}
+#stage.theme-target.l-ship .tgScene>svg{display:none!important}
+#stage.theme-target.l-ship .tgQuiver,#stage.theme-target.l-ship .tgLegs{display:none}
+#stage.theme-target.l-ship .tgTitle{color:#fff;background:rgba(20,24,70,.85);box-shadow:0 0 0 3px #7986cb}
+#stage.theme-target.l-ship button.tgArrow{background:linear-gradient(#3949ab,#283593);color:#fff;border-color:#9fa8da;box-shadow:0 5px 0 #1a237e,0 0 16px rgba(79,195,247,.45)}
+#stage.theme-target.l-ship button.tgArrow.on{background:linear-gradient(#4fc3f7,#0288d1)}
+#stage.theme-target.l-ship button.tgArrow .tip{border-left-color:#4fc3f7}
+#stage.theme-target.l-ship button.tgArrow .fl{background:repeating-linear-gradient(#ffca28 0 5px,#ff7043 5px 9px)!important}
+#stage.theme-target.l-ship .tgWork{color:#fff}
+#stage.theme-target.l-ship .tgHits span{filter:none;opacity:.35}#stage.theme-target.l-ship .tgHits span.on{opacity:1}
+#stage.theme-target.l-ship .tgFace{border-radius:47% 53% 44% 56% / 55% 45% 55% 45%!important;box-shadow:inset -18px -16px 0 rgba(0,0,0,.28),inset 10px 10px 0 rgba(255,255,255,.12),0 0 40px rgba(255,160,60,.35)!important;
+  background:radial-gradient(circle at 26% 30%,#6f6f6f 0 9%,transparent 10%),radial-gradient(circle at 70% 66%,#6a6a6a 0 12%,transparent 13%),radial-gradient(circle at 72% 24%,#727272 0 6%,transparent 7%),radial-gradient(circle at 34% 74%,#757575 0 5%,transparent 6%),radial-gradient(circle at 40% 36%,#a8a8a8,#7d7d7d 55%,#5b5b5b)!important;
+  animation:astIn .9s cubic-bezier(.2,.7,.3,1),astDrift 5s ease-in-out .9s infinite alternate}
+#stage.theme-target.l-ship .tgFace::before,#stage.theme-target.l-ship .tgFace::after{display:none}
+#stage.theme-target.l-ship .tgFace span{position:relative;z-index:2}
+#stage.theme-target.l-ship .tgFace.hit{animation:astAway .85s ease-in forwards}
+#stage.theme-target.l-ship .tgFace.bump{animation:astBump .7s ease-in-out}
+@keyframes astIn{from{transform:translateX(75vw) rotate(-70deg)}}
+@keyframes astDrift{from{transform:translate(0,0) rotate(-4deg)}to{transform:translate(-14px,10px) rotate(4deg)}}
+@keyframes astAway{to{transform:translateX(-110vw) rotate(-80deg)}}
+@keyframes astBump{40%{transform:translate(-18%,8%) scale(1.12)}70%{transform:translate(4%,-2%)}}
+.tgShip{position:absolute;left:3%;bottom:5%;width:clamp(120px,20vmin,230px);z-index:1;filter:drop-shadow(0 0 10px rgba(255,200,80,.5))}
+.tgShip svg{animation:shipHover 1.6s ease-in-out infinite alternate}
+@keyframes shipHover{to{transform:translateY(-8px) rotate(-3deg)}}
+.tgShip::after{content:'';position:absolute;inset:-30% -10%;border-radius:50%;border:5px solid #4fc3f7;box-shadow:0 0 20px #4fc3f7,inset 0 0 20px #4fc3f7;opacity:0;pointer-events:none}
+.tgShip.bump::after{animation:shield .9s ease-out}
+@keyframes shield{20%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.tgShipFly{position:fixed;z-index:6;pointer-events:none;filter:drop-shadow(0 0 12px rgba(255,200,80,.7))}
+@media (orientation:portrait){.tgShip{left:6%;bottom:3%}}
+
+/* ---------- Number Line: submarine dive ---------- */
+#stage.theme-numberline.l-sub{background:#0b2e66}
+.advWeed{animation:advSway 3s ease-in-out infinite alternate}
+@keyframes advSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.advBubble{animation:advRise 4.5s linear infinite}
+@keyframes advRise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-380px);opacity:0}}
+.advBeam{animation:advBeam .6s ease-out}
+@keyframes advBeam{from{opacity:0}}
+.advSub>g{animation:advBob 2s ease-in-out infinite alternate}
+@keyframes advBob{to{transform:translateY(-8px)}}
+
+/* ---------- Addition Pyramid: rocket launch ---------- */
+#stage.theme-pyramid.l-rocket{background:linear-gradient(#5fb8f5,#bfe6ff 70%)}
+#stage.theme-pyramid.l-rocket .cell.given{background:linear-gradient(90deg,#b0bec5,#eceff1 45%,#b0bec5)!important;color:#263238!important;box-shadow:inset 0 0 0 3px #607d8b,inset 0 -6px 0 rgba(0,0,0,.12)!important;
+  background-image:radial-gradient(circle at 8px 8px,#78909c 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 8px) 8px,#78909c 2.5px,transparent 3px),linear-gradient(90deg,#b0bec5,#eceff1 45%,#b0bec5)!important}
+#stage.theme-pyramid.l-rocket .cell.blank{background:#e3f2fd;box-shadow:inset 0 0 0 3px #90a4ae;outline-color:rgba(84,110,122,.5)}
+#stage.theme-pyramid.l-rocket .cell.blank:not(:empty){background:#fff;box-shadow:inset 0 0 0 3px #e53935}
+.advRocket{position:relative}
+.advNose{clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(90deg,#b71c1c,#ef5350 40%,#c62828);position:relative}
+.advNose::after{content:'';position:absolute;left:38%;right:38%;top:52%;aspect-ratio:1;border-radius:50%;background:#4fc3f7;box-shadow:0 0 0 4px #eceff1}
+.advFins{position:relative;flex:none}
+.advFins i{position:absolute;bottom:40%;width:calc(var(--w) * .75);height:calc(var(--w) * 1.3);background:linear-gradient(#ef5350,#b71c1c);z-index:-1}
+.advFins i:first-child{left:calc(var(--w) * -.6);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.advFins i:nth-child(2){right:calc(var(--w) * -.6);clip-path:polygon(0 0,100% 100%,0 100%)}
+.advFire{position:absolute;left:50%;top:-6px;width:calc(var(--w) * 1.1);height:calc(var(--w) * .7);translate:-50% 0;transform-origin:50% 0;transform:scaleY(.55);
+  background:radial-gradient(ellipse at 50% 0,#fffde7 0 22%,#ffeb3b 23% 42%,#ff9800 43% 66%,transparent 67%);animation:advFire .15s steps(2) infinite alternate}
+@keyframes advFire{to{filter:brightness(1.2);width:calc(var(--w) * 1)}}
+.advRocket.launch{animation:rocketUp 2s cubic-bezier(.5,0,.9,.4) forwards}
+.advRocket.launch .advFire{transform:scaleY(2.4);transition:transform .4s}
+@keyframes rocketUp{0%,30%{transform:translate(0,0)}6%,18%{transform:translate(-3px,1px)}12%,24%{transform:translate(3px,-1px)}100%{transform:translateY(-140vh)}}
+#stage.theme-pyramid.l-rocket .board{overflow:visible}
+#stage.theme-pyramid.l-rocket .decor{height:auto!important}#stage.theme-pyramid.l-rocket .decor svg{display:block;width:100%}
+#stage.theme-pyramid.l-rocket .board{align-items:flex-end;padding-bottom:3vh}
+
+/* ---------- Math Snake: dragon flight ---------- */
+#stage.theme-snake.l-dragon{background:linear-gradient(#4fa3e0,#9fd6fb)}
+#stage.theme-snake.l-dragon canvas{box-shadow:0 0 0 8px #fff,0 0 0 12px #81c7f5,0 10px 0 12px rgba(0,40,90,.2)}
+#stage.theme-snake.l-dragon .prompt{background:#fff8e1;color:#5d3a00;border-color:#ffb300;box-shadow:0 6px 0 #c79100;text-shadow:none}
+.advCloud{animation:drift 26s linear infinite alternate}
+
+/* ---------- Balance Scale: tightrope walk ---------- */
+#stage.theme-balance.l-rope{background:radial-gradient(ellipse at 50% 0,#fff3c4 0 20%,transparent 60%),repeating-conic-gradient(from -90deg at 50% -30%,#c62828 0 6deg,#7f1d1d 6deg 12deg)}
+#stage.theme-balance.l-rope .blAwning{background:repeating-linear-gradient(90deg,#ffca28 0 60px,#e53935 60px 120px)}
+#stage.theme-balance.l-rope .blAwning::after{filter:hue-rotate(40deg) saturate(1.6)}
+#stage.theme-balance.l-rope .blCounter{height:12%;background:radial-gradient(circle at 20px 18px,#ffcc80 12px,transparent 13px) 0 0/40px 40px,radial-gradient(circle at 20px 46px,#3949ab 16px,transparent 17px) 0 0/40px 40px,#2c1a4d;border-top:8px solid #ffca28}
+.advPost{position:absolute;left:2%;bottom:12%;width:22px;height:58%;background:linear-gradient(90deg,#8d6e63,#d7ccc8 50%,#8d6e63);border-radius:6px}
+.advPost::before{content:'';position:absolute;left:-30px;right:-30px;top:-10px;height:22px;background:#ffca28;border:4px solid #c79100;border-radius:6px}
+.advPost.r{left:auto;right:2%}
+.advRig.walkOff{animation:advWalkOff 1.1s ease-in forwards}
+.advRig.walkIn{animation:advWalkIn .9s ease-out}
+@keyframes advWalkOff{30%{transform:translateY(-6px)}100%{transform:translateX(900px)}}
+@keyframes advWalkIn{from{transform:translateX(-900px)}}
+#stage.theme-balance.l-rope .board{overflow:hidden}
+@media (orientation:portrait){.advPost{height:30%}}
+
+/* ---------- Honeycomb: penguin river crossing ---------- */
+#stage.theme-honeycomb.l-penguin{background:repeating-linear-gradient(170deg,transparent 0 40px,rgba(255,255,255,.08) 40px 44px),linear-gradient(#4fb3f0,#1f78c8)}
+.advHop.go{animation:advHop .45s ease-out}
+@keyframes advHop{40%{transform:translateY(-26px)}}
+.rcHop{animation:rcHop 1.6s ease-in-out infinite}
+@keyframes rcHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+
+/* ---------- Cross Stitch: light up the night sky ---------- */
+#stage.theme-stitch.l-stars{background:radial-gradient(#fff 1.2px,transparent 1.8px) 0 0/64px 64px,radial-gradient(rgba(255,255,255,.6) 1px,transparent 1.5px) 24px 36px/46px 46px,radial-gradient(circle at 75% 15%,#283593,#0b1026 65%)}
+#stage.theme-stitch.l-stars .csTable>*{display:none}
+#stage.theme-stitch.l-stars .csTable::after{content:'';position:absolute;right:5%;top:12%;width:70px;height:70px;border-radius:50%;box-shadow:-16px 8px 0 0 #fff59d}
+#stage.theme-stitch.l-stars .csHoop{background:#101c44!important;background-image:none!important}
+#stage.theme-stitch.l-stars .stitchGrid{background:#16255a!important}
+#stage.theme-stitch.l-stars .cell:not(.csDone){background-color:#1f3272!important;color:#e3f2fd;box-shadow:inset 0 0 0 2px #3949ab}
+#stage.theme-stitch.l-stars .cell.csDone .csX{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px rgba(255,255,200,.7));animation:advTwinkle 2.4s ease-in-out infinite alternate}
+#stage.theme-stitch.l-stars .cell.csDone:nth-child(3n) .csX{animation-delay:-.8s}#stage.theme-stitch.l-stars .cell.csDone:nth-child(4n+1) .csX{animation-delay:-1.6s}
+@keyframes advTwinkle{to{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px rgba(255,255,200,.4));opacity:.85}}
+.advBoom{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
+.advBoom i{position:absolute;left:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.advBoom i{animation:advBoom 1.3s ease-out forwards}
+@keyframes advBoom{0%{translate:0 0;opacity:1}100%{translate:0 -150px;opacity:0}}
+
+/* ---------- Math Crossword: power up the city ---------- */
+#stage.theme-crossword.l-city{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/80px 80px,linear-gradient(#0b1026,#23306b)!important}
+#stage.theme-crossword.l-city .decor{display:none}
+.advCity{position:absolute!important;left:0;right:0;bottom:0;height:45%;pointer-events:none;z-index:0}
+.advWin{fill:#2b3670;transition:fill .5s}
+.advCity .on .advWin{fill:#ffe066;filter:drop-shadow(0 0 4px #ffca28)}
+#stage.theme-crossword.l-city .play{z-index:1}
+#stage.theme-crossword.l-city .cell.given{background:#1e2a66;color:#fff;box-shadow:inset 0 0 0 3px #5c6bc0,0 0 10px rgba(92,107,192,.5)}
+#stage.theme-crossword.l-city .cell.blank{background:#fffde7;box-shadow:inset 0 0 0 3px #ffca28,0 0 12px rgba(255,202,40,.6)}
+#stage.theme-crossword.l-city .cell.sel{box-shadow:inset 0 0 0 5px #40c4ff,0 0 14px #40c4ff}
+#stage.theme-crossword.l-city .cell.ok{background:#ffe066;color:#3e2a00;box-shadow:inset 0 0 0 3px #f9a825,0 0 16px #ffca28}
+#stage.theme-crossword.l-city .cell.sym{color:#ffca28;text-shadow:3px 0 0 #1a2560,-3px 0 0 #1a2560,0 3px 0 #1a2560,0 -3px 0 #1a2560,2px 2px 0 #1a2560,-2px -2px 0 #1a2560,2px -2px 0 #1a2560,-2px 2px 0 #1a2560}
+
+/* ---------- KenKen: escape the vault ---------- */
+#stage.theme-kenken.l-vault{background:radial-gradient(circle at 12px 12px,#78909c 3px,transparent 4px) 0 0/120px 120px,repeating-linear-gradient(90deg,#455a64 0 118px,#37474f 118px 120px),#455a64}
+#stage.theme-kenken.l-vault .decor:not(.advVault){display:none}
+.advLocks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:30px;background:rgba(0,0,0,.35);border-radius:14px;padding:6px 10px;max-width:320px}
+.advLocks span{transition:transform .3s}.advLocks span.open{transform:scale(1.2) rotate(-10deg)}
+.advDoor{transform-origin:6px 110px;transition:transform 1.2s cubic-bezier(.5,0,.3,1)}
+.advVault.open .advDoor{transform:perspective(600px) rotateY(-75deg)}
+.advVault.open .advWheel{animation:advSpin .6s ease-out}
+@keyframes advSpin{to{transform:rotate(270deg)}}
+.advVault{width:min(150px,16vmin);flex:none}.advVault svg{width:100%;display:block}
+
+/* ---------- Times Match: dinosaur dig ---------- */
+#stage.theme-match.l-dino{background:#b08d5e}
+#stage.theme-match.l-dino .mcard.back{background:#8d6e4a!important;background-image:radial-gradient(circle at 25% 30%,#6d5236 0 6%,transparent 7%),radial-gradient(circle at 70% 70%,#6d5236 0 5%,transparent 6%),radial-gradient(circle at 60% 25%,#a58660 0 7%,transparent 8%),radial-gradient(circle at 30% 75%,#a58660 0 5%,transparent 6%)!important;box-shadow:inset 0 0 0 4px #5d4037,0 5px 0 #4e342e!important}
+#stage.theme-match.l-dino .mcard.back span{font-size:0!important}
+#stage.theme-match.l-dino .mcard.back span::after{content:'⛏️';font-size:clamp(28px,5vmin,48px)}
+#stage.theme-match.l-dino .mTray{background:#5d4037;border-color:#3e2723}
+.advBones svg{width:100%;display:block;border-radius:10px}
+.advBones .advNew{animation:advDust .8s ease-out}
+@keyframes advDust{from{opacity:.13;filter:brightness(2)}}
+@media (orientation:portrait){.advBones{flex:1 1 100%;max-width:260px;margin:0 auto}}
+.advBigBones{position:absolute;inset:8%;display:flex;align-items:center;justify-content:center;animation:advDust 1s ease-out;pointer-events:none}.advBigBones svg{width:100%;max-height:100%;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+
+/* ---------- Race Car: shark chase ---------- */
+.rcBob{animation:rcBob 1.2s ease-in-out infinite alternate}
+@keyframes rcBob{from{translate:0 0;rotate:-1deg}to{translate:0 -4px;rotate:1.5deg}}
+.rcFin{animation:rcBob 1.6s ease-in-out infinite alternate}
+.rcFin.snap{animation:rcSnap .7s ease-out}
+@keyframes rcSnap{40%{transform:translate(40px,-10px) rotate(8deg)}}
+#stage.theme-pyramid.l-rocket .cell.blank.sel{background:#fff8e1!important;box-shadow:inset 0 0 0 5px #ff6f00,0 0 14px rgba(255,111,0,.7)!important;outline:none!important}
+#stage.theme-target.l-ship.advPan{animation:advPan 1.5s cubic-bezier(.4,0,.2,1)}
+@keyframes advPan{from{background-position:420px 0,450px 40px,0 0}to{background-position:0 0,30px 40px,0 0}}
+.advHands{position:absolute;left:0;right:0;bottom:4%;height:80px;pointer-events:none}
+.advHands span{position:absolute;bottom:0;font-size:clamp(30px,5vmin,48px);opacity:0;transform:translateY(40px)}
+.advHands.on span{animation:advClap 2s ease-out}
+@keyframes advClap{0%{opacity:0;transform:translateY(40px)}12%{opacity:1;transform:translateY(0) scale(1)}20%,36%,52%,68%{transform:translateY(0) scale(.8) rotate(-8deg)}28%,44%,60%,76%{transform:translateY(0) scale(1.1) rotate(6deg)}88%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(40px)}}

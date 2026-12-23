@@ -48,6 +48,10 @@ MMG.games.push({
       }
       wrap.append(row);
     }
+    // Star Shop adventure: the pyramid is a rocket, and a finished one blasts off
+    const rocket = Shop.skin('pyramid').look === 'rocket';
+    const nose = el('div', { class: 'advNose' }), fins = el('div', { class: 'advFins' }, el('i'), el('i'), el('b', { class: 'advFire' }));
+    if (rocket){ wrap.prepend(fins); wrap.append(nose); wrap.classList.add('advRocket'); }
     const board = el('div', { class: 'board' }, wrap);
     const kp = Keypad({ max: 4, onInput: x => { if (sel == null) return; const was = vals[sel]; vals[sel] = x === '' ? null : +x; paint(); if (was == null && vals[sel] != null) thunk(boxes[sel]); }, onEnter: () => next() });
     const checkBtn = el('button', { class: 'go', style: { fontSize: '24px', width: '100%', maxWidth: '320px' }, onclick: check }, 'Check');
@@ -75,13 +79,15 @@ MMG.games.push({
       if (!bad.size){ done = true; paint(); cheerAt = centerOf(boxes[`${R - 1},0`]); cheer('great');
         // light the bricks up gold, bottom row to the top
         for (let r = 0; r < R; r++) setTimeout(() => { for (let i = 0; i < R - r; i++){ boxes[`${r},${i}`].classList.add('gold'); thunk(boxes[`${r},${i}`]); } Sound.play('tap'); }, 180 * r);
-        setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), `The pyramid adds up to ${v[R - 1][0]}!`), 180 * R + 900); return; }
+        if (rocket) setTimeout(() => { wrap.classList.add('launch'); toast('3… 2… 1… Blast off! 🚀', 'good', 1800); }, 180 * R + 400);
+        setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 0, 2), rocket ? `Blast off! Your rocket adds up to ${v[R - 1][0]}!` : `The pyramid adds up to ${v[R - 1][0]}!`), 180 * R + (rocket ? 2600 : 900)); return; }
       mistakes++; paint(); cheer('try', 'Check the red bricks');
     }
     function resize(){
       const r = board.getBoundingClientRect();
-      const w = Math.floor(Math.min((r.width - 6 * R) / R, (r.height - 6 * R) / R * 1.6, 150));
+      const w = Math.floor(Math.min((r.width - 6 * R) / (R + (rocket ? 1.3 : 0)), (r.height - 6 * R) / (R + (rocket ? 1.9 : 0)) * 1.6, 150));
       for (const b of Object.values(boxes)){ b.style.width = w + 'px'; b.style.height = Math.floor(w / 1.6) + 'px'; b.style.fontSize = Math.floor(w * .3) + 'px'; }
+      if (rocket){ nose.style.width = w + 'px'; nose.style.height = Math.floor(w * .8) + 'px'; fins.style.width = (w * R + 6 * (R - 1)) + 'px'; fins.style.height = Math.floor(w / 1.6) + 'px'; fins.style.setProperty('--w', w + 'px'); }
     }
     const ro = new ResizeObserver(resize); ro.observe(board);
     ctx.cheat = () => { for (const k of hidden){ const [r, i] = k.split(',').map(Number); vals[k] = v[r][i]; } check(); };

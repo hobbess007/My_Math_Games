@@ -29,7 +29,15 @@ MMG.games.push({
     // Star Shop looks: snake colors and the snowy garden
     const sk = Shop.skin('snake');
     const SC = { blue: ['#0d47a1', '#1e88e5', '#42a5f5', '#bbdefb'], purple: ['#4a148c', '#8e24aa', '#b04cc8', '#e1bee7'], orange: ['#a33a0b', '#f57c00', '#ffa040', '#ffe0b2'] }[sk.color] || ['#1b6e34', '#34b45c', '#3cc466', '#ffe082'];
-    const snow = sk.look === 'snow';
+    const snow = sk.look === 'snow', dragon = sk.look === 'dragon', berry = sk.food === 'berry' && !dragon;
+    // Star Shop adventure: a dragon flying through the clouds, collecting gold coins and breathing fire
+    if (dragon && !sk.color) SC.splice(0, 4, '#7f1010', '#e53935', '#ef5350', '#ffca28');
+    let fire = 0;
+    // patterned snakes: each body segment gets its own color
+    const RB = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];
+    const segCol = i => sk.color === 'rainbow' ? RB[i % 6] : sk.color === 'tiger' ? (i % 2 ? '#3e2723' : '#fb8c00') : null;
+    if (sk.color === 'rainbow') SC.splice(0, 4, '#4a148c', '#8e24aa', '#ab47bc', '#ffffff');
+    if (sk.color === 'tiger') SC.splice(0, 4, '#3e2723', '#fb8c00', '#ffa040', '#ffe0b2');
     const canvas = el('canvas');
     const board = el('div', { class: 'board' }, canvas);
     const promptBox = el('div', { class: 'prompt' });
@@ -90,11 +98,11 @@ MMG.games.push({
       if (fi >= 0){
         const f = foods[fi];
         if (f.v === prob.ans){
-          crunch = { x: f.x * cs + cs / 2, y: f.y * cs + cs / 2, t: 3 };
+          crunch = { x: f.x * cs + cs / 2, y: f.y * cs + cs / 2, t: 3 }; if (dragon) fire = 3;
           const cr = canvas.getBoundingClientRect(); cheerAt = [cr.left + f.x * cs + cs / 2, cr.top + f.y * cs + cs / 2];
           score++; ctx.info(`★ ${score} / ${GOAL}`);
           Sound.play('eat'); cheer(score % 3 === 0 ? 'great' : 'good');
-          if (score >= GOAL){ draw(); stop(); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 1, 4), `You ate ${GOAL} right answers!`), 700); return; }
+          if (score >= GOAL){ draw(); stop(); setTimeout(() => ctx.finish(starsFromMistakes(mistakes, 1, 4), dragon ? `Your dragon found ${GOAL} gold coins!` : `You ate ${GOAL} right answers!`), 700); return; }
           placeFoods();
           return draw(); // grows: keep the tail
         }
@@ -118,11 +126,15 @@ MMG.games.push({
       const W = cs * COLS, H = cs * ROWS;
       g.clearRect(0, 0, W, H);
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){
-        g.fillStyle = snow ? ((x + y) % 2 ? '#f4f9ff' : '#e3f0fc') : ((x + y) % 2 ? '#a5d86e' : '#99cf62'); g.fillRect(x * cs, y * cs, cs, cs);
+        g.fillStyle = dragon ? ((x + y) % 2 ? '#a9dcfb' : '#9dd2f7') : snow ? ((x + y) % 2 ? '#f4f9ff' : '#e3f0fc') : ((x + y) % 2 ? '#a5d86e' : '#99cf62'); g.fillRect(x * cs, y * cs, cs, cs);
       }
       for (const d of deco){
         const cx = (d.x + d.dx) * cs, cy = (d.y + d.dy) * cs;
-        if (snow){
+        if (dragon){
+          // little puffy clouds drifting in the sky
+          g.fillStyle = 'rgba(255,255,255,.85)';
+          for (const [a, b, r] of [[-.14, 0, .1], [0, -.05, .13], [.14, 0, .1]]){ g.beginPath(); g.arc(cx + a * cs, cy + b * cs, r * cs, 0, 7); g.fill(); }
+        } else if (snow){
           // snowflakes instead of flowers and grass
           g.strokeStyle = '#9cc9f0'; g.lineWidth = Math.max(1.5, cs * .035); g.lineCap = 'round';
           for (let k = 0; k < 3; k++){ const a = k / 3 * Math.PI; g.beginPath(); g.moveTo(cx - Math.cos(a) * cs * .12, cy - Math.sin(a) * cs * .12); g.lineTo(cx + Math.cos(a) * cs * .12, cy + Math.sin(a) * cs * .12); g.stroke(); }
@@ -141,6 +153,36 @@ MMG.games.push({
         g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(cx, f.y * cs + cs * .93, cs * .32, cs * .07, 0, 0, 7); g.fill();
         // apple outline: two rounded shoulders with a dip for the stem, a little narrower at the bottom
         const P = (x, y) => [cx + x * cs, cy + y * cs];
+        if (dragon){
+          // a shiny gold coin with the number on it
+          g.fillStyle = '#c79100'; g.beginPath(); g.arc(...P(0, .03), cs * .42, 0, 7); g.fill();
+          g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(...P(0, 0), cs * .4, 0, 7); g.fill();
+          g.strokeStyle = '#f9a825'; g.lineWidth = Math.max(2, cs * .04); g.beginPath(); g.arc(...P(0, 0), cs * .31, 0, 7); g.stroke();
+          g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(...P(-.18, -.2), cs * .07, cs * .12, .6, 0, 7); g.fill();
+          g.fillStyle = '#5d3a00'; const s = String(f.v);
+          g.font = `800 ${Math.round(cs * (s.length > 3 ? .26 : s.length > 2 ? .32 : .4))}px system-ui, sans-serif`;
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, cx, cy + cs * .02);
+          continue;
+        }
+        if (berry){
+          // a strawberry: rounded top, pointed bottom, yellow seeds and a green leafy cap
+          g.fillStyle = '#e53935'; g.beginPath(); g.moveTo(...P(0, -.30));
+          g.bezierCurveTo(...P(-.30, -.42), ...P(-.50, -.18), ...P(-.40, .04));
+          g.bezierCurveTo(...P(-.30, .26), ...P(-.10, .42), ...P(0, .46));
+          g.bezierCurveTo(...P(.10, .42), ...P(.30, .26), ...P(.40, .04));
+          g.bezierCurveTo(...P(.50, -.18), ...P(.30, -.42), ...P(0, -.30)); g.fill();
+          g.fillStyle = '#ffeb3b';
+          for (const [a, b] of [[-.26, -.12], [.26, -.12], [-.30, .08], [.30, .08], [-.14, .30], [.14, .30], [0, -.18], [-.12, -.24], [.12, -.24]]){ g.beginPath(); g.ellipse(...P(a, b), cs * .025, cs * .04, 0, 0, 7); g.fill(); }
+          g.fillStyle = '#43a047'; g.beginPath();
+          for (let k = 0; k < 5; k++){ const ang = Math.PI + k / 4 * Math.PI; g.moveTo(...P(0, -.34)); g.lineTo(...P(Math.cos(ang) * .26, -.34 + Math.sin(ang) * .14)); g.lineTo(...P(Math.cos(ang + .3) * .12, -.30)); }
+          g.fill();
+          g.fillStyle = '#fff'; g.strokeStyle = 'rgba(120,0,0,.6)'; g.lineWidth = Math.max(2, cs * .06); g.lineJoin = 'round';
+          const s = String(f.v);
+          g.font = `800 ${Math.round(cs * (s.length > 3 ? .3 : s.length > 2 ? .36 : .44))}px system-ui, sans-serif`;
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.strokeText(s, cx, cy + cs * .06); g.fillText(s, cx, cy + cs * .06);
+          continue;
+        }
         const gr = g.createRadialGradient(...P(-.16, -.12), cs * .04, ...P(0, .02), cs * .5);
         gr.addColorStop(0, '#ff6f60'); gr.addColorStop(.55, '#d32f2f'); gr.addColorStop(1, '#8e1414');
         g.fillStyle = gr; g.beginPath(); g.moveTo(...P(0, -.30));
@@ -175,12 +217,46 @@ MMG.games.push({
         }
         g.fillStyle = col; for (const sg of snake){ const [x, y] = c(sg); g.beginPath(); g.arc(x, y, cs * w / 2, 0, 7); g.fill(); }
       }
-      snake.forEach((sg, i) => { if (i && i % 2 === 0){ const [x, y] = c(sg); g.fillStyle = SC[3]; g.beginPath(); g.arc(x, y, cs * .12, 0, 7); g.fill(); } });
+      if (segCol(0)) for (let i = snake.length - 1; i > 0; i--){
+        const [x, y] = c(snake[i]); g.fillStyle = segCol(i); g.beginPath(); g.arc(x, y, cs * .33, 0, 7); g.fill();
+        if (near(snake[i], snake[i - 1])){ const [x2, y2] = c(snake[i - 1]); g.strokeStyle = segCol(i); g.lineWidth = cs * .66; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x, y); g.lineTo((x + x2) / 2, (y + y2) / 2); g.stroke(); g.lineCap = 'round'; }
+      }
+      if (!segCol(0)) snake.forEach((sg, i) => { if (i && i % 2 === 0){ const [x, y] = c(sg); g.fillStyle = SC[3]; g.beginPath(); g.arc(x, y, cs * .12, 0, 7); g.fill(); } });
+      if (dragon){
+        // spikes down the back, and flapping wings behind the head
+        g.fillStyle = SC[3];
+        snake.forEach((sg, i) => { if (!i) return; const [x, y] = c(sg); g.beginPath(); g.moveTo(x - cs * .12, y - cs * .2); g.lineTo(x, y - cs * .48); g.lineTo(x + cs * .12, y - cs * .2); g.fill(); });
+        if (snake[1]){
+          const [wx, wy] = c(snake[1]), flap = tongue % 2 ? .55 : .85, qx = -dir[1], qy = dir[0];
+          for (const sgn of [-1, 1]){
+            // a bat-like wing: out to the tip, then two scallops back to the body
+            const W = (a, b) => [wx + qx * sgn * cs * a * flap - dir[0] * cs * b, wy + qy * sgn * cs * a * flap - dir[1] * cs * b];
+            g.fillStyle = SC[2]; g.strokeStyle = SC[0]; g.lineWidth = Math.max(2, cs * .05); g.lineJoin = 'round';
+            g.beginPath(); g.moveTo(...W(.2, -.25)); g.quadraticCurveTo(...W(1.1, -.3), ...W(1.5, .35));
+            g.quadraticCurveTo(...W(1.1, .25), ...W(.95, .7)); g.quadraticCurveTo(...W(.6, .5), ...W(.45, 1)); g.quadraticCurveTo(...W(.3, .7), ...W(.2, .75)); g.closePath(); g.fill(); g.stroke();
+            g.beginPath(); g.moveTo(...W(.25, -.15)); g.lineTo(...W(.95, .68)); g.moveTo(...W(.25, -.15)); g.lineTo(...W(.45, .95)); g.stroke();
+          }
+        }
+      }
       // head
       const [hx, hy] = c(snake[0]);
       g.fillStyle = SC[0]; g.beginPath(); g.arc(hx, hy, cs * .47, 0, 7); g.fill();
       g.fillStyle = SC[2]; g.beginPath(); g.arc(hx, hy, cs * .4, 0, 7); g.fill();
-      if (tongue % 4 < 2){
+      if (dragon){
+        // little horns, and fire after a right answer
+        const qx = -dir[1], qy = dir[0];
+        g.fillStyle = SC[3];
+        for (const sgn of [-1, 1]){ const bx = hx - dir[0] * cs * .15 + qx * sgn * cs * .25, by = hy - dir[1] * cs * .15 + qy * sgn * cs * .25; g.beginPath(); g.moveTo(bx - dir[0] * cs * .1, by - dir[1] * cs * .1); g.lineTo(bx - dir[0] * cs * .45 + qx * sgn * cs * .18, by - dir[1] * cs * .45 + qy * sgn * cs * .18); g.lineTo(bx + dir[0] * cs * .1, by + dir[1] * cs * .1); g.fill(); }
+        if (fire > 0){
+          const len = cs * (1.7 + (3 - fire) * .4);
+          for (const [col, wd] of [['rgba(255,112,67,.9)', .5], ['rgba(255,202,40,.95)', .32], ['rgba(255,253,231,.95)', .14]]){
+            g.fillStyle = col; g.beginPath(); g.moveTo(hx + dir[0] * cs * .35, hy + dir[1] * cs * .35);
+            g.quadraticCurveTo(hx + dir[0] * len * .6 + qx * cs * wd, hy + dir[1] * len * .6 + qy * cs * wd, hx + dir[0] * len, hy + dir[1] * len);
+            g.quadraticCurveTo(hx + dir[0] * len * .6 - qx * cs * wd, hy + dir[1] * len * .6 - qy * cs * wd, hx + dir[0] * cs * .35, hy + dir[1] * cs * .35); g.fill();
+          }
+          fire--;
+        }
+      } else if (tongue % 4 < 2){
         g.strokeStyle = '#e53935'; g.lineWidth = Math.max(2, cs * .05);
         const tx = hx + dir[0] * cs * .62, ty = hy + dir[1] * cs * .62;
         g.beginPath(); g.moveTo(hx + dir[0] * cs * .4, hy + dir[1] * cs * .4); g.lineTo(tx, ty);
