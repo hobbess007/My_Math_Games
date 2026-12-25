@@ -1,6 +1,6 @@
 // Keeps My Math Games working offline. Bump VERSION after changing any file.
 importScripts('js/voiceclips.js');   // END_CLIPS: the recorded end-of-game lines
-const VERSION = 'my-math-games-v14';
+const VERSION = 'my-math-games-v15';
 const FILES = ['./', './index.html', './manifest.webmanifest', './css/style.css',
   './js/voiceclips.js', './js/core.js', './js/music.js', './js/themes.js', './css/themes.css', './css/phone.css', './css/adventures.css', './js/adventures.js', './js/shop.js', './js/app.js', './js/g-snake.js', './js/g-honeycomb.js', './js/g-crossstitch.js',
   './js/g-crossword.js', './js/g-pyramid.js', './js/g-kenken.js', './js/g-target.js', './js/g-balance.js',
@@ -35,9 +35,15 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     // only clear this app's own old caches (the Math_Games_Share copy lives on the same site)
     .then(keys => Promise.all(keys.filter(k => k.startsWith('my-math-games-') && k !== VERSION && k !== MUSIC_CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim())
-    .then(() => saveSongs()));
+    .then(() => self.clients.claim()));
+  // Songs download in the background and must never hold up activation: while a worker is
+  // still activating, the browser holds every page load, and inside Samsung Kids (where the
+  // network can hang) that kept the app from opening at all.
+  kickSongs();
 });
+
+let saving = null;
+function kickSongs(){ if (!saving) saving = saveSongs().finally(() => { saving = null; }); return saving; }
 
 // Download any song that is not saved yet, one at a time, after the app is already updated.
 async function saveSongs(){
@@ -51,6 +57,7 @@ async function saveSongs(){
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+  if (e.request.mode === 'navigate') e.waitUntil(kickSongs());   // keep saving any missing songs, without blocking the page
   const isSong = url.pathname.includes('/audio/music/') || END_CLIPS.some(s => url.pathname.endsWith(`/audio/voice/${s}.mp3`));
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     // keep a copy of anything new from this site (such as a song that is not saved yet)
