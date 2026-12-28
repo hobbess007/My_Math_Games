@@ -137,6 +137,10 @@ main#stage{margin:0;border-radius:0;box-shadow:none}
 #home .tile .nm{background:#fff;color:#1e286e;border:3px solid #1e286e;border-radius:14px;padding:2px 12px;box-shadow:0 3px 0 rgba(30,40,110,.35)}
 #home .tile .st{border:2px solid #1e286e}
 #home .tile.t-target{justify-content:center}
+/* 12 games + the Star Shop: 5 across (3 rows) on wide screens, 3 across (5 rows) tall; the shop fills the rest of the last row */
+#home .tiles{grid-template-columns:repeat(5,1fr)}
+#home .tile.t-shop{grid-column:span 3}
+@media (orientation:portrait){#home .tiles{grid-template-columns:repeat(3,1fr)}}
 #home h1.rainbow .titleWords{white-space:nowrap;display:inline-block}
 
 /* Menu tiles: one or two little moving bits on every picture (menu only, the shop cards stay still) */

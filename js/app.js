@@ -66,6 +66,7 @@ function pickLevel(g){
       $('levelPick').hidden = true; startGame(g, pickd.level || 1, pickd);
     } }, '▶ Play'));
   }
+  if (g.extra) box.append(g.extra());
   $('levelPick').hidden = false;
 }
 

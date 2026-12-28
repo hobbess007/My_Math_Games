@@ -24,6 +24,8 @@ const SHOP_ITEMS = {
   race: [['color', 'blue', 'Blue car', 'c'], ['color', 'gold', 'Gold race car', 'c'], ['color', 'pink', 'Pink car', 'c'], ['color', 'flame', 'Flame paint', 'p'],
     ['wheels', 'monster', 'Big monster wheels', 'p'], ['look', 'moon', 'Moon race', 'p'], ['look', 'volcano', 'Volcano escape', 'p'], ['look', 'shark', 'Adventure: shark chase', 'a']],
   match: [['color', 'red', 'Red cards', 'c'], ['color', 'purple', 'Purple cards', 'c'], ['color', 'gold', 'Gold cards', 'c'], ['backs', 'rocket', 'Rocket card backs', 'p'], ['look', 'space', 'Space table', 'p'], ['look', 'dino', 'Adventure: dinosaur dig', 'a']],
+  monster: [['color', 'slime', 'Slime lab', 'c'], ['color', 'candy', 'Candy lab', 'c'], ['color', 'night', 'Night lab', 'c'],
+    ['robot', 'on', 'Robot monster parts', 'p'], ['sea', 'on', 'Sea creature parts', 'p']],
   menu: [['look', 'night', 'Night sky menu', 'p']],
 };
 
@@ -68,6 +70,11 @@ const TILE_SPARKLES = `<g fill="#fff">${[[18, 16], [142, 20], [24, 80], [140, 78
 const SV = (w, inner) => `<rect width="160" height="96" fill="${w}"/>${inner}`;
 const STAR = (x, y, r, f = '#ffd600') => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0 -10 L2.9 -4 L9.5 -3.1 L4.7 1.5 L5.9 8.1 L0 5 L-5.9 8.1 L-4.7 1.5 L-9.5 -3.1 L-2.9 -4Z" fill="${f}" stroke="#c98a1c" stroke-width="1.5"/>`;
 const PREVIEW = {
+  monster(it){
+    const lab = { slime: ['#d8f5c8', '#7cb35b'], candy: ['#ffe0ef', '#f48fb1'], night: ['#2a2f5c', '#151938'] }[it[1]] || ['#e3d4ff', '#a58fdc'];
+    const mon = MonsterArt.draw(MONSTER_DEMO(it[0] === 'color' ? '' : it[0])).replace('<svg ', '<svg x="44" y="2" width="72" height="93" ');
+    return `<rect width="160" height="96" fill="${lab[0]}"/><rect y="72" width="160" height="24" fill="${lab[1]}"/>${mon}`;
+  },
   snake(it){
     const C = { blue: ['#0d47a1', '#1e88e5'], purple: ['#4a148c', '#8e24aa'], orange: ['#a33a0b', '#f57c00'] }[it[1]];
     const grass = `<rect width="160" height="96" fill="#a5d86e"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${i * 20}" y="${i % 2 * 48}" width="20" height="48" fill="#99cf62"/>`).join('')}`;

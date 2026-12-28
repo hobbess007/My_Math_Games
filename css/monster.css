@@ -1,0 +1,136 @@
+/* Monster Maker */
+.theme-monster{--lab:#e3d4ff;--labFloor:#a58fdc}
+.theme-monster.c-slime{--lab:#d8f5c8;--labFloor:#7cb35b}
+.theme-monster.c-night{--lab:#2a2f5c;--labFloor:#151938}
+.theme-monster.c-candy{--lab:#ffe0ef;--labFloor:#f48fb1}
+.mmLab{position:absolute;inset:0;background:linear-gradient(var(--lab) 0 72%,var(--labFloor) 72%);pointer-events:none}
+.mmLab::after{content:'';position:absolute;left:8%;bottom:16%;width:42%;aspect-ratio:3/1;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),transparent 70%)}
+.theme-monster .play{z-index:1}
+.mmMonster{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.mmMonster svg{width:100%;height:100%;max-height:100%}
+.mmEmpty{font-size:min(30vmin,220px);font-weight:900;color:rgba(30,40,110,.18);border:8px dashed rgba(30,40,110,.18);border-radius:50%;width:min(50vmin,380px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.mmSide{justify-content:center}
+.mmAsk{font-size:20px;font-weight:800;text-align:center;background:#fff;border-radius:14px;padding:6px 12px;color:#1e286e}
+.mmCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px}
+.mmCard{position:relative;background:#fff;border:4px solid #1e286e;border-radius:18px;padding:4px 4px 30px;aspect-ratio:.82;min-height:0;box-shadow:0 5px 0 rgba(30,40,110,.3);transition:transform .15s}
+.mmCard svg{width:100%;height:100%;display:block}
+.mmCard b{position:absolute;left:50%;bottom:4px;translate:-50% 0;background:#ffd600;color:#1e286e;border:3px solid #1e286e;border-radius:12px;padding:0 10px;font-size:24px;line-height:1.2}
+.mmCard.on{border-color:#ff6d00;box-shadow:0 0 0 5px #ffab40,0 5px 0 rgba(30,40,110,.3);transform:translateY(-4px)}
+.mmEq{display:flex;align-items:center;gap:8px;font-size:34px;font-weight:900;color:#1e286e;transition:opacity .2s}
+.mmEq.off{opacity:.3;pointer-events:none}
+.mmEq .mmBox{width:70px;height:62px;font-size:32px;padding:0}
+.mmTarget{background:#ffd600;border:3px solid #1e286e;border-radius:12px;padding:0 12px;min-width:56px;text-align:center}
+.mmNew{animation:mmPop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mmPop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1)}}
+.mmPart{transform-box:fill-box;transform-origin:center}
+.mmBlink{animation:mmBlink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mmBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mmPupil{animation:mmLook 5s ease-in-out infinite}
+@keyframes mmLook{0%,40%,100%{transform:translate(0,0)}50%,70%{transform:translate(3px,1px)}80%,90%{transform:translate(-3px,0)}}
+.mmTongue{animation:mmTongue 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
+@keyframes mmTongue{to{transform:scaleY(1.2) rotate(4deg)}}
+.mmBlinkLight{animation:taBlink 1.2s steps(1) infinite}
+.mmTalk{animation:mmTalk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes mmTalk{to{transform:scaleY(.3)}}
+.mmBubble{animation:mmBubble 2s ease-in infinite}
+@keyframes mmBubble{from{transform:translateY(0);opacity:1}to{transform:translateY(-40px);opacity:0}}
+.mmWheel{animation:spin 1.2s linear infinite}
+.mmArmR,.mmArmL{animation:mmWave 1.8s ease-in-out infinite alternate;transform-origin:0 0}
+.mmArmL{animation-delay:-.9s}
+@keyframes mmWave{from{transform:rotate(-4deg)}to{transform:rotate(6deg)}}
+.mmHead{animation:mmBob 2.4s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes mmBob{to{transform:rotate(3deg) translateY(-2px)}}
+.mmDance svg{animation:mmDance .5s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes mmDance{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-14px)}}
+@media (orientation:portrait){.theme-monster .play .board{flex:1.3}.mmCards{max-width:560px}.mmCard{aspect-ratio:1.15}}
+.mmDone .keypad,.mmDone .mmEq,.mmDone .go,.mmDone .mmCards{display:none}
+.mmDone .mmAsk{font-size:38px;padding:14px 26px}
+#home .tileArt .mmTileMon{animation:mmTileHop 1.8s ease-in-out infinite;transform-box:view-box;transform-origin:104px 140px}
+@keyframes mmTileHop{0%,60%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-9px) rotate(-5deg)}40%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-3px) scale(1.03,.97)}}
+#home .tileArt .mmTileZap{animation:mmZap 2.4s steps(1) infinite}
+@keyframes mmZap{0%,70%{opacity:0}72%,78%{opacity:1}80%,84%{opacity:0}86%,92%{opacity:1}94%{opacity:0}}
+.mmGalBtn{margin-top:10px;width:100%;justify-content:center;font-size:22px;background:#e3d4ff;border:3px solid #5e35b1;color:#311b92}
+.mmGalOv{z-index:40}
+.mmGalPanel{width:min(960px,96vw);max-width:none;max-height:92vh;display:flex;flex-direction:column}
+.mmGal{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px;overflow-y:auto;padding:6px;margin:10px 0;flex:1;min-height:0}
+.mmGalCard{background:linear-gradient(#efe6ff 72%,#c9b6f0 72%);border:3px solid #1d2b64;border-radius:18px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center}
+.mmGalCard svg{width:100%;height:170px;display:block}
+.mmGalCard b{font-size:20px;color:#1d2b64}
+.mmGalEmpty{font-size:22px;text-align:center;grid-column:1/-1}
+.mmGalCard .mmDance{width:100%}.mmGalCard .mmDance svg{animation-duration:.9s}
+.mmGalCard{cursor:pointer;position:relative;font:inherit}
+.mmGalCard.fav{border-color:#f9a825;box-shadow:0 0 0 3px #ffe082}
+.mmFavStar{position:absolute;top:4px;right:6px;font-style:normal;font-size:24px}
+.mmGalTip{margin:0;font-size:18px}
+/* the big monster screen and the tea party */
+.mmShow{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 12px 18px;background:#e3d4ff;overflow:hidden}
+.mmShow>.mmLab{position:absolute;inset:0;z-index:0}
+.mmShow>*:not(.mmLab){position:relative;z-index:1}
+.mmClose{position:absolute!important;top:12px;left:12px;width:54px;height:54px;border-radius:16px;background:#fff;border:3px solid #1d2b64;font-size:24px;color:#1d2b64}
+.mmBigName{margin:4px 0 0;font-size:34px;color:#1d2b64;background:#fff;border:3px solid #1d2b64;border-radius:18px;padding:4px 22px}
+.mmBig{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+.mmBig svg{height:100%;max-width:100%}
+.mmBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.mmBtn{font:inherit;font-size:22px;font-weight:800;padding:12px 20px;border-radius:18px;background:#fff;color:#1d2b64;border:3px solid #1d2b64;box-shadow:0 4px 0 rgba(29,43,100,.3)}
+.mmBtn.on{background:#fff3c4;border-color:#f9a825}
+.mmBtn:disabled{opacity:.5}
+/* dances */
+.mmBig svg{transform-origin:50% 92%}
+.mmBig.dWiggle svg{animation:mmDance .32s ease-in-out infinite alternate}
+.mmBig.dJump svg{animation:dJump .6s cubic-bezier(.3,0,.5,1) infinite}
+@keyframes dJump{0%,100%{transform:translateY(0) scale(1.06,.94)}15%{transform:translateY(0) scale(1)}50%{transform:translateY(-70px) scale(.96,1.05)}85%{transform:translateY(0) scale(1)}}
+.mmBig.dJump .mmArmR,.mmBig.dJump .mmArmL{animation:dJack .6s ease-in-out infinite}
+@keyframes dJack{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-80deg)}}
+.mmBig.dSpin svg{animation:dSpin 1.2s ease-in-out infinite}
+@keyframes dSpin{0%{transform:scaleX(1)}25%{transform:scaleX(-1) translateY(-20px)}50%{transform:scaleX(1)}75%{transform:scaleX(-1) translateY(-20px)}100%{transform:scaleX(1)}}
+.mmBig.dRobot svg{animation:dRobot 1.6s steps(1) infinite}
+@keyframes dRobot{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(-30px) rotate(-6deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translateX(30px) rotate(6deg)}}
+.mmBig.dRobot .mmArmR,.mmBig.dRobot .mmArmL{animation:dRobotArm .8s steps(2) infinite}
+@keyframes dRobotArm{from{transform:rotate(25deg)}to{transform:rotate(-55deg)}}
+.mmBig.dRobot .mmHead{animation:dRobotHead .8s steps(2) infinite}
+@keyframes dRobotHead{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.mmBig.dNoodle svg{animation:dNoodle .9s ease-in-out infinite}
+@keyframes dNoodle{0%,100%{transform:skewX(0) scaleY(1)}25%{transform:skewX(14deg) scaleY(.92)}50%{transform:skewX(0) scaleY(1.08)}75%{transform:skewX(-14deg) scaleY(.92)}}
+.mmBig.dNoodle .mmArmR,.mmBig.dNoodle .mmArmL{animation:mmWave .45s ease-in-out infinite alternate}
+/* tea party */
+.mmTeaWrap{position:relative;flex:1;min-height:0;width:100%;max-width:1100px}
+.mmTeaStage{position:absolute;inset:0}
+.mmTeaSvg{width:100%;height:100%}
+.mmPot{transition:transform .9s ease-in-out;transform-box:fill-box;transform-origin:50% 60%}
+.mmCup{transform-box:view-box}
+.mmCup.sip{animation:mmSip 1.2s ease-in-out}
+@keyframes mmSip{0%,100%{transform:translateY(0) rotate(0)}40%,70%{transform:translateY(-60px) rotate(-14deg)}}
+#cup1.sip{animation-name:mmSip2}
+@keyframes mmSip2{0%,100%{transform:translateY(0) rotate(0)}40%,70%{transform:translateY(-60px) rotate(14deg)}}
+.mmTeaStage.giggle .mmGig{animation:mmGiggle .25s ease-in-out infinite alternate}
+@keyframes mmGiggle{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.mmSay{position:absolute;top:2%;max-width:42%;background:#fff;border:3px solid #1d2b64;border-radius:22px;padding:10px 18px;font-size:clamp(18px,3vw,30px);font-weight:800;color:#1d2b64;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.mmSay.l{left:22%}.mmSay.r{right:22%}
+.mmSay.show{opacity:1;transform:scale(1)}
+.mmShow.mmTea{z-index:45}
+@media (orientation:portrait){
+  .mmSay{top:22%;font-size:18px;padding:8px 12px;max-width:46%}
+  .mmSay.l{left:2%}.mmSay.r{right:2%}
+  .mmShow .mmBigName{font-size:24px;margin-left:56px}
+  .mmBtn{font-size:19px;padding:10px 16px}
+}
+.mmTeaM{transition:transform .85s ease-in-out}
+.mmTeaSvg .mmArmR.mmHold{animation:none!important;transition:transform .85s ease-in-out}
+.mmHeldBox{transition:transform .85s ease-in-out}
+.mmStageBox{position:relative;flex:1;min-height:0;width:100%;display:flex}
+.mmStageBox>.mmBig{position:relative;z-index:2;height:100%}
+.mmCrew{position:absolute;inset:0;z-index:1;pointer-events:none}
+.mmBack{position:absolute;height:62%;width:34%;top:2%;filter:saturate(.85) brightness(.93)}
+.mmBack.b0{left:4%}.mmBack.b1{right:4%}.mmBack.b2{left:33%;top:-4%;height:52%;opacity:.95}
+.mmBack svg{height:100%}
+@media (orientation:portrait){.mmBack{height:42%;width:44%;top:0}.mmBack.b0{left:0}.mmBack.b1{right:0}.mmBack.b2{left:28%;top:-3%;height:36%}}
+.mmStageBox{justify-content:center}
+.mmStageBox>.mmBig{flex:1}
+@media (orientation:landscape){.mmBack.b0{left:6%}.mmBack.b1{right:2%;left:auto}.mmBack.b2{right:18%;left:auto;top:-2%;height:48%;width:26%}}
+.mmDrop{animation:mmDrop .7s linear infinite}
+@keyframes mmDrop{from{transform:translate(0,0);opacity:1}to{transform:translate(2px,var(--fall,40px));opacity:.6}}
+#drops .mmDrop:nth-child(2){transform:translateX(-6px)}
+.mmSplash{animation:mmSplash .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes mmSplash{from{transform:scale(.7,1)}to{transform:scale(1.15,.8)}}
+.mmSplashDot{animation:mmSplashDot .5s ease-out infinite}
+@keyframes mmSplashDot{from{transform:translateY(4px);opacity:1}to{transform:translateY(-10px);opacity:0}}
