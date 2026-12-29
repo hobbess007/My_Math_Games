@@ -154,11 +154,11 @@ function MonsterShow(id){
   const partyBtn = el('button', { class: 'mmBtn', onclick: party }, '🎉 Dance Party');
   const crew = el('div', { class: 'mmCrew' });
   let dancers = [pic];
-  // up to 3 backup dancers: favorites first, then random others
+  // up to 4 backup dancers: favorites first, then random others
   function party(){
     if (crew.childElementCount){ endParty(); stopDance(); return; }
     const others = MonsterSaved.all().filter(x => x.id !== id), favs = others.filter(x => x.fav), rest = shuffle(others.filter(x => !x.fav));
-    const pickd = favs.concat(rest).slice(0, 3);
+    const pickd = favs.concat(rest).slice(0, 4);
     if (!pickd.length){ toast('Build more monsters to have a dance party!', 'good'); return; }
     pickd.forEach((x, i) => { const d = el('div', { class: `mmBig mmBack b${i}` }); d.innerHTML = A.draw(MonsterSaved.build(x)); crew.append(d); });
     dancers = [pic, ...crew.children]; partyBtn.textContent = '🎉 Party over';

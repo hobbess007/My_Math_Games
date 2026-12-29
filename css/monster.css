@@ -160,3 +160,5 @@
 .mmShow>.mmDisco{position:absolute;z-index:0}
 .mmFloor{height:66%;bottom:-2%}
 @media (orientation:portrait){.mmFloor{height:58%;bottom:4%}}
+@media (orientation:landscape){.mmBack.b3{left:20%;top:-2%;height:48%;width:26%}}
+@media (orientation:portrait){.mmBack.b2{left:16%;top:-3%;height:34%;width:34%}.mmBack.b3{right:16%;left:auto;top:-3%;height:34%;width:34%}}
