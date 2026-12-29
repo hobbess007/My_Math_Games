@@ -19,7 +19,11 @@ function rainbowTitle(){
 const ADV_SONGS = { menu: ['night'], race: ['shark', 'volcano', 'moon'], target: ['ship'], numberline: ['sub'], pyramid: ['rocket'], snake: ['dragon'], balance: ['rope', 'candy'], honeycomb: ['penguin', 'butterfly'], stitch: ['stars', 'picnic'], crossword: ['city', 'chalk'], kenken: ['vault', 'cave'], match: ['dino'] };
 // a picture look shared by several games (all the snow looks) can share one song too
 const LOOK_SONGS = { snow: 'look-snow', space: 'look-space' };
-function songFor(gid){ const look = Shop.skin(gid).look; return (ADV_SONGS[gid] || []).includes(look) ? `${gid}-${look}` : LOOK_SONGS[look] || gid; }
+function songFor(gid, opt){ const look = Shop.skin(gid).look;
+  // Mini KenKen animal mode plays its farm song, unless the vault adventure is on
+  if (gid === 'kenken' && opt && opt.mode === 'animal' && look !== 'vault') return 'kenken-farm';
+  return songFor0(gid); }
+function songFor0(gid){ const look = Shop.skin(gid).look; return (ADV_SONGS[gid] || []).includes(look) ? `${gid}-${look}` : LOOK_SONGS[look] || gid; }
 function renderHome(){
   rainbowTitle(); paintMenuLook();
   $('totalStars').textContent = Stars.total();
@@ -93,7 +97,7 @@ function startGame(g, level, opt = {}){
   const extra = Shop.classes(g.id);
   $('stage').className = 'theme-' + g.id + (extra ? ' ' + extra : '');
   decorate($('stage'), g.id);
-  Music.play(songFor(g.id));
+  Music.play(songFor(g.id, opt));
   current.cleanup = g.start($('stage'), ctx);
   window.__ctx = ctx; // lets automated tests peek at answers
   if (!Store.get('seenHelp', {})[g.id]){ const s = Store.get('seenHelp', {}); s[g.id] = 1; Store.set('seenHelp', s); showHelp(); }
@@ -202,7 +206,7 @@ function toggleMusic(){ Settings.set('music', !Settings.get('music')); Music.ref
 $('musicBtn').onclick = $('musicBtn2').onclick = toggleMusic;
 paintMusicBtns();
 // tablets only allow sound after a tap, so start the menu song on the first one
-document.addEventListener('pointerdown', () => { if (!Music.current()) Music.play(songFor(current ? current.game.id : 'menu')); }, { once: true, capture: true });
+document.addEventListener('pointerdown', () => { if (!Music.current()) Music.play(current ? songFor(current.game.id, current.opt) : songFor('menu')); }, { once: true, capture: true });
 $('gateCancel').onclick = () => $('gate').hidden = true;
 $('setClose').onclick = () => { $('settings').hidden = true; renderHome(); };
 $('lpCancel').onclick = () => $('levelPick').hidden = true;
