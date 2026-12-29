@@ -6,7 +6,7 @@
 
 const Music = (() => {
   // Recorded songs (audio/music/<id>.mp3) play when there is one; the tunes below are the backup.
-  const TRACKS = new Set(['menu', 'snake', 'honeycomb', 'stitch', 'crossword', 'pyramid', 'kenken', 'target', 'balance', 'numberline', 'race', 'match', 'monster',
+  const TRACKS = new Set(['menu', 'snake', 'honeycomb', 'stitch', 'crossword', 'pyramid', 'kenken', 'target', 'balance', 'numberline', 'race', 'match', 'monster', 'kenken-farm',
     'race-shark', 'target-ship', 'numberline-sub', 'pyramid-rocket', 'snake-dragon', 'balance-rope', 'honeycomb-penguin', 'stitch-stars', 'crossword-city', 'kenken-vault', 'match-dino', 'race-volcano', 'race-moon',
     'look-snow', 'look-space', 'kenken-cave', 'balance-candy', 'honeycomb-butterfly', 'crossword-chalk', 'stitch-picnic', 'menu-night']); // extra songs for Star Shop adventures (game-look)
   let track = null; // the <audio> element playing a recorded song
