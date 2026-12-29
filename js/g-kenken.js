@@ -188,6 +188,7 @@ MMG.games.push({
     const paintLocks = () => { if (!vault) return; locks.innerHTML = ''; for (let i = 0; i < lockCount; i++) locks.append(el('span', { class: i < solvedCages.size ? 'open' : '' }, i < solvedCages.size ? '🔓' : '🔒')); };
     stage.append(el('div', { class: 'play' }, board, el('div', { class: 'side' }, ...(vault ? [door] : []), el('div', { class: 'prompt', style: { fontSize: '20px' } }, animal ? (vault ? 'Each animal once in every row, column and color group to open the locks' : 'Each animal once in every row, column and color group') : vault ? `Use 1 to ${N} in every row and column to open the locks` : `Use 1 to ${N} in every row and column`), ...(vault ? [locks] : []), pad)));
 
+    if (animal && !vault) kkFarm(stage);
     let hints = 0;
     function hint(){
       if (over) return;
@@ -278,3 +279,41 @@ MMG.games.push({
     return () => ro.disconnect();
   },
 });
+
+// Animal mode scene: a sunny farm with a red barn and a duck pond
+const KK_FARM = {
+  hills: `<svg viewBox="0 0 1000 600" preserveAspectRatio="none" width="100%" height="100%"><path d="M0 120 Q180 40 380 100 T760 80 T1000 90 V600 H0Z" fill="#8bc34a"/><path d="M0 200 Q250 130 520 190 T1000 170 V600 H0Z" fill="#7cb342"/><path d="M0 300 Q300 250 600 290 T1000 280 V600 H0Z" fill="#6aa336"/>
+    <g fill="#5d9630" opacity=".5">${Array.from({ length: 40 }, (_, i) => `<path d="M${(i * 97) % 1000} ${330 + (i * 53) % 260} l6 -18 l6 18z"/>`).join('')}</g></svg>`,
+  fence: `<svg viewBox="0 0 400 60" preserveAspectRatio="none" width="100%" height="100%"><g fill="#fff8ec" stroke="#b08b5a" stroke-width="2">${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 40 + 2} 60 V12 l8 -10 l8 10 V60Z"/>`).join('')}<rect x="0" y="18" width="400" height="9"/><rect x="0" y="38" width="400" height="9"/></g></svg>`,
+  barn: `<svg viewBox="0 0 240 220"><rect x="-40" y="196" width="320" height="30" fill="#6aa336"/>
+    <path d="M30 100 L120 30 L210 100 V200 H30Z" fill="#d84a3a"/><path d="M18 104 L120 22 L222 104" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M30 100 L120 30 L210 100" fill="none" stroke="#9e2b21" stroke-width="3"/>
+    <rect x="96" y="58" width="48" height="34" fill="#fff"/><rect x="101" y="63" width="38" height="24" fill="#5a3519"/><path d="M101 63 L139 87 M139 63 L101 87" stroke="#fff" stroke-width="3"/>
+    <rect x="78" y="122" width="84" height="78" fill="#fff"/><rect x="84" y="128" width="72" height="72" fill="#b8342a"/><path d="M84 128 L156 200 M156 128 L84 200" stroke="#fff" stroke-width="6"/><path d="M120 128 V200" stroke="#fff" stroke-width="4"/>
+    <rect x="40" y="120" width="26" height="22" fill="#fff"/><rect x="174" y="120" width="26" height="22" fill="#fff"/><rect x="43" y="123" width="20" height="16" fill="#5a3519"/><rect x="177" y="123" width="20" height="16" fill="#5a3519"/>
+    <g fill="#f2c14e" stroke="#c99a2e" stroke-width="2"><rect x="196" y="176" width="44" height="26" rx="6"/><path d="M204 180 v18 M218 180 v18 M232 180 v18" /></g></svg>`,
+  tree: `<svg viewBox="0 0 120 160"><rect x="52" y="90" width="16" height="70" rx="4" fill="#795548"/><circle cx="60" cy="60" r="42" fill="#43a047"/><circle cx="32" cy="80" r="28" fill="#388e3c"/><circle cx="88" cy="80" r="28" fill="#388e3c"/><circle cx="48" cy="44" r="16" fill="#66bb6a"/>
+    <circle cx="40" cy="70" r="6" fill="#e53935"/><circle cx="80" cy="56" r="6" fill="#e53935"/><circle cx="70" cy="90" r="6" fill="#e53935"/></svg>`,
+  pond: `<svg viewBox="0 0 400 200"><ellipse cx="200" cy="120" rx="196" ry="76" fill="#5d9630"/><ellipse cx="200" cy="118" rx="180" ry="66" fill="#4fc3f7"/><ellipse cx="200" cy="124" rx="150" ry="48" fill="#29b6f6"/>
+    <path d="M110 110 q20 -6 40 0 M240 140 q24 -6 48 0 M170 150 q16 -5 32 0" stroke="#e1f5fe" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g fill="#66bb6a"><path d="M86 140 a18 10 0 1 0 30 -6 l-14 4z"/><path d="M300 104 a16 9 0 1 0 26 -6 l-12 4z"/></g><circle cx="98" cy="134" r="5" fill="#f48fb1"/>
+    <g stroke="#558b2f" stroke-width="3"><path d="M40 120 V60 M52 124 V50 M362 118 V56 M372 122 V66"/></g><g fill="#6d4c41"><rect x="36" y="56" width="8" height="22" rx="4"/><rect x="48" y="46" width="8" height="22" rx="4"/><rect x="358" y="52" width="8" height="22" rx="4"/></g></svg>`,
+  duck: `<svg viewBox="0 0 80 60"><ellipse cx="40" cy="40" rx="28" ry="14" fill="#fff"/><path d="M14 36 q-8 -10 2 -12 q4 6 8 10z" fill="#fff"/><circle cx="58" cy="22" r="12" fill="#fff"/><path d="M68 22 l12 3 l-12 4z" fill="#ff9800"/><circle cx="61" cy="19" r="2.4" fill="#222"/><path d="M28 38 q12 8 24 0" stroke="#e0e0e0" stroke-width="3" fill="none"/></svg>`,
+  sun: `<svg viewBox="0 0 120 120"><g stroke="#ffd54f" stroke-width="8" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${60 + Math.cos(a) * 40} ${60 + Math.sin(a) * 40} L${60 + Math.cos(a) * 54} ${60 + Math.sin(a) * 54}"/>`; }).join('')}</g><circle cx="60" cy="60" r="30" fill="#ffeb3b"/></svg>`,
+  cloud: `<svg viewBox="0 0 160 70"><g fill="#fff"><circle cx="50" cy="40" r="24"/><circle cx="82" cy="30" r="30"/><circle cx="116" cy="42" r="22"/><rect x="30" y="40" width="104" height="26" rx="13"/></g></svg>`,
+};
+function kkFarm(stage){
+  stage.querySelectorAll('.decor').forEach(d => d.remove());
+  stage.classList.add('kkFarm');
+  const add = (html, style, cls = '') => { const d = el('div', { class: 'decor kkF ' + cls, style }); d.innerHTML = html; stage.prepend(d); return d; };
+  // added back to front (prepend puts each new one underneath)
+  const pond = add(KK_FARM.pond, {}, 'kkPond');
+  const duck = el('div', { class: 'kkDuck' }); duck.innerHTML = KK_FARM.duck; pond.append(duck);
+  add(KK_FARM.barn, { left: '-1%', top: 'calc(34% - min(230px,22vw) * .72)', width: 'min(250px,24vw)' });
+  add(KK_FARM.tree, { right: '4%', top: 'calc(33% - min(150px,14vw) * .9)', width: 'min(120px,11vw)' });
+  add(KK_FARM.fence, { left: 0, right: 0, top: '30%', height: 'min(46px,4.5vw)' });
+  add(KK_FARM.hills, { left: 0, right: 0, top: '28%', bottom: 0 });
+  add(KK_FARM.cloud, { left: '30%', top: '6%', width: 'min(150px,14vw)' }, 'kkCloud');
+  add(KK_FARM.cloud, { left: '62%', top: '14%', width: 'min(110px,10vw)', animationDelay: '-20s' }, 'kkCloud');
+  add(KK_FARM.sun, { left: '1%', top: '9%', width: 'min(110px,10vw)' });
+}

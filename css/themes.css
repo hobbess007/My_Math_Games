@@ -370,3 +370,18 @@ body.menu-night #home .homeScene::after{content:'';position:absolute;inset:0;poi
   -webkit-mask:linear-gradient(#000 55%,transparent 75%);mask:linear-gradient(#000 55%,transparent 75%)}
 body.menu-night #home .homeScene::after{animation:none}
 body.menu-night #home .bar .starbox,body.menu-night #home .bar button{box-shadow:0 0 0 3px #fff}
+/* Mini KenKen animal mode: farm with a duck pond */
+#stage.theme-kenken.kkFarm{background:linear-gradient(#7fd3ff,#c4ecff 30%,#8bc34a 30%)}
+#stage.theme-kenken.kkFarm::before{display:none}
+#stage.kkFarm .decor.kkF{opacity:1!important;animation:none}
+#stage.kkFarm .decor.kkF svg{display:block;width:100%;height:auto}
+#stage.kkFarm .decor.kkF:has(svg[preserveAspectRatio="none"]) svg{height:100%}
+#stage.kkFarm .kkCloud{animation:kkCloud 60s linear infinite!important}
+#stage.kkFarm .kkDuck{animation:kkDuck 9s ease-in-out infinite alternate!important}
+@keyframes kkCloud{from{transform:translateX(-30vw)}to{transform:translateX(40vw)}}
+@keyframes kkDuck{0%{transform:translateX(0) scaleX(-1)}49%{transform:translateX(-90px) scaleX(-1)}51%{transform:translateX(-90px) scaleX(1)}100%{transform:translateX(0) scaleX(1)}}
+#stage.theme-kenken.kkFarm .kkGrid{box-shadow:0 0 0 10px #c8945a,0 0 0 14px #8a5a30,0 10px 0 14px rgba(0,0,0,.25)}
+#stage.kkFarm .kkPond{right:-1%;bottom:-2%;width:min(440px,44vw)}
+#stage.kkFarm .kkDuck{position:absolute;left:48%;top:22%;width:16%}
+@media (orientation:portrait){#stage.kkFarm .kkPond{right:auto;left:50%;margin-left:-18vw;width:36vw;bottom:25%}}
+@media (orientation:portrait) and (max-width:520px){#stage.kkFarm .kkPond{width:30vw;margin-left:-15vw;bottom:33%}}
