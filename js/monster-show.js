@@ -89,9 +89,9 @@ function beatPos(song, t){
   let lo = 0, hi = n - 1; while (hi - lo > 1){ const mid = (lo + hi) >> 1; if (b[mid] <= t) lo = mid; else hi = mid; }
   return lo + (t - b[lo]) / (b[hi] - b[lo]);
 }
-function DanceSync(els, song){
+function DanceSync(els, song, onBeat){
   const b = DANCE_BEATS[song], gap = b ? (b[b.length - 1] - b[0]) / (b.length - 1) : .5, t0 = performance.now();
-  let raf = 0, on = true;
+  let raf = 0, on = true, lastBeat = null;
   const frame = () => {
     if (!on) return;
     const t = Music.time(), pos = t != null ? beatPos(song, t) : (performance.now() - t0) / 1000 / gap;
@@ -101,10 +101,40 @@ function DanceSync(els, song){
       const dur = an.effect.getComputedTiming().duration;
       an.currentTime = ((pos / k) % 2 + 2) % 2 * dur; // two rounds, so moves that go back and forth line up too
     }));
+    const beat = Math.floor(pos); if (onBeat && beat !== lastBeat){ lastBeat = beat; onBeat(beat); }
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
   return () => { on = false; cancelAnimationFrame(raf); };
+}
+/* ---------- the disco: light-up floor, disco balls, colored beams; flips with every beat ---------- */
+const DISCO_COLORS = ['#ff2fd1', '#2ff3ff', '#ffe02f', '#7cff4f', '#ff7a2f', '#a46bff'];
+function MonsterDisco(){
+  const C = DISCO_COLORS, room = el('div', { class: 'mmDisco' }), floor = el('div', { class: 'mmFloor' });
+  const tiles = el('div', { class: 'mmTiles' }); for (let i = 0; i < 40; i++) tiles.append(el('i'));
+  floor.append(tiles);
+  // beams: four from the ceiling, one from each side
+  const beams = [[12, 0, 18], [34, 0, -12], [66, 0, 12], [88, 0, -18], [0, 38, -62], [100, 38, 62]].map(([x, y, a], i) => {
+    const b = el('div', { class: 'mmBeam' + (y ? ' side' : '') }); b.style.left = x + '%'; b.style.top = y + '%'; b.style.setProperty('--a', a + 'deg'); b.style.animationDelay = (-i * .7) + 's'; room.append(b); return b; });
+  const ball = x => { const d = el('div', { class: 'mmBall' }); d.style.left = x + '%';
+    let tilesSvg = ''; for (let r = 0; r < 9; r++) for (let c = 0; c < 18; c++) tilesSvg += `<rect x="${c * 10}" y="${r * 10}" width="9" height="9" fill="${['#f5f7fb', '#b8c2d6', '#dfe5f1', '#8e9ab3', '#ffffff'][(r * 7 + c * 3) % 5]}"/>`;
+    d.innerHTML = `<svg viewBox="-50 -75 100 125"><path d="M0 -75 V-40" stroke="#ccd" stroke-width="2"/><clipPath id="bc${x}"><circle r="40"/></clipPath>
+      <g clip-path="url(#bc${x})"><rect x="-40" y="-40" width="80" height="80" fill="#9aa5bd"/><g class="mmBallSpin" transform="translate(-40 -45)">${tilesSvg}<g transform="translate(90 0)">${tilesSvg}</g></g>
+      <circle r="40" fill="url(#bg${x})"/></g><radialGradient id="bg${x}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a1440" stop-opacity=".55"/></radialGradient>
+      <circle class="mmGlint" cx="-14" cy="-16" r="5" fill="#fff"/></svg>`; room.append(d); return d; };
+  const balls = [ball(31), ball(69)];
+  // little reflections dancing on the walls
+  const sparks = Array.from({ length: 26 }, () => { const k = el('i', { class: 'mmSpark' }); k.style.left = rint(2, 98) + '%'; k.style.top = rint(4, 70) + '%'; room.append(k); return k; });
+  function beat(i){
+    const pal = shuffle(C.slice());
+    [...tiles.children].forEach((t, j) => { const on = ((j + Math.floor(j / 8) + i) % 3) !== 0; t.style.background = on ? pal[(j + i) % 3] : '#241a4d'; t.classList.toggle('on', on); });
+    beams.forEach((b, j) => { b.style.setProperty('--c', pal[j % pal.length]); b.classList.toggle('on', (j + i) % 2 === 0 || (i % 8 === 7)); });
+    sparks.forEach(k => { k.style.background = pick(C); k.classList.toggle('on', Math.random() < .55); });
+    balls.forEach(b => { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); });
+    room.style.setProperty('--glow', pal[0]);
+  }
+  beat(0);
+  return { room, floor, beat };
 }
 const DANCES = [
   { cls: 'dWiggle', name: 'Wiggle', song: 'race' },
@@ -126,15 +156,18 @@ function MonsterShow(id){
   let dancers = [pic];
   // up to 3 backup dancers: favorites first, then random others
   function party(){
-    if (crew.childElementCount){ crew.innerHTML = ''; dancers = [pic]; partyBtn.textContent = '🎉 Dance Party'; stopDance(); return; }
+    if (crew.childElementCount){ endParty(); stopDance(); return; }
     const others = MonsterSaved.all().filter(x => x.id !== id), favs = others.filter(x => x.fav), rest = shuffle(others.filter(x => !x.fav));
     const pickd = favs.concat(rest).slice(0, 3);
     if (!pickd.length){ toast('Build more monsters to have a dance party!', 'good'); return; }
     pickd.forEach((x, i) => { const d = el('div', { class: `mmBig mmBack b${i}` }); d.innerHTML = A.draw(MonsterSaved.build(x)); crew.append(d); });
     dancers = [pic, ...crew.children]; partyBtn.textContent = '🎉 Party over';
+    disco = MonsterDisco(); ov.children[0].after(disco.room); ov.querySelector('.mmStageBox').prepend(disco.floor); ov.classList.add('mmParty');
     dance = -1; nextDance(); Sound.play('great');
   }
-  const close = () => { crew.innerHTML = ''; dancers = [pic]; stopDance(); ov.remove(); MonsterGallery(); };
+  let disco = null;
+  function endParty(){ crew.innerHTML = ''; dancers = [pic]; partyBtn.textContent = '🎉 Dance Party'; if (disco){ disco.room.remove(); disco.floor.remove(); disco = null; } ov.classList.remove('mmParty'); }
+  const close = () => { endParty(); stopDance(); ov.remove(); MonsterGallery(); };
   const ov = el('div', { class: 'mmShow' }, el('div', { class: 'mmLab' }), el('button', { class: 'mmClose', 'aria-label': 'Back', onclick: () => { Sound.play('tap'); close(); } }, '◀'),
     title, el('div', { class: 'mmStageBox' }, crew, pic), el('div', { class: 'mmBtns' }, favBtn, danceBtn, partyBtn, teaBtn));
   function back(){ ov.hidden = false; }
@@ -150,7 +183,7 @@ function MonsterShow(id){
     dance = (dance + 1) % DANCES.length; const d = DANCES[dance];
     dancers.forEach(p => { DANCES.forEach(x => p.classList.remove(x.cls)); void p.offsetWidth; p.classList.add(d.cls); });
     danceBtn.textContent = `💃 ${d.name}! (next dance)`; Music.play(d.song);
-    if (unsync) unsync(); unsync = DanceSync(() => dancers, d.song);
+    if (unsync) unsync(); unsync = DanceSync(() => dancers, d.song, i => disco && disco.beat(i));
   }
   function stopDance(){ if (unsync){ unsync(); unsync = null; } if (dance >= 0){ dancers.forEach(p => DANCES.forEach(x => p.classList.remove(x.cls))); dance = -1; danceBtn.textContent = '💃 Dance!'; Music.play(songFor('menu')); } }
   paintFav(); Sound.play('tap'); document.body.append(ov);
