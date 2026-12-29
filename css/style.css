@@ -229,3 +229,6 @@ main#stage{margin:0;border-radius:0;box-shadow:none}
 /* the plain Target Number tile: a ring ripples out from the bullseye */
 #home .tile.t-target:not(.hasArt)::before{content:'';position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;border:5px solid #fff;border-radius:50%;translate:-50% -50%;animation:taRipple 2s ease-out infinite;pointer-events:none}
 @keyframes taRipple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.6);opacity:0}}
+#stage .keypad button.kkFace{font-size:48px;line-height:1;padding:0}
+@media (orientation:portrait){#stage .keypad button.kkFace{font-size:44px}}
+@media (max-width:520px),(max-height:520px){#stage .keypad button.kkFace{font-size:34px}}
