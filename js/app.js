@@ -57,14 +57,18 @@ function pickLevel(g){
     // rows of choices, remembered between games
     const saved = Store.get('choices', {})[g.id] || {};
     const rows = (g.levels ? [{ key: 'level', label: 'Level', choices: g.levels.map((lv, i) => [i + 1, lv[0]]), def: 1 }] : []).concat(g.opts);
-    const pickd = {};
+    const pickd = {}, rowEls = [];
     for (const row of rows){
       pickd[row.key] = row.choices.some(c => c[0] === saved[row.key]) ? saved[row.key] : row.def;
-      const btns = row.choices.map(([v, label]) => el('button', { class: 'chip', onclick: () => { pickd[row.key] = v; Sound.play('tap'); paint(); } }, label));
+      const btns = row.choices.map(([v, label]) => el('button', { class: 'chip', onclick: () => { pickd[row.key] = v; Sound.play('tap'); paint(); showRows(); } }, label));
       const paint = () => btns.forEach((b, i) => b.classList.toggle('on', row.choices[i][0] === pickd[row.key]));
       paint();
-      box.append(el('div', { class: 'choiceRow' }, el('h3', null, row.label), el('div', { class: 'chips' }, btns)));
+      const div = el('div', { class: 'choiceRow' }, el('h3', null, row.label), el('div', { class: 'chips' }, btns));
+      rowEls.push([row, div]); box.append(div);
     }
+    // a row can hide itself when another choice makes it not matter (row.when)
+    function showRows(){ for (const [row, div] of rowEls) div.hidden = !!row.when && !row.when(pickd); }
+    showRows();
     box.append(el('button', { class: 'go', style: { justifyContent: 'center', fontSize: '24px' }, onclick: () => {
       const c = Store.get('choices', {}); c[g.id] = pickd; Store.set('choices', c);
       $('levelPick').hidden = true; startGame(g, pickd.level || 1, pickd);

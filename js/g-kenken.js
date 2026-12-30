@@ -92,6 +92,25 @@ function kkSolve(N, reg, vals, limit, fill){
   go();
   return fill ? count >= 1 : count;
 }
+// Shows more squares until `count` are filled in. With spread, each pick goes to the row and column that have the fewest so far,
+// so every row gets some help; without it, picks are random (and can bunch up).
+function kkAddGivens(give, sol, N, count, spread){
+  let have = give.flat().filter(Boolean).length;
+  while (have < count){
+    const open = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!give[r][c]) open.push([r, c]);
+    if (!open.length) break;
+    let cell = pick(open);
+    if (spread){
+      const rowN = r => give[r].filter(Boolean).length, colN = c => give.filter(row => row[c]).length;
+      const best = Math.min(...open.map(([r, c]) => rowN(r) + colN(c)));
+      cell = pick(open.filter(([r, c]) => rowN(r) + colN(c) === best));
+    }
+    give[cell[0]][cell[1]] = sol[cell[0]][cell[1]]; have++;
+  }
+}
+// Difficulty only changes the free squares: how many, and whether they are spread out
+const KK_GIVENS = { 1: { num: .4, animal: .45, spread: true }, 2: { num: .2, animal: .3, spread: false }, 3: { num: 0, animal: 0, spread: false } };
 function makeAnimals(N, boxy, extra){
   let reg = null;
   while (!reg) reg = kkRegions(N, boxy);
@@ -104,9 +123,7 @@ function makeAnimals(N, boxy, extra){
     give[r][c] = 0;
     if (kkSolve(N, reg, give.map(x => x.slice()), 2, false) !== 1) give[r][c] = v;
   }
-  // a few extra free squares on easier levels
-  const hidden = shuffle([...Array(N * N).keys()].filter(k => !give[Math.floor(k / N)][k % N]));
-  for (const k of hidden.slice(0, extra)) give[Math.floor(k / N)][k % N] = sol[Math.floor(k / N)][k % N];
+  kkAddGivens(give, sol, N, extra.count, extra.spread);
   const cages = [...Array(N).keys()].map(g => ({ cells: [], op: 'grp' }));
   reg.forEach((row, r) => row.forEach((g, c) => cages[g].cells.push([r, c])));
   return { sol, cage: reg, cages, give };
@@ -126,15 +143,23 @@ MMG.games.push({
   id: 'kenken', name: 'Mini KenKen', icon: '🔢', color: '#e3d4ff',
   desc: 'No repeats in any row or column, and every cage hits its target.',
   help: 'Put one of each number in every row and every column, with no repeats. The thick lines make cages. The little label says the target and the operation: "7+" means the numbers in that cage add up to 7. "6×" means they multiply to 6. Tap a square, then tap a number. Stuck? 💡 Hint fills in one square for you and locks it. Animals mode has no math: put each animal face once in every row, every column and every color group.',
-  opts: [{ key: 'mode', label: 'Play with', def: 'num', choices: [['num', '1 2 3'], ['animal', '🐶 🐱 🐰']] }],
-  levels: [['Easy', '3×3 grid, adding'], ['Medium', '4×4 grid, adding and subtracting'], ['Hard', '4×4 grid, all four operations']],
+  opts: [{ key: 'mode', label: 'Play with', def: 'num', choices: [['num', '1 2 3'], ['animal', '🐶 🐱 🐰']] },
+    { key: 'size', label: 'Grid', def: 4, choices: [[3, '3×3'], [4, '4×4'], [5, '5×5']] },
+    { key: 'ops', label: 'Operations', def: 'add', when: p => p.mode !== 'animal', choices: [['add', '+'], ['addsub', '+ −'], ['all', '+ − × ÷']] }],
+  levels: [['Easy', 'Lots of squares filled in to start'], ['Medium', 'Some squares filled in'], ['Hard', 'Fewest squares filled in']],
   start(stage, ctx){
     const L = ctx.level;
-    const N = L === 1 ? 3 : 4;
-    const ops = L === 1 ? ['add'] : L === 2 ? ['add', 'sub'] : ['add', 'sub', 'mul', 'div'];
+    const o = ctx.opt || {};
+    const N = [3, 4, 5].includes(o.size) ? o.size : 4;
+    const ops = o.ops === 'all' ? ['add', 'sub', 'mul', 'div'] : o.ops === 'addsub' ? ['add', 'sub'] : ['add'];
+    const GV = KK_GIVENS[L] || KK_GIVENS[1];
     // Animals: Easy 3x3, Medium 4x4 with square groups, Hard 4x4 with wiggly groups and fewer free squares
     const animal = ctx.opt && ctx.opt.mode === 'animal';
-    const { sol, cage, cages, give } = animal ? makeAnimals(N, L === 2, L === 1 ? 2 : L === 2 ? 2 : 0) : makeKenKen(N, ops);
+    // animal groups: 4x4 uses squares or wiggly shapes at random; 3x3 and 5x5 are always wiggly
+    const made = animal ? makeAnimals(N, N === 4 && Math.random() < .5, { count: Math.ceil(N * N * GV.animal), spread: GV.spread }) : makeKenKen(N, ops);
+    const { sol, cage, cages } = made;
+    let give = made.give;
+    if (!animal){ give = sol.map(row => row.map(() => 0)); kkAddGivens(give, sol, N, Math.round(N * N * GV.num), GV.spread); }
     const FACES = animal ? shuffle(KK_ANIMALS.slice()).slice(0, N).map(f => pick(f)) : null;
     const show = v => !v ? '' : animal ? FACES[v - 1] : String(v);
     ctx.cheat = () => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) vals[r][c] = sol[r][c]; check(); };
@@ -156,7 +181,7 @@ MMG.games.push({
       cg.tint = JEWELS.find(j => !near.has(j)) || JEWELS[i % JEWELS.length];
     });
     // animal groups need colors that are easy to tell apart, one per group
-    if (animal){ const GROUP = ['#ffc9de', '#fff0a8', '#bff0c8', '#c4dcff']; cages.forEach((cg, i) => cg.tint = GROUP[i]); }
+    if (animal){ const GROUP = ['#ffc9de', '#fff0a8', '#bff0c8', '#c4dcff', '#e3cfff']; cages.forEach((cg, i) => cg.tint = GROUP[i]); }
 
     const grid = el('div', { class: 'kkGrid', style: { display: 'grid', gridTemplateColumns: `repeat(${N},1fr)`, background: '#1e286e', padding: '4px', borderRadius: '14px', gap: '0' } });
     const boxes = [];
@@ -176,13 +201,13 @@ MMG.games.push({
     }
     grid.append(...boxes.map(x => x.b));
     const board = el('div', { class: 'board' }, grid);
-    const pad = el('div', { class: 'keypad', style: { gridTemplateColumns: `repeat(${N === 3 ? 3 : 2},1fr)` } });
+    const pad = el('div', { class: 'keypad', style: { gridTemplateColumns: `repeat(${N === 4 ? 2 : 3},1fr)` } });
     for (let k = 1; k <= N; k++) pad.append(el('button', { onclick: () => put(k), class: animal ? 'kkFace' : '' }, show(k)));
-    pad.append(el('button', { class: 'del', onclick: () => put(0), style: N === 3 ? { gridColumn: 'span 3' } : { gridColumn: 'span 2' } }, '⌫ Erase'));
-    pad.append(el('button', { class: 'hint', onclick: hint, style: N === 3 ? { gridColumn: 'span 3' } : { gridColumn: 'span 2' } }, '💡 Hint'));
+    pad.append(el('button', { class: 'del', onclick: () => put(0), style: { gridColumn: '1 / -1' } }, '⌫ Erase'));
+    pad.append(el('button', { class: 'hint', onclick: hint, style: { gridColumn: '1 / -1' } }, '💡 Hint'));
     // Star Shop adventure: escape the vault. Every solved cage pops a lock, and the last one opens the door.
     const vault = Shop.skin('kenken').look === 'vault';
-    const lockCount = cages.filter(cg => cg.op !== '' && !(animal && cg.cells.every(([r, c]) => fixedAt.has(r * N + c)))).length;
+    const lockCount = cages.filter(cg => cg.op !== '' && !cg.cells.every(([r, c]) => fixedAt.has(r * N + c))).length;
     const locks = el('div', { class: 'advLocks' });
     const door = el('div', { class: 'advVault' }); door.innerHTML = ADV_ART.vault;
     const paintLocks = () => { if (!vault) return; locks.innerHTML = ''; for (let i = 0; i < lockCount; i++) locks.append(el('span', { class: i < solvedCages.size ? 'open' : '' }, i < solvedCages.size ? '🔓' : '🔒')); };
@@ -232,7 +257,7 @@ MMG.games.push({
       const d = dupes();
       cages.forEach((cg, i) => {
         if (cg.op === '' || solvedCages.has(i)) return;
-        if (animal && cg.cells.every(([r, c]) => fixedAt.has(r * N + c))) return;
+        if (cg.cells.every(([r, c]) => fixedAt.has(r * N + c))) return;
         if (cageOk(cg, vals) === true && cg.cells.every(([r, c]) => !d.has(r * N + c))){
           solvedCages.add(i);
           const bs = cg.cells.map(([r, c]) => boxes.find(x => x.r === r && x.c === c).b);
@@ -262,7 +287,7 @@ MMG.games.push({
       badCages = new Set(cages.map((cg, i) => cageOk(cg, vals) === false ? i : -1).filter(i => i >= 0));
       const ok = !dupes().size && !badCages.size;
       if (ok){ over = true; sel = null; paint(); cheerAt = centerOf(grid); cheer('great', vault ? 'The vault is open!' : undefined);
-        if (vault){ solvedCages.clear(); cages.forEach((cg, i) => cg.op !== '' && !(animal && cg.cells.every(([r, c]) => fixedAt.has(r * N + c))) && solvedCages.add(i)); paintLocks(); door.classList.add('open'); }
+        if (vault){ solvedCages.clear(); cages.forEach((cg, i) => cg.op !== '' && !cg.cells.every(([r, c]) => fixedAt.has(r * N + c)) && solvedCages.add(i)); paintLocks(); door.classList.add('open'); }
         setTimeout(() => ctx.finish(starsFromMistakes(mistakes + Math.floor(hints / 2), 0, 2), vault ? 'You opened every lock and escaped the vault!' : animal ? 'Every row, column and group works!' : 'Every row, column and cage works!'), vault ? 1800 : 900); return; }
       mistakes++; paint(); cheer('try', 'Something does not fit yet');
       setTimeout(() => { badCages = new Set(); paint(); }, 2500);
